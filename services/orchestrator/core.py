@@ -1,5 +1,6 @@
 """Deterministic mock orchestrator. Does not claim to be a real LLM agent."""
 from uuid import uuid4
+from services.orchestrator.dispatch import apply_control, record_decision, run_dispatch
 from services.orchestrator.planner import generate
 from services.speech_intent.dates import resolve_when
 from shared.schemas import Plan, TaskStatus, StepStatus, TaskView
@@ -8,7 +9,12 @@ _TERMINAL = frozenset({TaskStatus.COMPLETED, TaskStatus.CANCELLED})
 _WRITE_ACTIONS = frozenset({"create_calendar_event", "update_calendar_event"})
 
 class MemoryTaskStore:
-    def __init__(self): self.records={}
+    def __init__(self):
+        self.records = {}
+        self.approvals = {}
+        self.awaiting = {}
+        self.approval_requests = set()
+        self.attempts = {}
     def create(self, instruction, *, clock=None, timezone=None):
         tid=str(uuid4())
         context={"task_id": tid}
@@ -28,26 +34,83 @@ class MemoryTaskStore:
             return obj
         if obj.status in _TERMINAL or kind not in {'PAUSE','RESUME','STOP','CORRECT'}:
             raise ValueError('invalid transition')
+        handoff = reconcile or _no_reconcile
+        inflight = []
         if kind=='PAUSE':
+            inflight = _running_ids(obj)
+            _handoff_running_writes(obj, handoff)
             obj.status=TaskStatus.PAUSED
         elif kind=='RESUME':
             if obj.status!=TaskStatus.PAUSED:
                 raise ValueError('invalid transition')
             obj.status=TaskStatus.READY
         elif kind=='STOP':
+            inflight = _running_ids(obj)
+            _handoff_running_writes(obj, handoff)
             obj.status=TaskStatus.CANCELLED
         else:
             if not instruction or not str(instruction).strip():
                 raise ValueError('invalid transition')
-            _correct(obj, tid, instruction, clock=clock, timezone=timezone, reconcile=reconcile or _no_reconcile)
-        _journal(obj, kind)
+            _correct(obj, tid, instruction, clock=clock, timezone=timezone, reconcile=handoff)
+        if inflight:
+            _journal(obj, kind, reconcile_step_ids=inflight)
+        else:
+            _journal(obj, kind)
         return obj
+
+    def dispatch(self, task_id, *, executor, user_id, verifier=None, plan_version=None, now=None, allow_reversible_writes=False):
+        return run_dispatch(
+            self,
+            task_id,
+            executor=executor,
+            user_id=user_id,
+            verifier=verifier,
+            plan_version=plan_version,
+            now=now,
+            allow_reversible_writes=allow_reversible_writes,
+        )
+
+    def decide(self, task_id, step_id, *, approved, user_id, plan_version, expires_at, now=None):
+        return record_decision(
+            self,
+            task_id,
+            step_id,
+            approved=approved,
+            user_id=user_id,
+            plan_version=plan_version,
+            expires_at=expires_at,
+            now=now,
+        )
+
+    def apply_text(self, text, *, user_id, active_task_id=None, now=None, expires_at=None, clock=None, timezone=None):
+        return apply_control(
+            self,
+            text,
+            user_id=user_id,
+            active_task_id=active_task_id,
+            now=now,
+            expires_at=expires_at,
+            clock=clock,
+            timezone=timezone,
+        )
 
 def _no_reconcile(task_id, step, plan_version):
     return None
 
-def _journal(task, kind):
-    task.journal.append({'kind':'task.interrupted','action':kind,'plan_version':task.plan.version})
+def _running_ids(task):
+    return [step.id for step in task.plan.steps if step.status == StepStatus.RUNNING]
+
+def _handoff_running_writes(task, reconcile):
+    for step in task.plan.steps:
+        if step.status == StepStatus.RUNNING and step.action in _WRITE_ACTIONS:
+            reconcile(task.task_id, step, task.plan.version)
+
+def _journal(task, kind, **fields):
+    entry = {'kind':'task.interrupted','action':kind,'plan_version':task.plan.version}
+    for key, value in fields.items():
+        if value:
+            entry[key] = value
+    task.journal.append(entry)
 
 def _correct(task, task_id, instruction, *, clock, timezone, reconcile):
     """A clock and timezone select the affected steps. Without both, do not guess a date."""
@@ -68,6 +131,7 @@ def _correct(task, task_id, instruction, *, clock, timezone, reconcile):
             for step in task.plan.steps:
                 if step.id in invalidate and step.action in _WRITE_ACTIONS and step.status==StepStatus.VERIFIED:
                     reconcile(task_id, step, task.plan.version)
+    _handoff_running_writes(task, reconcile)
     _replace_plan(task, task_id, instruction, invalidate=invalidate, schedule=schedule, reset_unverified=reset_unverified)
 
 def _schedule_change(resolution):
@@ -107,6 +171,8 @@ def _replace_plan(task, task_id, instruction, *, invalidate, schedule, reset_unv
             status=StepStatus.INVALIDATED
             if schedule and step.action in _WRITE_ACTIONS:
                 arguments.update(schedule)
+        elif step.status==StepStatus.RUNNING:
+            status=StepStatus.RUNNING
         elif reset_unverified and step.status!=StepStatus.VERIFIED:
             status=StepStatus.PENDING
         else:
