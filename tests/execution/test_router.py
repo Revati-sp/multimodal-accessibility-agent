@@ -251,3 +251,26 @@ def test_summary_is_log_safe():
     router, _, _, _ = _setup('S1')
     s = summarize(router.execute(_req()))
     assert s['decision'] == 'VERIFIED' and ARGS['title'] not in str(s)
+
+
+def test_rerun_after_compensation_is_refused_not_recreated():
+    router, state, journal, client = _setup('S1')
+    req = _req()
+    out = router.execute(req)
+    assert compensate_write(MockCalendarApiAdapter(client), req, out.execution, journal).succeeded
+    again = router.execute(req)
+    assert again.decision == 'IDEMPOTENCY_CONFLICT' and again.dispatch_count == 0
+    assert len(state.events) == 0 and journal.get(req.idempotency_key).status == IntentStatus.COMPENSATED
+
+
+def test_attempt_observer_sees_each_dispatch_and_cannot_break_execution():
+    router, state, _, _ = _setup('S2')
+    seen = []
+
+    def observer(attempt):
+        seen.append((attempt.route, attempt.verification))
+        raise RuntimeError('observer bug')
+
+    out = router.execute(_req(), on_attempt=observer)
+    assert out.decision == 'VERIFIED' and seen == [('API', 'ABSENT'), ('DOM', 'VERIFIED')]
+    assert len(state.events) == 1

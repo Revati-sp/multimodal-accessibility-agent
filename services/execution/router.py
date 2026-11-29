@@ -7,6 +7,7 @@ task COMPLETED; ``suggested_step_status`` is advisory for the orchestrator (Ramy
 Write algorithm (verify_writes=True, the default and only production mode):
   1. authorize (T0-T3 gate)                       -> NOT_AUTHORIZED, nothing journaled/sent
   2. journal intent with the stable idempotency key -> IDEMPOTENCY_CONFLICT if key reused
+     for a different write, or if this write was compensated (undone) earlier
   3. if the key was already dispatched before (retry, restart, earlier escalation):
         reconcile first; VERIFIED -> done, UNKNOWN -> ESCALATED, ABSENT -> may dispatch
   4. for each capable route in order: dispatch ONCE, then reconcile by independent read-back
@@ -24,7 +25,7 @@ known to duplicate writes (S4) and report false success (S6). Never use it in pr
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Literal, Sequence
+from typing import Any, Callable, Literal, Sequence
 
 from shared.schemas import ExecutionRequest, ExecutionResult, StepStatus, VerificationResult
 
@@ -101,8 +102,14 @@ class ExecutionRouter:
         self.policy, self.verify_writes = policy, verify_writes
 
     # ---------------------------------------------------------------------------------
-    def execute(self, request: ExecutionRequest) -> RoutedExecution:
+    def execute(self, request: ExecutionRequest, *,
+                on_attempt: Callable[[RouteAttempt], None] | None = None) -> RoutedExecution:
+        """Run one step. ``on_attempt`` (optional) is called after each dispatch has been
+        reconciled, e.g. to publish a live event; an exception in it never affects execution."""
         request = ExecutionRequest.model_validate(request.model_dump())  # re-validate at the boundary
+        return self._execute(request, on_attempt)
+
+    def _execute(self, request: ExecutionRequest, on_attempt) -> RoutedExecution:
         auth = authorize(request, self.approvals, self.policy)
         if not auth.allowed:
             return RoutedExecution('NOT_AUTHORIZED', auth, detail=auth.reason)
@@ -110,16 +117,16 @@ class ExecutionRouter:
         if not candidates:
             return RoutedExecution('INVALID_REQUEST', auth, detail='no adapter can handle this step')
         if not is_write(request.step):
-            return self._read(request, auth, candidates)
-        return self._write(request, auth, candidates)
+            return self._read(request, auth, candidates, on_attempt)
+        return self._write(request, auth, candidates, on_attempt)
 
     # ---- reads (T0): safe to try the next route ---------------------------------------
-    def _read(self, request, auth, candidates) -> RoutedExecution:
+    def _read(self, request, auth, candidates, on_attempt=None) -> RoutedExecution:
         out = RoutedExecution('READ_FAILED', auth)
         for adapter in candidates:
             result = self._dispatch(adapter, request)
-            out.attempts.append(RouteAttempt(adapter.route, adapter.name, result.outcome,
-                                             error_category=result.evidence.get('error_category')))
+            self._record(out, RouteAttempt(adapter.route, adapter.name, result.outcome,
+                                           error_category=result.evidence.get('error_category')), on_attempt)
             out.execution = result
             if result.outcome == 'SUCCESS':
                 out.decision = 'READ_OK'
@@ -127,7 +134,7 @@ class ExecutionRouter:
         return out
 
     # ---- writes ----------------------------------------------------------------------
-    def _write(self, request, auth, candidates) -> RoutedExecution:
+    def _write(self, request, auth, candidates, on_attempt=None) -> RoutedExecution:
         out = RoutedExecution('ROUTES_EXHAUSTED', auth)
         try:
             expected = ExpectedEvent.from_request(request)
@@ -140,9 +147,15 @@ class ExecutionRouter:
             out.decision, out.detail = 'IDEMPOTENCY_CONFLICT', str(exc)
             return out
         key = request.idempotency_key
+        if intent.status == IntentStatus.COMPENSATED:
+            # The write was deliberately undone. Re-running the same logical write must not
+            # silently recreate it; a new write needs a new idempotency key (and plan step).
+            out.decision = 'IDEMPOTENCY_CONFLICT'
+            out.detail = 'write with this idempotency key was compensated (undone); use a new key'
+            return out
 
         if not self.verify_writes:
-            return self._write_unverified_baseline(request, out, candidates)
+            return self._write_unverified_baseline(request, out, candidates, on_attempt)
 
         # A previously dispatched write must be reconciled before anything is sent again.
         if intent.status != IntentStatus.INTENDED:
@@ -176,9 +189,9 @@ class ExecutionRouter:
                                         external_id=result.external_id, evidence=result.evidence)
                 rec = reconcile(result, expected, self.verifier)
                 out.execution, out.verification = result, rec.verification
-                out.attempts.append(RouteAttempt(adapter.route, adapter.name, result.outcome,
-                                                 rec.verification.status, rec.decision,
-                                                 result.evidence.get('error_category')))
+                self._record(out, RouteAttempt(adapter.route, adapter.name, result.outcome,
+                                               rec.verification.status, rec.decision,
+                                               result.evidence.get('error_category')), on_attempt)
                 if rec.verified:
                     self.journal.transition(key, IntentStatus.VERIFIED, route=adapter.route,
                                             external_id=rec.verification.evidence.get('external_id'),
@@ -202,7 +215,7 @@ class ExecutionRouter:
         out.detail = 'every route tried; read-back proves nothing was written'
         return out
 
-    def _write_unverified_baseline(self, request, out, candidates) -> RoutedExecution:
+    def _write_unverified_baseline(self, request, out, candidates, on_attempt=None) -> RoutedExecution:
         """B4 baseline only: trusts adapters, switches route on any non-SUCCESS."""
         key = request.idempotency_key
         for adapter in candidates:
@@ -211,13 +224,23 @@ class ExecutionRouter:
             self.journal.transition(key, _ADAPTER_STATUS[result.outcome], route=adapter.route,
                                     external_id=result.external_id)
             out.execution = result
-            out.attempts.append(RouteAttempt(adapter.route, adapter.name, result.outcome,
-                                             error_category=result.evidence.get('error_category')))
+            self._record(out, RouteAttempt(adapter.route, adapter.name, result.outcome,
+                                           error_category=result.evidence.get('error_category')), on_attempt)
             if result.outcome == 'SUCCESS':
                 out.decision, out.detail = 'UNVERIFIED_BASELINE', 'adapter reported success; NOT verified'
                 return out
         out.decision = 'ROUTES_EXHAUSTED'
         return out
+
+    @staticmethod
+    def _record(out: RoutedExecution, attempt: RouteAttempt,
+                on_attempt: Callable[[RouteAttempt], None] | None) -> None:
+        out.attempts.append(attempt)
+        if on_attempt is not None:
+            try:
+                on_attempt(attempt)
+            except Exception:  # an event sink failure must never interrupt a write in flight
+                pass
 
     def _dispatch(self, adapter: ActionAdapter, request: ExecutionRequest) -> ExecutionResult:
         try:

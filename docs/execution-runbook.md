@@ -20,6 +20,8 @@ A Google Calendar **test-account** adapter exists and is tested against an offli
 | `services/execution/adapters/mock_calendar_api.py` | API route for the mock calendar (create/update/read + compensate) |
 | `services/execution/adapters/mock_portal_api.py` | API route for reading a deadline (T0); refuses to guess if ambiguous |
 | `services/execution/router.py` | `ExecutionRouter`: authorize → journal → dispatch once → reconcile → maybe switch route |
+| `services/execution/service.py` | `ExecutionService`: entry point for the orchestrator; runs one step, handles `verify_calendar_event`, emits events ([execution-service.md](execution-service.md)) |
+| `services/execution/events.py` | `TaskEvent` mapping, `EventSink` interface, in-memory sink |
 | `testbed/form_post_adapter.py` | **Simulated** DOM route (HTTP form post, no browser); kept for fast offline tests |
 | `services/execution/adapters/dom_playwright.py` | Real-browser DOM route (Playwright/Chromium) for the mock calendar + portal, and a browser reader |
 | `services/execution/adapters/gui_mock.py` | MOCK GUI route for the B3 baseline (invented miss rate) |
@@ -38,7 +40,8 @@ A Google Calendar **test-account** adapter exists and is tested against an offli
 | `UNVERIFIED_BASELINE` | B4 research baseline only (`verify_writes=False`) | UNCERTAIN |
 
 Re-running the same request (same idempotency key) after a timeout, restart or escalation
-reconciles first and does not resend if the write is already there.
+reconciles first and does not resend if the write is already there. Re-running a write that was
+compensated (undone) is refused as `IDEMPOTENCY_CONFLICT`; it is never silently recreated.
 
 **Same-route resend** (`max_same_route_resends`, default 1): only when the outcome was UNCERTAIN,
 read-back proved the write ABSENT, and the adapter is natively idempotent (`native_idempotency`:
@@ -147,6 +150,8 @@ reconciliation use the browser reader; portal deadline read under S1/S3/S5.
    `approval_id: str | None` so the executor can look up the exact grant.
 2. The action allowlist has no `delete_calendar_event`; compensation therefore stays internal to
    recovery and is not a plannable step.
+3. `TaskEvent.kind` has no failed/blocked kind; the service uses `step.executed` (FAILED) and
+   `task.updated` (BLOCKED) with `payload.step_status`. Proposal: add `step.failed` and `step.blocked`.
 
 ## Tests
 
