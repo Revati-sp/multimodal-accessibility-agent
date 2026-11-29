@@ -3,10 +3,6 @@
 Skips (with the reason recorded) when the optional Playwright extras or Chromium are missing:
     pip install -r requirements-execution.txt && python -m playwright install chromium
 """
-import socket
-import threading
-import time
-
 import pytest
 
 try:
@@ -32,26 +28,10 @@ def browser():
 
 @pytest.fixture(scope='session')
 def live_testbed():
-    import uvicorn
+    from testbed.server import live_testbed as run
 
-    from testbed.app import create_app
-    from testbed.state import TestbedState
-
-    state = TestbedState()
-    with socket.socket() as s:
-        s.bind(('127.0.0.1', 0))
-        port = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(create_app(state), host='127.0.0.1', port=port, log_level='warning'))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    deadline = time.monotonic() + 10
-    while not server.started:
-        if time.monotonic() > deadline:
-            pytest.fail('testbed server did not start')
-        time.sleep(0.05)
-    yield f'http://127.0.0.1:{port}', state
-    server.should_exit = True
-    thread.join(timeout=5)
+    with run() as (base_url, state):
+        yield base_url, state
 
 
 @pytest.fixture
