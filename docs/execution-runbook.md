@@ -47,7 +47,8 @@ reconciles first and does not resend if the write is already there.
 | S7 | VERIFIED, 1 event; rerun dispatches nothing | **2 events (duplicate)** |
 | S8 | DOM crash → read-back → VERIFIED, 1 event | – |
 
-These are single deterministic test cases, not the measured B1–B5 evaluation (Stage 5).
+These are single deterministic test cases. The measured B1–B5 evaluation (400 trials, real
+browser DOM route) is in [testbed-results.md](testbed-results.md); harness: `testbed/evaluate.py`.
 
 ## Browser route (Stage 4, Playwright)
 
