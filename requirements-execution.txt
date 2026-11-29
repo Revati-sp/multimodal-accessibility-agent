@@ -1,0 +1,5 @@
+# Optional extras for Disha's execution layer (browser route). Core tests do NOT need these.
+#   pip install -r requirements.txt -r requirements-execution.txt
+#   python -m playwright install chromium     # one-time browser download (~150 MB)
+# Browser tests skip with a recorded reason when Playwright or Chromium is missing.
+playwright>=1.65,<2

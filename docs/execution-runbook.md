@@ -17,7 +17,8 @@
 | `services/execution/adapters/mock_calendar_api.py` | API route for the mock calendar (create/update/read + compensate) |
 | `services/execution/adapters/mock_portal_api.py` | API route for reading a deadline (T0); refuses to guess if ambiguous |
 | `services/execution/router.py` | `ExecutionRouter`: authorize → journal → dispatch once → reconcile → maybe switch route |
-| `testbed/form_post_adapter.py` | **Simulated** DOM route (HTTP form post, no browser) until Playwright lands |
+| `testbed/form_post_adapter.py` | **Simulated** DOM route (HTTP form post, no browser); kept for fast offline tests |
+| `services/execution/adapters/dom_playwright.py` | Real-browser DOM route (Playwright/Chromium) for the mock calendar + portal, and a browser reader |
 | `testbed/` | Mock portal + calendar REST/UI, scenarios S1–S8 (see `testbed/README.md`) |
 
 ## Router decisions (`RoutedExecution.decision`)
@@ -48,9 +49,43 @@ reconciles first and does not resend if the write is already there.
 
 These are single deterministic test cases, not the measured B1–B5 evaluation (Stage 5).
 
-## Known limits (Stage 3)
+## Browser route (Stage 4, Playwright)
 
-- The DOM route is simulated by HTTP form posts; no browser is involved yet.
+Setup (optional extras; core tests do not need them):
+
+```bash
+pip install -r requirements-execution.txt
+python -m playwright install chromium      # ~100 MB, into ~/Library/Caches/ms-playwright
+PYTHONPATH=. pytest -q tests/browser       # starts a live testbed on 127.0.0.1 + headless Chromium
+```
+
+Without Playwright/Chromium the browser tests are **skipped with the reason printed** (`-rs`).
+
+Behaviour:
+
+- Fields and buttons are found only by accessible label / role / name, from an ordered list of known
+  variants (`CalendarUiVocabulary`, `PortalUiVocabulary`). None found exactly once → `LOCATOR_MISSING`, nothing submitted.
+- Each filled field is read back before submit; if the browser did not accept the value (e.g. an
+  impossible date) the action fails with nothing sent.
+- A blocking dialog is closed only via a dismiss-type button (never "Accept"); otherwise `OVERLAY_BLOCKING`.
+- Failure before the Save click → `FAILED` (nothing sent). Failure from the click on (error page,
+  page crash, timeout) → `UNCERTAIN`, which forces reconciliation.
+- Every action uses a fresh browser context (no cookies shared). Evidence holds the URL path, the
+  status message and which label variants matched; no page text, titles or screenshots.
+
+Browser test results (`tests/browser`, real Chromium vs live mock testbed): S1 create; S3 renamed
+labels handled and unknown labels fail without submitting; S5 overlay dismissed, or blocked before
+submit; S6 adapter believes success and the router never reports done; S8 and a real page crash
+after submit are UNCERTAIN and reconciled to exactly one event; S2/S4 router fallback and
+reconciliation use the browser reader; portal deadline read under S1/S3/S5.
+
+## Known limits
+
+- The browser adapters target the mock testbed's markup; a real calendar UI needs its own vocabulary
+  and reader (the browser reader relies on the testbed's `data-event-id` list items).
+- A "crash" is simulated by closing the page after the server answered, or by S8's 502 page; real
+  process crashes were not tested.
+- The fast offline tests still use the simulated form-post DOM route.
 - The UI reader parses the mock calendar's own HTML (`data-event-id`); a real UI needs its own reader.
 - `CompositeReader` trusts ABSENT from a reader marked `authoritative_for_absence`. That holds for the
   testbed's shared state; a real eventually-consistent calendar may need a delay/second read.
