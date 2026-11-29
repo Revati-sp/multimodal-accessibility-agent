@@ -272,7 +272,8 @@ def _metadata(cfg: EvalConfig, trials: list[Trial]) -> dict[str, Any]:
     try:
         commit = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True,
                                 check=True).stdout.strip()
-        dirty = bool(subprocess.run(['git', 'status', '--porcelain'], capture_output=True, text=True).stdout.strip())
+        dirty = bool(subprocess.run(['git', 'status', '--porcelain', '--untracked-files=no'],  # tracked code only
+                                    capture_output=True, text=True).stdout.strip())
     except Exception:
         commit, dirty = None, None
     return {'generated_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
