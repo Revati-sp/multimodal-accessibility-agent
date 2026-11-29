@@ -12,7 +12,9 @@ Write algorithm (verify_writes=True, the default and only production mode):
   4. for each capable route in order: dispatch ONCE, then reconcile by independent read-back
         VERIFIED -> done
         UNKNOWN  -> ESCALATED (stop: no resend, no route switch)
-        ABSENT   -> proven not written: next route may be tried
+        ABSENT   -> proven not written. If the outcome was UNCERTAIN and the adapter is natively
+                    idempotent, resend the same key on the same route (max_same_route_resends,
+                    default 1); otherwise the next route may be tried
   5. no route left -> ROUTES_EXHAUSTED (nothing written, proven by read-back)
 
 ``verify_writes=False`` exists ONLY for the research baseline B4 ("router without
@@ -87,9 +89,13 @@ class RoutedExecution:
 class ExecutionRouter:
     def __init__(self, adapters: Sequence[ActionAdapter], *, journal: WriteIntentJournal,
                  verifier: CalendarVerifier | None, approvals: ApprovalChecker | None = None,
-                 policy: ExecutionPolicy = ExecutionPolicy(), verify_writes: bool = True):
+                 policy: ExecutionPolicy = ExecutionPolicy(), verify_writes: bool = True,
+                 max_same_route_resends: int = 1):
         if verify_writes and verifier is None:
             raise ValueError('a verifier is required unless running the B4 no-verification baseline')
+        if max_same_route_resends < 0:
+            raise ValueError('max_same_route_resends must be >= 0')
+        self.max_same_route_resends = max_same_route_resends
         self.adapters = list(adapters)
         self.journal, self.verifier, self.approvals = journal, verifier, approvals
         self.policy, self.verify_writes = policy, verify_writes
@@ -162,28 +168,37 @@ class ExecutionRouter:
             self.journal.transition(key, IntentStatus.ABSENT, evidence=rec.verification.evidence)
 
         for adapter in candidates:
-            self.journal.transition(key, IntentStatus.DISPATCHED, route=adapter.route)
-            result = self._dispatch(adapter, request)
-            self.journal.transition(key, _ADAPTER_STATUS[result.outcome], route=adapter.route,
-                                    external_id=result.external_id, evidence=result.evidence)
-            rec = reconcile(result, expected, self.verifier)
-            out.execution, out.verification = result, rec.verification
-            out.attempts.append(RouteAttempt(adapter.route, adapter.name, result.outcome,
-                                             rec.verification.status, rec.decision,
-                                             result.evidence.get('error_category')))
-            if rec.verified:
-                self.journal.transition(key, IntentStatus.VERIFIED, route=adapter.route,
-                                        external_id=rec.verification.evidence.get('external_id'),
+            resends_left = self.max_same_route_resends if adapter.native_idempotency else 0
+            while True:
+                self.journal.transition(key, IntentStatus.DISPATCHED, route=adapter.route)
+                result = self._dispatch(adapter, request)
+                self.journal.transition(key, _ADAPTER_STATUS[result.outcome], route=adapter.route,
+                                        external_id=result.external_id, evidence=result.evidence)
+                rec = reconcile(result, expected, self.verifier)
+                out.execution, out.verification = result, rec.verification
+                out.attempts.append(RouteAttempt(adapter.route, adapter.name, result.outcome,
+                                                 rec.verification.status, rec.decision,
+                                                 result.evidence.get('error_category')))
+                if rec.verified:
+                    self.journal.transition(key, IntentStatus.VERIFIED, route=adapter.route,
+                                            external_id=rec.verification.evidence.get('external_id'),
+                                            evidence=rec.verification.evidence)
+                    out.decision = 'VERIFIED'
+                    return out
+                if rec.must_escalate or not rec.may_switch_route:
+                    self.journal.transition(key, IntentStatus.ESCALATED, route=adapter.route,
+                                            evidence=rec.verification.evidence)
+                    out.decision = 'ESCALATED'
+                    out.detail = f'{adapter.route} outcome not confirmed: {rec.verification.evidence.get("reason")}'
+                    return out
+                self.journal.transition(key, IntentStatus.ABSENT, route=adapter.route,
                                         evidence=rec.verification.evidence)
-                out.decision = 'VERIFIED'
-                return out
-            if rec.must_escalate or not rec.may_switch_route:
-                self.journal.transition(key, IntentStatus.ESCALATED, route=adapter.route,
-                                        evidence=rec.verification.evidence)
-                out.decision = 'ESCALATED'
-                out.detail = f'{adapter.route} outcome not confirmed: {rec.verification.evidence.get("reason")}'
-                return out
-            self.journal.transition(key, IntentStatus.ABSENT, route=adapter.route, evidence=rec.verification.evidence)
+                # Timed out / crashed, yet proven absent: a natively idempotent service may get the
+                # SAME key on the SAME route again (a late original would be rejected as a duplicate).
+                if result.outcome == 'UNCERTAIN' and resends_left > 0:
+                    resends_left -= 1
+                    continue
+                break
         out.detail = 'every route tried; read-back proves nothing was written'
         return out
 

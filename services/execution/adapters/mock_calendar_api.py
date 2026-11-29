@@ -37,6 +37,7 @@ def classify_http_status(status: int) -> ErrorCategory:
 class MockCalendarApiAdapter(ActionAdapter):
     route = 'API'
     name = 'mock_calendar_api'
+    native_idempotency = True  # testbed REST returns 409 for a reused idempotency_key
 
     def __init__(self, client: httpx.Client, *, timeout: float = 5.0):
         self.client, self.timeout = client, timeout

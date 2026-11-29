@@ -91,6 +91,10 @@ class ActionAdapter(ABC):
 
     route: Route
     name: str
+    # True only if the target service itself rejects a second write with the same idempotency
+    # key (e.g. client-supplied event id -> 409). Enables a bounded same-route resend after a
+    # timeout that read-back proved ABSENT. Web forms are never natively idempotent.
+    native_idempotency: bool = False
 
     @abstractmethod
     def can_handle(self, step: TaskStep) -> bool:

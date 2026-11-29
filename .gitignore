@@ -11,3 +11,7 @@ dist/
 .DS_Store
 *.sqlite3
 *.log
+# Google OAuth material must never be committed (Disha, Stage 6)
+client_secret*.json
+*google-token*.json
+token.json

@@ -1,6 +1,9 @@
 # Execution, verification and recovery runbook (Disha)
 
-**Status: mock-only.** No live Google Calendar, Playwright or GUI-model execution exists yet.
+**Status:** mock testbed + real-browser (Playwright) route are implemented and tested offline.
+A Google Calendar **test-account** adapter exists and is tested against an offline fake of the API;
+**it has not yet been run against real Google** (live test is opt-in and pending account setup:
+[google-calendar-setup.md](google-calendar-setup.md)). No real GUI-model execution exists.
 
 ## Modules
 
@@ -19,6 +22,8 @@
 | `services/execution/router.py` | `ExecutionRouter`: authorize → journal → dispatch once → reconcile → maybe switch route |
 | `testbed/form_post_adapter.py` | **Simulated** DOM route (HTTP form post, no browser); kept for fast offline tests |
 | `services/execution/adapters/dom_playwright.py` | Real-browser DOM route (Playwright/Chromium) for the mock calendar + portal, and a browser reader |
+| `services/execution/adapters/gui_mock.py` | MOCK GUI route for the B3 baseline (invented miss rate) |
+| `services/execution/adapters/google_calendar.py` | Google Calendar v3 adapter + reader for a dedicated test calendar; `auth`/`check` CLI |
 | `testbed/` | Mock portal + calendar REST/UI, scenarios S1–S8 (see `testbed/README.md`) |
 
 ## Router decisions (`RoutedExecution.decision`)
@@ -34,6 +39,26 @@
 
 Re-running the same request (same idempotency key) after a timeout, restart or escalation
 reconciles first and does not resend if the write is already there.
+
+**Same-route resend** (`max_same_route_resends`, default 1): only when the outcome was UNCERTAIN,
+read-back proved the write ABSENT, and the adapter is natively idempotent (`native_idempotency`:
+mock REST and Google, where a late original and a resend share one id and the second gets 409).
+Web-form routes never get a same-route resend. This did not change any Stage 5 trial outcome
+(checked: all 400 rows identical).
+
+## Google Calendar adapter (Stage 6)
+
+- Event id = deterministic base32hex hash of the idempotency key, so Google itself rejects a
+  duplicate (409 → treated as replay). The key is also stored in `extendedProperties.private`
+  for independent lookup by `GoogleCalendarReader`.
+- Guards: explicit calendar id, `primary` refused, calendar name must contain "AccessPilot Test",
+  OAuth files must live outside the repo, token written `0600`, client-library retries off.
+- Errors: 401/403 → NOT_AUTHORIZED, 429/503 → UNAVAILABLE, 408/504/socket timeout → TIMEOUT,
+  other 5xx → INTERNAL (UNCERTAIN). All are reconciled by read-back before any resend.
+- Deleted event ids stay reserved by Google: re-running a compensated create fails as REJECTED
+  rather than silently recreating.
+- Offline tests: `tests/execution/test_google_calendar.py` (21, fake API in
+  `tests/execution/fake_google_calendar.py`). Live: `tests/live/` (opt-in, skipped by default).
 
 ## Scenario results (offline tests, `tests/execution/test_router.py`)
 
