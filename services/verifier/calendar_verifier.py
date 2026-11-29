@@ -27,19 +27,34 @@ COMPARED_FIELDS = ('title', 'date', 'start_time')
 
 @dataclass(frozen=True)
 class ExpectedEvent:
-    title: str
-    date: str                      # ISO date YYYY-MM-DD
+    """Expected authoritative state after a write.
+
+    Create: looked up by idempotency key (finds duplicates too). Update: looked up by
+    ``external_id`` of the event being changed; only the changed fields are compared.
+    """
+
+    title: str | None = None
+    date: str | None = None        # ISO date YYYY-MM-DD
     start_time: str | None = None  # HH:MM, optional
     idempotency_key: str = ''
+    external_id: str | None = None  # set for updates of an existing event
 
     @classmethod
     def from_request(cls, request: ExecutionRequest) -> 'ExpectedEvent':
         args = request.step.arguments
+        opt = lambda k: str(args[k]) if args.get(k) else None  # noqa: E731
+        if request.step.action == 'update_calendar_event':
+            if not args.get('event_id'):
+                raise ValueError(f'step {request.step.id!r}: update needs event_id; cannot verify')
+            expected = cls(title=opt('title'), date=opt('date'), start_time=opt('start_time'),
+                           idempotency_key=request.idempotency_key, external_id=str(args['event_id']))
+            if not any(getattr(expected, f) for f in COMPARED_FIELDS):
+                raise ValueError(f'step {request.step.id!r}: update changes no verifiable field')
+            return expected
         missing = [k for k in ('title', 'date') if not args.get(k)]
         if missing:
             raise ValueError(f'step {request.step.id!r} lacks expected fields {missing}; cannot verify')
-        return cls(title=str(args['title']), date=str(args['date']),
-                   start_time=str(args['start_time']) if args.get('start_time') else None,
+        return cls(title=opt('title'), date=opt('date'), start_time=opt('start_time'),
                    idempotency_key=request.idempotency_key)
 
     def as_dict(self) -> dict[str, Any]:
@@ -51,7 +66,8 @@ class CalendarReader(Protocol):
 
     source: str
 
-    def find(self, *, idempotency_key: str, external_id: str | None = None) -> ReadBack:
+    def find(self, *, idempotency_key: str | None = None, external_id: str | None = None) -> ReadBack:
+        """Look up by idempotency key if given (returns all matches), else by external id."""
         ...
 
 
@@ -63,8 +79,10 @@ class CalendarVerifier:
         key = execution.idempotency_key
         if expected.idempotency_key and expected.idempotency_key != key:
             return self._result(execution, 'UNKNOWN', reason='expected_key_mismatch')
+        is_update = expected.external_id is not None
+        target_id = expected.external_id or execution.external_id
         try:
-            read = self.reader.find(idempotency_key=key, external_id=execution.external_id)
+            read = self.reader.find(idempotency_key=None if is_update else key, external_id=target_id)
         except Exception as exc:  # reader failure must never look like success or absence
             return self._result(execution, 'UNKNOWN', reason='reader_error', detail=type(exc).__name__)
 
@@ -81,12 +99,12 @@ class CalendarVerifier:
                                 external_ids=[r.get('id') for r in read.records], **base)
 
         record = read.records[0]
-        if record.get('idempotency_key') not in (None, key):
+        if not is_update and record.get('idempotency_key') not in (None, key):
             return self._result(execution, 'UNKNOWN', reason='idempotency_key_mismatch', **base)
-        if execution.external_id and record.get('id') != execution.external_id:
+        if target_id and record.get('id') != target_id:
             # Adapter reported an id that the authoritative store does not hold for this write.
             return self._result(execution, 'UNKNOWN', reason='external_id_mismatch',
-                                reported_external_id=execution.external_id,
+                                reported_external_id=target_id,
                                 stored_external_id=record.get('id'), **base)
 
         mismatches = {f: {'expected': getattr(expected, f), 'actual': record.get(f)}

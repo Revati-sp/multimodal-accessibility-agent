@@ -28,7 +28,9 @@ class IntentStatus(str, Enum):
     ESCALATED = 'ESCALATED'
     COMPENSATED = 'COMPENSATED'
 
-TERMINAL_STATUSES = frozenset({IntentStatus.VERIFIED, IntentStatus.ESCALATED, IntentStatus.COMPENSATED})
+# ESCALATED is deliberately not terminal: after a human resolves it, a fresh reconciliation
+# may prove the write ABSENT and allow a same-key resend.
+TERMINAL_STATUSES = frozenset({IntentStatus.VERIFIED, IntentStatus.COMPENSATED})
 
 
 class IdempotencyConflict(ValueError):
@@ -95,7 +97,8 @@ class InMemoryWriteJournal:
                    route: str | None = None, external_id: str | None = None,
                    evidence: dict[str, Any] | None = None) -> WriteIntent:
         intent = self._intents[idempotency_key]
-        if intent.status in TERMINAL_STATUSES and status != intent.status:
+        undo_of_verified = intent.status == IntentStatus.VERIFIED and status == IntentStatus.COMPENSATED
+        if intent.status in TERMINAL_STATUSES and status != intent.status and not undo_of_verified:
             raise ValueError(f'intent {idempotency_key!r} is terminal ({intent.status.value})')
         intent.status = status
         if external_id:
