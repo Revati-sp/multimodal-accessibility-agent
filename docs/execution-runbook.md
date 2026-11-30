@@ -5,6 +5,8 @@ A Google Calendar **test-account** adapter exists and is tested against an offli
 **it has not yet been run against real Google** (live test is opt-in and pending account setup:
 [google-calendar-setup.md](google-calendar-setup.md)). No real GUI-model execution exists.
 
+Status log and teammate handoffs: [execution-status.md](execution-status.md).
+
 ## Modules
 
 | Path | Purpose |
