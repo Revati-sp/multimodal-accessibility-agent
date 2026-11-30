@@ -21,15 +21,15 @@ Today `payload` is `dict[str, Any]`, and only the `step.uncertain` example is do
 ## A2. Approval expiry and response shape
 
 - Add an optional `expires_at` to the approval request (event payload or a future `ApprovalPrompt` model). `docs/state-and-safety.md` already requires approvals to bind an expiration.
-- Define the `POST /confirmations/{step_id}` success response, for example `202 {task_id, step_id, plan_version, accepted: true}`. It should explicitly not mean that the action executed. The frontend already treats any 2xx as “sent, waiting for the backend's next state”.
+- Define the `POST /confirmations/{step_id}` success response. `feat/yukta-platform` now returns the TaskView, while the frozen doc still says “reserved”. The doc should say it records the decision and does not mean the action executed. The frontend treats any 2xx as “sent” and re-reads the task.
 
 ## A3. Journal entry minimum fields
 
 `TaskView.journal` is `list[dict]`. The proposed minimum per entry is `created_at`, `kind`, `plan_version`, optional `step_id`, `message` (human-readable, no secrets), and optional `route`/`outcome`/`evidence`/`verification`/`reason`. Today the gateway's entries have no timestamp, and the UI shows “Time not recorded”.
 
-## A4. `/ws/session` subscription protocol
+## A4. `/ws/session` subscription protocol — implemented by Yukta, needs documenting
 
-Define the client → server message, for example `{"type":"subscribe","task_id":"…","after_event_id":"…"}`. Also define whether the server replays history after reconnect. The client already deduplicates by `event_id` and filters by `task_id`, so replay is safe.
+`feat/yukta-platform` implements `{"type":"auth","token"}` followed by `{"type":"subscribe","task_id","after_event_id"?}`, replays history on subscribe, sends only TaskEvent frames, and uses close codes 4400/4401/4404/4429/4503. The frontend now speaks this protocol. Proposal: add this to `docs/event-contracts.md` or `docs/api-contracts.md` in a reviewed PR, so it becomes part of the frozen contract instead of living only in code.
 
 ## A5. Gateway CORS (platform)
 

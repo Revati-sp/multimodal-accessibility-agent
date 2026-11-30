@@ -15,7 +15,8 @@ All are called through `src/transport/httpTransport.ts`. Responses are validated
 | GET | `/api/v1/tasks/{id}/summary` | — | “What happened?” |
 | POST | `/api/v1/tasks/{id}/interrupt` | `{"kind":"PAUSE"\|"RESUME"\|"STOP"}` or `{"kind":"CORRECT","instruction":"…"}` | Controls |
 | POST | `/api/v1/tasks/{id}/confirmations/{step_id}` | `{"approved":true\|false,"plan_version":N,"confirmation_text":null}` | Approval dialog |
-| WS | `/ws/session` | none yet (protocol undefined) | Only when `VITE_ENABLE_WEBSOCKET=true`; never tested |
+| WS | `/ws/session` | `{"type":"auth","token":…}` then `{"type":"subscribe","task_id":…,"after_event_id"?}` | Only when `VITE_ENABLE_WEBSOCKET=true` (protocol from `feat/yukta-platform`) |
+| POST | `/dev/token` | `{"user_id":…}` | Dev only, when `VITE_DEV_AUTH_USER` is set; same token used on HTTP (`Authorization: Bearer`) and the socket |
 
 **Error handling:**
 
@@ -33,6 +34,27 @@ All are called through `src/transport/httpTransport.ts`. Responses are validated
 
 - `curl`: create 201, pause 200, approval 501, stale approval 409, summary 200
 - Headless browser: create, polling label, pause confirmed, correction to plan v2
+
+## `/ws/session` (Yukta's protocol on `feat/yukta-platform`)
+
+Implemented in `openTaskSocket` (`src/transport/httpTransport.ts`):
+
+- After the socket opens, the client sends `auth` (the token, or `null`) and then `subscribe` for the one task on screen. On reconnect it adds the `after_event_id` of the last event it saw. Events are still deduplicated by `event_id`.
+- Every (re)connect triggers `GET /api/v1/tasks/{id}`, as the gateway recommends.
+- Close codes 4401 (auth), 4404 (unknown task or not yours), 4400 (bad message) and 4429 (too many subscriptions) stop the stream without reconnecting. 4503 (no Redis) does the same. In every one of these cases the client falls back to polling and says why on screen.
+- Any other close reconnects with capped exponential backoff, and gives up after 6 attempts, after which it polls.
+
+**Live check on 2026-11-29** against Yukta's real gateway and `ws.py`. Redis was fakeredis, and a local test-only route published TaskEvents in place of the execution service. The harness was not committed.
+
+| Check | Result |
+|---|---|
+| Client frames | `auth` (dev token for `alice`), then `subscribe` |
+| Live `step.ready` and `step.executed` | Rendered as “Action sent … Not done yet”, route DOM, announced in the polite live region |
+| Reload | History replayed on subscribe (2 frames) and rendered |
+| Task owned by `bob` | HTTP 404, then socket closed with 4404. Page shows “Not found”; nothing leaked |
+| Gateway without Redis | Socket closed with 4503. Page shows “The live update stream is unavailable … Checking the backend every 3 seconds instead”. Pause still worked |
+
+**Found for Yukta:** neither `requirements*.txt` nor the Dockerfile installs a WebSocket library for uvicorn. A real gateway process therefore answers `/ws/session` with 404 (“No supported WebSocket library detected”). TestClient-based tests don't catch this. Adding `websockets` (or `uvicorn[standard]`) fixes it; I installed it locally only, to run the check above.
 
 ## Events consumed
 
@@ -82,8 +104,8 @@ If the backend reports `AWAITING_APPROVAL` without saying which step, the UI say
 | Missing | Owner | Frontend impact today |
 |---|---|---|
 | Step execution and verification behind the gateway | Ramya / Disha | Progress only advances in demo mode |
-| Approval ledger (currently 501) | Yukta / Ramya | Gateway mode shows 501 honestly |
-| `/ws/session` and its subscription protocol | Yukta | Polling fallback |
+| Approval ledger on `main` (recording implemented on `feat/yukta-platform`) | Yukta / Ramya | Shows 501 honestly on `main`; on Yukta's branch it re-reads the task after a decision |
+| `/ws/session` on `main` (implemented on `feat/yukta-platform`; WebSocket library missing from requirements) | Yukta | Uses it when enabled; polling fallback |
 | Typed event payloads (A1) and journal timestamps (A3) | All | Route and evidence show as “Not reported yet”; times as “Time not recorded” |
 | CORS or same-origin hosting | Yukta | Development only, via the Vite proxy |
 | ASR service | Ramya | Browser Web Speech API or simulated transcript, behind `SpeechInputAdapter` |

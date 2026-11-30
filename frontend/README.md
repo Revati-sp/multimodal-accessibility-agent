@@ -34,7 +34,8 @@ Copy `.env.example` to `.env.local` (git-ignored). Every `VITE_*` value is compi
 | `VITE_TRANSPORT_MODE` | `mock` | `mock` = demo backend in the browser. `http` = call the gateway. |
 | `VITE_API_BASE_URL` | empty | Empty = same-origin paths through the Vite dev proxy (recommended, because the gateway has no CORS yet). |
 | `VITE_PROXY_TARGET` | `http://127.0.0.1:8000` | Where the dev proxy sends `/api`, `/health` and `/ws`. |
-| `VITE_ENABLE_WEBSOCKET` | `false` | `/ws/session` is planned but not implemented. Keep this `false`; the client polls instead. |
+| `VITE_ENABLE_WEBSOCKET` | `false` | `true` = use the gateway's `/ws/session` (on `feat/yukta-platform`). Falls back to polling on close 4503 or repeated failures. |
+| `VITE_DEV_AUTH_USER` | empty | **Dev only.** Fetches a token from the gateway's `POST /dev/token` (needs `APP_ENV=dev`) and sends it on HTTP and the WebSocket. Empty = no token (`AUTH_MODE=optional`). |
 | `VITE_POLL_INTERVAL_MS` | `3000` | Polling interval in gateway mode (minimum 1000). |
 | `VITE_MOCK_STEP_DELAY_MS` | `900` | Speed of the demo backend (the browser tests use 150). |
 
@@ -67,8 +68,9 @@ The banner reports what `/health/ready` says. Today that is `mode "mock", storag
 | Create / get / journal / summary | Implemented (mock planner, in memory) | Used directly |
 | Pause / resume / stop / correct / status | Implemented (mock) | Used directly; shows backend confirmation or 409/422 |
 | Step execution and verification | Not wired to the gateway (tasks stay `CREATED`) | Progress only moves in demo mode |
-| Approval `POST /confirmations/{step_id}` | Always **501** (409 stale, 404 unknown step) | 501 shown as “Not available yet … no action was taken” |
-| `WS /ws/session` | Not implemented | Polls `GET /api/v1/tasks/{id}`, labelled as polling |
+| Approval `POST /confirmations/{step_id}` | `main`: always **501**. `feat/yukta-platform`: records the decision and returns the TaskView | 501 is shown honestly. On success the page re-reads the task and waits for the backend's next state |
+| `WS /ws/session` | `main`: not implemented. `feat/yukta-platform`: implemented (needs Redis and a WebSocket library) | Auth + subscribe protocol; 4401/4404/4400/4429/4503 handled; falls back to polling |
+| Auth | `feat/yukta-platform`: dev tokens, `AUTH_MODE=optional` by default | Optional dev token via `VITE_DEV_AUTH_USER`; 401 shown as “Sign-in needed” |
 | Task listing | No endpoint | History shows only tasks from this browser tab |
 | CORS | None | Vite dev proxy; production must be served same-origin or CORS added |
 
@@ -111,14 +113,14 @@ docs/               accessibility-test-report.md, integration-handoff.md, contra
 
 - Every step-progress, verification, approval-success and uncertainty experience is **simulated** until the backend implements it.
 - Manual screen-reader testing has **not** been performed yet (see `docs/accessibility-test-report.md`).
-- The WebSocket client (`openReconnectingSocket`) is written but has never run against a real `/ws/session`, and the subscription protocol is undefined.
+- The WebSocket client (`openTaskSocket`) has been tested against Yukta's `/ws/session` on `feat/yukta-platform` running on fakeredis (see `docs/integration-handoff.md`). It has not been tested against a real Redis server or the Compose deployment.
 - Route, evidence and approval step come from event or journal payload keys that are **proposed**, not frozen (see `docs/contract-amendment-proposal.md`).
 - Approval expiry is shown only if a backend sends it; the frozen contract has no such field.
 - Browser speech recognition may send audio to the browser vendor's service. AccessPilot never records or stores audio.
 
 ## Integration expectations
 
-- **Yukta (gateway/platform):** CORS or same-origin serving, `/ws/session` with a defined subscription message, an approval ledger instead of 501, and optionally a task-listing endpoint.
+- **Yukta (gateway/platform):** CORS or same-origin serving; add a WebSocket library (`websockets` or `uvicorn[standard]`) to the gateway requirements so `/ws/session` works outside TestClient; optionally a task-listing endpoint.
 - **Ramya (orchestrator/ASR):** emit the events in `docs/integration-handoff.md` with the proposed payload keys, and journal entries with `created_at`/`plan_version`/`step_id`. Replace `createBrowserSpeechAdapter` with an ASR adapter implementing `SpeechInputAdapter`. Do not reset `UNCERTAIN` steps to `PENDING` on correction.
 - **Disha (execution/verification):** report `route`, `outcome`, `evidence` and `verification` per step, and `reason` for uncertain results.
 
