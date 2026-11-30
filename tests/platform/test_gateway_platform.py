@@ -30,14 +30,21 @@ def test_safe_incoming_request_id_kept_unsafe_replaced(client):
 
 
 def test_access_log_has_no_body_headers_or_query(client, caplog):
+    from services.gateway.auth import DevTokenSigner
+    saved = app.state.token_signer
+    app.state.token_signer = DevTokenSigner('test-secret-that-is-at-least-32-characters-long')
+    real_token = app.state.token_signer.issue('alice')       # a VALID token must not be logged either
     secret_instruction = 'remind me about my secret thesis meeting'
-    with caplog.at_level(logging.INFO, logger='accesspilot.access'):
-        r = client.post('/api/v1/tasks?token=supersecret', json={'instruction': secret_instruction},
-                        headers={'Authorization': 'Bearer topsecrettoken', 'X-Request-ID': 'req-12345678'})
+    try:
+        with caplog.at_level(logging.INFO, logger='accesspilot.access'):
+            r = client.post('/api/v1/tasks?token=supersecret', json={'instruction': secret_instruction},
+                            headers={'Authorization': f'Bearer {real_token}', 'X-Request-ID': 'req-12345678'})
+    finally:
+        app.state.token_signer = saved
     assert r.status_code == 201
     text = '\n'.join(rec.getMessage() for rec in caplog.records if rec.name == 'accesspilot.access')
     assert 'POST /api/v1/tasks 201' in text and 'request_id=req-12345678' in text
-    for leaked in ('supersecret', 'topsecrettoken', 'thesis', 'Bearer'):
+    for leaked in ('supersecret', real_token, 'thesis', 'Bearer'):
         assert leaked not in text
 
 

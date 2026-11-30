@@ -7,6 +7,9 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       MODEL_MODE: mock
+      APP_ENV: dev                 # enables POST /dev/token (dev-only test logins)
+      AUTH_MODE: ${AUTH_MODE:-optional}
+      DEV_AUTH_SECRET: ${DEV_AUTH_SECRET:-}   # unset -> random per start; set >=32 chars in your local .env
       DATABASE_URL: postgresql+psycopg://accesspilot:${POSTGRES_PASSWORD:-dev_only_password}@postgres:5432/accesspilot
       REDIS_URL: redis://redis:6379/0
     depends_on:
