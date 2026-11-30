@@ -1,0 +1,50 @@
+{"id": "i01", "text": "Create a calendar reminder for my assignment", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i02", "text": "Remind me two days before my CMPE 295 report is due", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i03", "text": "Add my next portal deadline to my calendar", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i04", "text": "Please set a reminder for the database homework due Friday", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i05", "text": "Can you put the thesis draft deadline on my test calendar?", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i06", "text": "Schedule a reminder at 9am the day my lab report is due", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i07", "text": "I keep forgetting deadlines, add the next one to my calendar", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i08", "text": "Make a calendar event for the quiz on Monday at 3 pm", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i09", "text": "uh, could you add a reminder for the networking assignment, it's due next Tuesday", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i10", "text": "Add a reminder for my assignment and also pay my phone bill", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i11", "text": "remind me about the project demo", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i12", "text": "set an alarm for the econ midterm", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i13", "text": "What is my next deadline?", "active_task": false, "gold": "CREATE_TASK"}
+{"id": "i14", "text": "pause", "active_task": true, "gold": "PAUSE"}
+{"id": "i15", "text": "hold on", "active_task": true, "gold": "PAUSE"}
+{"id": "i16", "text": "wait a second", "active_task": true, "gold": "PAUSE"}
+{"id": "i17", "text": "can you pause that for a moment", "active_task": true, "gold": "PAUSE"}
+{"id": "i18", "text": "hang on, don't do anything yet", "active_task": true, "gold": "PAUSE"}
+{"id": "i19", "text": "pause", "active_task": false, "gold": "PAUSE"}
+{"id": "i20", "text": "resume", "active_task": true, "gold": "RESUME"}
+{"id": "i21", "text": "go ahead", "active_task": true, "gold": "RESUME"}
+{"id": "i22", "text": "ok you can keep going now", "active_task": true, "gold": "RESUME"}
+{"id": "i23", "text": "continue please", "active_task": true, "gold": "RESUME"}
+{"id": "i24", "text": "stop", "active_task": true, "gold": "STOP"}
+{"id": "i25", "text": "cancel the whole thing", "active_task": true, "gold": "STOP"}
+{"id": "i26", "text": "never mind, forget it", "active_task": true, "gold": "STOP"}
+{"id": "i27", "text": "abort, I don't want this anymore", "active_task": true, "gold": "STOP"}
+{"id": "i28", "text": "cancel that please", "active_task": true, "gold": "STOP"}
+{"id": "i29", "text": "status", "active_task": true, "gold": "STATUS"}
+{"id": "i30", "text": "what's happening right now?", "active_task": true, "gold": "STATUS"}
+{"id": "i31", "text": "did it work?", "active_task": true, "gold": "STATUS"}
+{"id": "i32", "text": "is the reminder saved yet", "active_task": true, "gold": "STATUS"}
+{"id": "i33", "text": "what's the status", "active_task": false, "gold": "STATUS"}
+{"id": "i34", "text": "approve", "active_task": true, "gold": "APPROVE"}
+{"id": "i35", "text": "yes, confirm it", "active_task": true, "gold": "APPROVE"}
+{"id": "i36", "text": "I approve this step", "active_task": true, "gold": "APPROVE"}
+{"id": "i37", "text": "confirmed", "active_task": true, "gold": "APPROVE"}
+{"id": "i38", "text": "reject", "active_task": true, "gold": "REJECT"}
+{"id": "i39", "text": "do not approve that", "active_task": true, "gold": "REJECT"}
+{"id": "i40", "text": "no, don't save that event", "active_task": true, "gold": "REJECT"}
+{"id": "i41", "text": "deny it", "active_task": true, "gold": "REJECT"}
+{"id": "i42", "text": "actually make it Thursday at 4 pm", "active_task": true, "gold": "CORRECT"}
+{"id": "i43", "text": "change the time to 10am", "active_task": true, "gold": "CORRECT"}
+{"id": "i44", "text": "instead remind me one day earlier", "active_task": true, "gold": "CORRECT"}
+{"id": "i45", "text": "no wait, the deadline is Friday not Thursday", "active_task": true, "gold": "CORRECT"}
+{"id": "i46", "text": "make it an hour later", "active_task": true, "gold": "CORRECT"}
+{"id": "i47", "text": "thanks!", "active_task": true, "gold": "CONVERSATION"}
+{"id": "i48", "text": "hmm let me think", "active_task": true, "gold": "CONVERSATION"}
+{"id": "i49", "text": "that's interesting", "active_task": true, "gold": "CONVERSATION"}
+{"id": "i50", "text": "how are you today", "active_task": true, "gold": "CONVERSATION"}
