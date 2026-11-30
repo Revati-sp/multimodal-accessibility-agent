@@ -9,6 +9,11 @@ This report keeps three things separate: tests actually performed, tests still p
 
 | Area | How | Result |
 |---|---|---|
+| Axe scan of the human takeover page | `@axe-core/playwright`, desktop and Pixel 7 | 0 serious or critical violations |
+| Voice and typed commands: pause and stop act at once; approve and correct only open review; non-commands send nothing | RTL (fake speech adapter) and Playwright (typed) | Pass |
+| Command phrases match `services/speech_intent/intent.py` | 24 phrases checked in both TypeScript and Python | All match |
+| All 12 frozen task statuses render with a text label and description, not colour alone | RTL, one fixture per status | Pass |
+| Human takeover: no password field; resume goes through the backend | RTL and Playwright | Pass |
 | Axe scan (WCAG 2.0/2.1/2.2 A and AA tags): New Task, Task Progress, Approval dialog, Unknown outcome, History | `@axe-core/playwright` in Chromium, desktop and Pixel 7 viewport | 0 serious or critical violations |
 | Keyboard-only journey: simulated transcript → correction → submit → approval → completion | Playwright, Tab and Enter only | Pass |
 | Skip link is the first Tab stop and moves focus to `<main>` | Playwright | Pass |
@@ -37,6 +42,9 @@ Record the tester, date, OS, browser and assistive-technology version for each r
 6. Approval dialog: announced as a dialog named “Approve this action?”. Exact arguments are readable. Tab stays inside the dialog. Escape closes it and focus returns to “Review action”.
 7. Unknown outcome (scenario “Timeout after save”): the panel heading and the sentence “The action may have occurred, but it has not been confirmed.” are announced and understood. The tester can explain in their own words that the reminder may or may not exist.
 8. History: “View journal for: …” links are distinguishable out of context.
+
+9a. Voice commands with a real screen reader running: does “pause” get recognised while the screen reader is speaking? Is the “Heard: …” confirmation announced once? Does AccessPilot's own speech stop when listening starts?
+9b. Human takeover page (scenario “Sign-in required”): is it clear why sign-in is needed and that AccessPilot never handles passwords or CAPTCHAs? Can the participant find “I have finished signing in”?
 
 ### Keyboard only (no pointer)
 

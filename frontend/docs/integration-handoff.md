@@ -77,6 +77,22 @@ Implemented in `openTaskSocket` (`src/transport/httpTransport.ts`):
 | `task.interrupted` | Announce pause, resume, stop or correction |
 | `task.completed` | “Completed and verified”, only because the backend says COMPLETED |
 
+## Human takeover (T3) data required
+
+The takeover screen appears when the current not-yet-verified step has `risk_tier: "T3"` and the task is PAUSED, AWAITING_APPROVAL or ESCALATED. It uses frozen fields only.
+
+- **Resume:** “I have finished signing in” sends `{"kind":"RESUME"}`. The backend decides whether to continue.
+- **Proposed (A7):** a `reason: "human_takeover_required"` payload key on the pause event, so the screen can be announced explicitly.
+- **Optional:** an http(s) `url` in the step arguments is offered as a link.
+
+## Voice and typed commands
+
+`src/speech/voiceCommands.ts` is a TypeScript port of Ramya's `intent.py` phrase rules, and is checked against the Python classifier on 24 phrases.
+
+- **Act immediately:** PAUSE, RESUME and STOP send the interrupt. STATUS calls the summary.
+- **Open review only, never act blind:** APPROVE and REJECT open the approval review; CORRECT opens the correction form pre-filled.
+- **Ramya:** if you change the phrase table, please tell me so both stay in step.
+
 ## Approval data required
 
 The frontend needs:

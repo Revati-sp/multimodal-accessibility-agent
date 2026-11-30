@@ -39,6 +39,10 @@ Allow the frontend origin, or serve the built frontend from the gateway origin. 
 
 `GET /api/v1/tasks?limit=…` would let History show earlier sessions. Without it, History is limited to the current browser tab.
 
+## A7. Explicit human-takeover signal (non-breaking)
+
+The frontend detects takeover from `risk_tier: "T3"` on the current step of a paused task (frozen fields only). Proposal: when the orchestrator pauses for direct human control, include `reason: "human_takeover_required"` and `step_id` in the `task.updated` payload. The frontend already reads and announces that reason when present.
+
 ## Safety observation (no contract change; for Ramya)
 
 `services/orchestrator/core.py` handles `CORRECT` by resetting every step that is not `VERIFIED` to `PENDING`, **including `UNCERTAIN` steps**. If a write is uncertain, a correction followed by resume could run it again. That conflicts with `docs/state-and-safety.md` (“reconcile existing side effects before re-execution”). The frontend demo backend keeps `UNCERTAIN` steps as they are. We suggest the orchestrator do the same, or refuse correction until reconciliation.

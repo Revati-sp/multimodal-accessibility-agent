@@ -46,6 +46,7 @@ Copy `.env.example` to `.env.local` (git-ignored). Every `VITE_*` value is compi
 - **Standard:** read deadline → approval → write → separate verification → completed.
 - **Timeout after save:** the write's result is unknown, so the task ends ESCALATED with the step UNCERTAIN and nothing is retried.
 - **Stale approval:** a simulated concurrent plan change makes the first decision fail with 409 `stale plan version`.
+- **Sign-in required:** the portal step is risk tier T3, so the task pauses for human takeover. You sign in yourself (simulated), then resume.
 - **Network error:** task creation fails, so nothing is created.
 
 The demo backend's interrupt rules and error codes mirror the gateway. Unlike the gateway, it records approvals so the full flow can be shown. The calendar is labelled “Mock calendar (simulated, not Google Calendar)”.
@@ -86,6 +87,12 @@ The banner reports what `/health/ready` says. Today that is `mode "mock", storag
 - The approval dialog focuses its heading. Escape closes it, and focus returns to the opener.
 - Visible 3px focus ring, 44px minimum targets, AA-contrast tokens, dark mode, `prefers-reduced-motion`, forced colours and a layout that works at phone width.
 - Voice input is progressive. It explains the microphone permission before asking. The transcript always goes into an editable field and is never auto-submitted. Typing always works.
+- **Voice or typed commands while a task runs** (Task Progress → Controls). The phrases match Ramya's `services/speech_intent/intent.py`.
+  - Pause, stop, resume and “what happened” act immediately; speech output stops first.
+  - Approve and reject only open the approval review. A correction (“actually …”) opens the correction form pre-filled for checking. Nothing that needs review is acted on blind.
+- **Human takeover** for risk-tier T3 steps (passwords, CAPTCHA): the page explains what to do, has no password field, and resumes only through the backend. AccessPilot never enters credentials or bypasses a CAPTCHA.
+- **Review steps** moves focus to the plan.
+- **Evaluation timings** (History page): pause/stop/resume acknowledgement and submit-to-first-announcement times, kept in memory only, for `docs/user-study-protocol.md`.
 
 ## Browser support
 
@@ -103,10 +110,11 @@ src/state/          taskDerivations.ts (pure helpers: step facts, current step, 
 src/accessibility/  announcements.ts, focusManagement.ts
 src/components/     AccessibleStatus, ApprovalDialog, PlanView, TaskStep, TaskControls, CorrectionForm,
                     UncertainOutcomePanel, JournalView, MicrophoneControl, TranscriptEditor, SpeechSettings, ...
-src/pages/          NewTaskPage, TaskProgressPage, TaskHistoryPage
+src/pages/          NewTaskPage, TaskProgressPage, TaskHistoryPage, HumanTakeoverPage
+src/speech/         speechInput.ts (adapters), voiceCommands.ts (port of intent.py command phrases)
 tests/              Vitest + Testing Library
 e2e/                Playwright + @axe-core/playwright (demo mode only)
-docs/               accessibility-test-report.md, integration-handoff.md, contract-amendment-proposal.md
+docs/               accessibility-test-report.md, integration-handoff.md, contract-amendment-proposal.md, user-study-protocol.md
 ```
 
 ## Known limitations
@@ -121,7 +129,7 @@ docs/               accessibility-test-report.md, integration-handoff.md, contra
 ## Integration expectations
 
 - **Yukta (gateway/platform):** CORS or same-origin serving; add a WebSocket library (`websockets` or `uvicorn[standard]`) to the gateway requirements so `/ws/session` works outside TestClient; optionally a task-listing endpoint.
-- **Ramya (orchestrator/ASR):** emit the events in `docs/integration-handoff.md` with the proposed payload keys, and journal entries with `created_at`/`plan_version`/`step_id`. Replace `createBrowserSpeechAdapter` with an ASR adapter implementing `SpeechInputAdapter`. Do not reset `UNCERTAIN` steps to `PENDING` on correction.
+- **Ramya (orchestrator/ASR):** keep `src/speech/voiceCommands.ts` in step with `intent.py` (same phrase table); emit the events in `docs/integration-handoff.md` with the proposed payload keys, and journal entries with `created_at`/`plan_version`/`step_id`. Replace `createBrowserSpeechAdapter` with an ASR adapter implementing `SpeechInputAdapter`. Do not reset `UNCERTAIN` steps to `PENDING` on correction.
 - **Disha (execution/verification):** report `route`, `outcome`, `evidence` and `verification` per step, and `reason` for uncertain results.
 
 Details: [`docs/integration-handoff.md`](docs/integration-handoff.md).
