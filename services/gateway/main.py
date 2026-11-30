@@ -27,6 +27,10 @@ app.add_middleware(RequestContextMiddleware)
 app.state.auth_settings=AuthSettings.from_env()
 app.state.token_signer=signer_from_env()
 ownership=TaskOwnership()
+# /ws/session uses the same rule as the HTTP routes: the task must exist and belong to the user.
+app.state.can_access_task=lambda task_id,user:store.get(task_id) is not None and ownership.is_owner(task_id,user)
+from services.gateway.ws import router as ws_router  # noqa: E402
+app.include_router(ws_router)
 store=MemoryTaskStore()
 @app.get('/health/live')
 def live():return {'status':'ok'}
