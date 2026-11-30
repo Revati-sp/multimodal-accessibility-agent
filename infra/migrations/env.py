@@ -11,7 +11,9 @@ from services.gateway.db import to_sqlalchemy_url
 
 config = context.config
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # disable_existing_loggers=False: otherwise running migrations in-process (tests, tools) silences
+    # the gateway's own loggers, e.g. accesspilot.access.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 
 def _url() -> str:

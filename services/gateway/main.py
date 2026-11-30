@@ -1,22 +1,46 @@
-"""Mock-first gateway. No live calendar action is wired in this starter."""
+"""Gateway: auth, ownership scoping and delegation to the task store. No planning or execution here.
+
+Task store: Ramya's PostgresTaskStore when DATABASE_URL is set (TASK_STORE=memory forces the
+in-memory store), otherwise MemoryTaskStore. No live calendar action is wired in.
+"""
+import os
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from pydantic import BaseModel
 from fastapi.responses import JSONResponse
 from services.gateway.observability import RequestContextMiddleware, configure_logging
 from services.gateway.platform import Platform, is_ready
-from services.gateway.auth import AuthSettings, Principal, TaskOwnership, current_user, signer_from_env
+from services.gateway.auth import AuthSettings, Principal, current_user, signer_from_env
 from shared.schemas import TaskCreate,TaskView,InterruptRequest,ApprovalRequest
 from services.orchestrator.core import MemoryTaskStore
+from services.orchestrator.summary import summarize
 from services.model_router.router import choose_provider
 
 configure_logging()
+
+def task_store_from_env():
+    """Ramya's durable store when a database is configured; the in-memory store otherwise."""
+    url=os.getenv('DATABASE_URL','').strip()
+    if url and os.getenv('TASK_STORE','postgres').strip().lower()!='memory':
+        from services.orchestrator.durable import PostgresTaskStore
+        return PostgresTaskStore(url)
+    return MemoryTaskStore()
+
+def store_kind(store)->str:
+    return 'postgres' if type(store).__name__=='PostgresTaskStore' else 'in-memory'
+
+def owner_of(store,task_id:str):
+    """Owner recorded by the task store itself (both stores keep it)."""
+    owner=getattr(store,'owner',None)
+    return owner(task_id) if callable(owner) else store.owners.get(task_id)
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
     # Connect Postgres/Redis only if configured (DATABASE_URL / REDIS_URL); mock mode needs neither.
     app.state.platform=Platform.from_env()
+    app.state.task_store=task_store_from_env()
     app.state.platform.start()
     try:yield
     finally:await app.state.platform.stop()
@@ -26,21 +50,24 @@ app.state.platform=Platform.disabled()  # used when the app runs without lifespa
 app.add_middleware(RequestContextMiddleware)
 app.state.auth_settings=AuthSettings.from_env()
 app.state.token_signer=signer_from_env()
-ownership=TaskOwnership()
+app.state.task_store=MemoryTaskStore()  # replaced in lifespan when a database is configured
+APPROVAL_TTL_S=int(os.getenv('APPROVAL_TTL_S','600'))  # how long a recorded approval stays valid (review with team)
+
+def can_access_task(task_id:str,user:Principal)->bool:
+    store=app.state.task_store
+    return store.get(task_id) is not None and owner_of(store,task_id)==user.user_id
 # /ws/session uses the same rule as the HTTP routes: the task must exist and belong to the user.
-app.state.can_access_task=lambda task_id,user:store.get(task_id) is not None and ownership.is_owner(task_id,user)
+app.state.can_access_task=can_access_task
 from services.gateway.ws import router as ws_router  # noqa: E402
 app.include_router(ws_router)
-store=MemoryTaskStore()
 @app.get('/health/live')
 def live():return {'status':'ok'}
 @app.get('/health/ready')
 def ready(request:Request):
     components=request.app.state.platform.health()
     ok=is_ready(components)
-    # storage stays 'in-memory': tasks still live in the mock store until the durable orchestrator is wired in.
     router=request.app.state.platform.model_router
-    body={'status':'ok' if ok else 'degraded','mode':'mock','storage':'in-memory','model':router.mode if router else 'mock','components':components}
+    body={'status':'ok' if ok else 'degraded','mode':'mock','storage':store_kind(request.app.state.task_store),'model':router.mode if router else 'mock','components':components}
     return JSONResponse(body,status_code=200 if ok else 503)
 class DevTokenRequest(BaseModel):
     user_id: str
@@ -53,36 +80,44 @@ def dev_token(payload:DevTokenRequest,request:Request):
     except ValueError as ex:raise HTTPException(422,'user_id must be 1-32 chars: a-z, 0-9, _ or -') from ex
     return {'access_token':token,'token_type':'bearer','expires_in':request.app.state.token_signer.ttl_s}
 
-def _load(task_id:str,user:Principal):
+def _store(request:Request):return request.app.state.task_store
+
+def _load(store,task_id:str,user:Principal):
     """Return the task only if it exists AND belongs to this user; otherwise 404 (no existence leak)."""
     obj=store.get(task_id)
-    if obj is None or not ownership.is_owner(task_id,user):raise HTTPException(404,'unknown task')
+    if obj is None or owner_of(store,task_id)!=user.user_id:raise HTTPException(404,'unknown task')
     return obj
 
 @app.post('/api/v1/tasks',response_model=TaskView,status_code=201)
-def create(payload:TaskCreate,user:Principal=Depends(current_user)):
+def create(payload:TaskCreate,request:Request,user:Principal=Depends(current_user)):
     if payload.mode!='mock':raise HTTPException(501,'Live mode not yet implemented; configure adapters before use')
-    view=store.create(payload.instruction)
-    ownership.record(view.task_id,user.user_id)
-    return view
+    try:return _store(request).create(payload.instruction,user_id=user.user_id,timezone=payload.timezone)
+    except ValueError as ex:raise HTTPException(422,str(ex)) from ex
 @app.get('/api/v1/tasks/{task_id}',response_model=TaskView)
-def get(task_id:str,user:Principal=Depends(current_user)):return _load(task_id,user)
+def get(task_id:str,request:Request,user:Principal=Depends(current_user)):return _load(_store(request),task_id,user)
 @app.get('/api/v1/tasks/{task_id}/journal')
-def journal(task_id:str,user:Principal=Depends(current_user)):return {'task_id':task_id,'journal':_load(task_id,user).journal}
+def journal(task_id:str,request:Request,user:Principal=Depends(current_user)):
+    return {'task_id':task_id,'journal':_load(_store(request),task_id,user).journal}
 @app.get('/api/v1/tasks/{task_id}/summary')
-def summary(task_id:str,user:Principal=Depends(current_user)):
-    obj=_load(task_id,user)
-    return {'task_id':task_id,'status':obj.status,'plan_version':obj.plan.version,'summary':'Mock task: no external action has executed'}
+def summary(task_id:str,request:Request,user:Principal=Depends(current_user)):
+    return summarize(_load(_store(request),task_id,user))   # text built only from the record (Ramya)
 @app.post('/api/v1/tasks/{task_id}/interrupt',response_model=TaskView)
-def interrupt(task_id:str,payload:InterruptRequest,user:Principal=Depends(current_user)):
-    _load(task_id,user)
+def interrupt(task_id:str,payload:InterruptRequest,request:Request,user:Principal=Depends(current_user)):
+    store=_store(request)
+    _load(store,task_id,user)
     try:return store.interrupt(task_id,payload.kind,payload.instruction)
     except ValueError as ex:raise HTTPException(409,str(ex)) from ex
-@app.post('/api/v1/tasks/{task_id}/confirmations/{step_id}')
-def confirm(task_id:str,step_id:str,payload:ApprovalRequest,user:Principal=Depends(current_user)):
-    obj=_load(task_id,user)
+@app.post('/api/v1/tasks/{task_id}/confirmations/{step_id}',response_model=TaskView)
+def confirm(task_id:str,step_id:str,payload:ApprovalRequest,request:Request,user:Principal=Depends(current_user)):
+    """Record an approval/rejection bound to user, task, step, plan version and an expiry.
+    It does NOT execute the step; the orchestrator dispatches later and re-checks the grant."""
+    store=_store(request)
+    obj=_load(store,task_id,user)
     if obj.plan.version!=payload.plan_version:raise HTTPException(409,'stale plan version')
     if step_id not in [s.id for s in obj.plan.steps]:raise HTTPException(404,'unknown step')
-    raise HTTPException(501,'Approval ledger is not implemented: no action was taken')
+    expires_at=datetime.now(timezone.utc)+timedelta(seconds=APPROVAL_TTL_S)
+    try:return store.decide(task_id,step_id,approved=payload.approved,user_id=user.user_id,
+                            plan_version=payload.plan_version,expires_at=expires_at)
+    except ValueError as ex:raise HTTPException(409,str(ex)) from ex
 @app.get('/api/v1/model-routing-preview')
 def routing(role:str='planner',sensitive:bool=False):return choose_provider(role,sensitive=sensitive).__dict__

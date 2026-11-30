@@ -108,7 +108,8 @@ def test_stale_approval_still_rejected_for_owner(client):
     tid = create(client, auth(alice))
     path = f'/api/v1/tasks/{tid}/confirmations/read-deadline'
     assert client.post(path, json={'approved': True, 'plan_version': 2}, headers=auth(alice)).status_code == 409
-    assert client.post(path, json={'approved': True, 'plan_version': 1}, headers=auth(alice)).status_code == 501
+    r = client.post(path, json={'approved': True, 'plan_version': 1}, headers=auth(alice))
+    assert r.status_code == 200 and r.json()['journal'][-1]['user_id'] == 'alice'   # bound to the token's user
 
 
 # ---- modes and bad tokens -------------------------------------------------------------------

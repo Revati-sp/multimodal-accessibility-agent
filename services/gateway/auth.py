@@ -27,7 +27,6 @@ import logging
 import os
 import re
 import secrets
-import threading
 import time
 from dataclasses import dataclass
 
@@ -148,27 +147,3 @@ def current_user(request: Request) -> Principal:
     """FastAPI dependency: the authenticated user for this request. Ignores any body user_id."""
     state = request.app.state
     return principal_from_token(bearer_token(request), state.token_signer, state.auth_settings)
-
-
-class TaskOwnership:
-    """task_id -> owner user_id, recorded by the gateway when a task is created.
-
-    In-memory, because tasks themselves are still in the in-memory mock store. When Ramya's durable
-    task table has user_id, ownership is read from there instead (same interface).
-    """
-
-    def __init__(self) -> None:
-        self._owners: dict[str, str] = {}
-        self._lock = threading.Lock()
-
-    def record(self, task_id: str, user_id: str) -> None:
-        with self._lock:
-            existing = self._owners.setdefault(task_id, user_id)
-        if existing != user_id:
-            raise ValueError('task already owned by another user')
-
-    def owner_of(self, task_id: str) -> str | None:
-        return self._owners.get(task_id)
-
-    def is_owner(self, task_id: str, user: Principal) -> bool:
-        return self.owner_of(task_id) == user.user_id
