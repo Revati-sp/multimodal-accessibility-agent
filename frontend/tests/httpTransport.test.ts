@@ -107,7 +107,7 @@ describe('HTTP transport — documented endpoints only', () => {
 
   it('has no event stream unless the WebSocket is explicitly enabled', () => {
     const t = transportWith(respond(200, {}));
-    expect(t.openEventStream({ onMessage: vi.fn(), onStatus: vi.fn() })).toBeNull();
-    expect(t.streamLabel).toMatch(/not implemented/);
+    expect(t.openEventStream('task-1', { onMessage: vi.fn(), onStatus: vi.fn() })).toBeNull();
+    expect(t.streamLabel).toMatch(/Polling/);
   });
 });

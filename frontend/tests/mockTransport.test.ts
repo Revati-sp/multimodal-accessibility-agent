@@ -10,7 +10,7 @@ afterEach(() => transport.dispose());
 function setup() {
   transport = createMockTransport({ stepDelayMs: 1, latencyMs: 0 });
   const events: TaskEvent[] = [];
-  transport.openEventStream({ onMessage: (e) => events.push(e as TaskEvent), onStatus: () => undefined });
+  transport.openEventStream('any', { onMessage: (e) => events.push(e as TaskEvent), onStatus: () => undefined });
   return events;
 }
 

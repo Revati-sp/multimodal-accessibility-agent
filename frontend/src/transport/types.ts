@@ -24,13 +24,22 @@ export type StreamStatus =
   | 'reconnecting'
   | 'disconnected'
   | 'schema-error'
-  | 'polling' // no stream available; client polls the documented GET endpoint
+  | 'polling' // no stream (or it stopped); client polls the documented GET endpoint
   | 'idle';
+
+/**
+ * Why a stream stopped for good. Mirrors the gateway's /ws/session close codes:
+ * 4401 auth, 4404 unknown task / not yours, 4400 bad message, 4429 too many subscriptions,
+ * 4503 stream unavailable. `gave-up` = repeated reconnect failures.
+ */
+export type StreamStopReason = 'auth' | 'not-found' | 'bad-message' | 'too-many' | 'unavailable' | 'gave-up';
 
 export interface EventStreamHandlers {
   /** Raw, unvalidated message. The consumer validates schema_version and task_id. */
   onMessage(raw: unknown): void;
-  onStatus(status: Exclude<StreamStatus, 'schema-error' | 'polling' | 'idle'>): void;
+  onStatus(status: 'connecting' | 'connected' | 'reconnecting' | 'disconnected'): void;
+  /** The stream will not reconnect; the consumer should fall back to polling. */
+  onStopped?(reason: StreamStopReason): void;
 }
 
 export interface EventStream {
@@ -48,6 +57,6 @@ export interface Transport {
   interrupt(taskId: string, request: InterruptRequest): Promise<TaskView>;
   submitApproval(taskId: string, stepId: string, request: ApprovalRequest): Promise<ApprovalResponse>;
   getReadiness(): Promise<ReadinessResponse>;
-  /** Returns null when no event stream exists (then the client polls). */
-  openEventStream(handlers: EventStreamHandlers): EventStream | null;
+  /** Opens an event stream for one task. Returns null when no stream exists (then the client polls). */
+  openEventStream(taskId: string, handlers: EventStreamHandlers): EventStream | null;
 }

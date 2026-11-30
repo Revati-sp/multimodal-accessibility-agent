@@ -395,7 +395,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
       return respond(() => ({ status: 'ok', mode: 'demo', storage: 'browser memory', model: 'none' }));
     },
 
-    openEventStream(handlers): EventStream {
+    openEventStream(_taskId, handlers): EventStream {
       listeners.add(handlers);
       handlers.onStatus('connecting');
       later(() => listeners.has(handlers) && handlers.onStatus('connected'), 0);

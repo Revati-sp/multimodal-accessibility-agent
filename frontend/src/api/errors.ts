@@ -1,6 +1,7 @@
 /** Typed, user-explainable errors for every documented failure mode of the gateway. */
 
 export type ApiErrorKind =
+  | 'unauthorized' // 401 missing/invalid/expired token
   | 'not_found' // 404 unknown task or step
   | 'conflict' // 409 stale plan or illegal transition
   | 'validation' // 422 invalid request
@@ -56,6 +57,7 @@ export function extractDetail(body: unknown): string | undefined {
 
 export function errorFromStatus(status: number, body: unknown): ApiError {
   const detail = extractDetail(body) ?? `HTTP ${status}`;
+  if (status === 401) return new ApiError('unauthorized', detail, status);
   if (status === 404) return new ApiError('not_found', detail, status);
   if (status === 409) return new ApiError('conflict', detail, status);
   if (status === 422) return new ApiError('validation', detail, status);
@@ -80,6 +82,11 @@ export function explainError(error: unknown, context?: 'create' | 'control' | 'a
     return { title: 'Unexpected problem', message: 'Something went wrong in the page. Nothing was sent to the backend.' };
   }
   switch (error.kind) {
+    case 'unauthorized':
+      return {
+        title: 'Sign-in needed',
+        message: `The backend did not accept this session's credentials (${error.detail}). Nothing was changed.`,
+      };
     case 'not_found':
       return { title: 'Not found', message: `The backend does not recognise this task or step (${error.detail}).` };
     case 'conflict':

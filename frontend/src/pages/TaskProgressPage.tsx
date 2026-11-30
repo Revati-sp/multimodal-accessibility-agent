@@ -28,9 +28,21 @@ import {
   hasUncertainOutcome,
 } from '../state/taskDerivations';
 import type { MockTransport } from '../transport/mockTransport';
-import type { StreamStatus, Transport } from '../transport/types';
+import type { StreamStatus, StreamStopReason, Transport } from '../transport/types';
 
-function streamText(status: StreamStatus, pollIntervalMs: number): string {
+const STOP_REASON_TEXT: Record<StreamStopReason, string> = {
+  unavailable: 'The live update stream is unavailable on the backend.',
+  auth: 'The live update stream did not accept this session’s credentials.',
+  'not-found': 'The live update stream does not recognise this task for this session.',
+  'bad-message': 'The live update stream rejected a message from this client.',
+  'too-many': 'Too many live update subscriptions are open.',
+  'gave-up': 'The live update stream could not reconnect.',
+};
+
+function streamText(status: StreamStatus, pollIntervalMs: number, stopReason?: StreamStopReason): string {
+  if (status === 'polling' && stopReason) {
+    return `${STOP_REASON_TEXT[stopReason]} Checking the backend every ${Math.round(pollIntervalMs / 1000)} seconds instead.`;
+  }
   switch (status) {
     case 'connecting':
       return 'Connecting to task updates…';
@@ -71,7 +83,7 @@ export function TaskProgressPage({ transport, taskId, pollIntervalMs, focusHeadi
   const taskRef = useRef<TaskView | undefined>(task);
   taskRef.current = task;
 
-  const { events, status: streamStatus, streamError, rejectedCount } = useTaskEvents(transport, taskId, {
+  const { events, status: streamStatus, streamError, rejectedCount, stopReason } = useTaskEvents(transport, taskId, {
     pollIntervalMs,
     onEvent: (event) => {
       void refresh();
@@ -217,7 +229,7 @@ export function TaskProgressPage({ transport, taskId, pollIntervalMs, focusHeadi
           <div className="kv-row">
             <dt>Updates</dt>
             <dd data-testid="stream-status">
-              {streamText(streamStatus, pollIntervalMs)} <span className="muted">Source: {transport.streamLabel}.</span>
+              {streamText(streamStatus, pollIntervalMs, stopReason)} <span className="muted">Source: {transport.streamLabel}.</span>
             </dd>
           </div>
         </dl>
@@ -333,6 +345,7 @@ export function TaskProgressPage({ transport, taskId, pollIntervalMs, focusHeadi
           onSubmitted={(approved) => {
             setDecision({ stepId: snapshot.stepId, planVersion: snapshot.planVersion, approved });
             closeApproval(false);
+            void refresh(); // re-read the backend's state; the response itself proves nothing
             focusById('approval-status');
           }}
           onChangeInstruction={() => {

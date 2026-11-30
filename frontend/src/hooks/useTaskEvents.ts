@@ -3,15 +3,17 @@
  *  - Validates every message against TaskEvent schema 1.0.0; unsupported versions are surfaced.
  *  - Ignores events for other tasks.
  *  - Deduplicates by event_id, so reconnect/replay never duplicates displayed events.
- *  - If the transport has no stream (gateway WebSocket not implemented), polls instead.
+ *  - Re-reads the task over HTTP whenever the stream (re)connects, as the gateway requires.
+ *  - Polls instead if the transport has no stream or the stream stops (e.g. gateway close 4503).
  */
 import { useEffect, useRef, useState } from 'react';
 import { parseTaskEvent, type TaskEvent } from '../api/contracts';
 import { SchemaVersionError } from '../api/errors';
-import type { StreamStatus, Transport } from '../transport/types';
+import type { StreamStatus, StreamStopReason, Transport } from '../transport/types';
 
 export interface UseTaskEventsOptions {
   onEvent?(event: TaskEvent): void;
+  /** Called on each poll and whenever the stream (re)connects: re-read the task. */
   onPoll?(): void;
   pollIntervalMs?: number;
 }
@@ -22,6 +24,8 @@ export interface UseTaskEventsResult {
   /** Last rejected message (schema version or contract error). */
   streamError: unknown;
   rejectedCount: number;
+  /** Why the live stream stopped and the client fell back to polling, if it did. */
+  stopReason: StreamStopReason | undefined;
 }
 
 export function useTaskEvents(transport: Transport, taskId: string, options: UseTaskEventsOptions = {}): UseTaskEventsResult {
@@ -29,17 +33,28 @@ export function useTaskEvents(transport: Transport, taskId: string, options: Use
   const [status, setStatus] = useState<StreamStatus>('idle');
   const [streamError, setStreamError] = useState<unknown>();
   const [rejectedCount, setRejectedCount] = useState(0);
+  const [stopReason, setStopReason] = useState<StreamStopReason>();
   const handlers = useRef(options);
   handlers.current = options;
   const pollIntervalMs = options.pollIntervalMs ?? 3000;
 
   useEffect(() => {
     const seen = new Set<string>();
+    let pollTimer: ReturnType<typeof setInterval> | undefined;
+    let polling = false;
     setEvents([]);
     setStreamError(undefined);
     setRejectedCount(0);
+    setStopReason(undefined);
 
-    const stream = transport.openEventStream({
+    const startPolling = () => {
+      if (pollTimer) return;
+      polling = true;
+      setStatus('polling');
+      pollTimer = setInterval(() => handlers.current.onPoll?.(), pollIntervalMs);
+    };
+
+    const stream = transport.openEventStream(taskId, {
       onMessage(raw) {
         // Ignore other tasks before validating (one session socket may carry many tasks).
         if (typeof raw === 'object' && raw !== null && 'task_id' in raw && (raw as { task_id: unknown }).task_id !== taskId) return;
@@ -59,16 +74,22 @@ export function useTaskEvents(transport: Transport, taskId: string, options: Use
         handlers.current.onEvent?.(event);
       },
       onStatus(next) {
+        if (polling) return; // stream has stopped for good; keep showing "polling"
         setStatus(next);
+        if (next === 'connected') handlers.current.onPoll?.(); // catch up on state after (re)connect
+      },
+      onStopped(reason) {
+        setStopReason(reason);
+        startPolling();
       },
     });
 
-    if (stream) return () => stream.close();
-
-    setStatus('polling');
-    const id = setInterval(() => handlers.current.onPoll?.(), pollIntervalMs);
-    return () => clearInterval(id);
+    if (!stream) startPolling();
+    return () => {
+      clearInterval(pollTimer);
+      stream?.close();
+    };
   }, [transport, taskId, pollIntervalMs]);
 
-  return { events, status, streamError, rejectedCount };
+  return { events, status, streamError, rejectedCount, stopReason };
 }

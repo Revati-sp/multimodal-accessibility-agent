@@ -16,6 +16,8 @@ export default defineConfig(({ mode }) => {
       proxy: {
         '/api': { target, changeOrigin: true },
         '/health': { target, changeOrigin: true },
+        // DEV ONLY: gateway test tokens (POST /dev/token exists only with APP_ENV=dev).
+        '^/dev/token$': { target, changeOrigin: true },
         '/ws': { target: target.replace(/^http/, 'ws'), ws: true },
       },
     },
