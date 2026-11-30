@@ -75,3 +75,48 @@ CREATE TABLE IF NOT EXISTS step_attempt (
     attempts INTEGER NOT NULL,
     PRIMARY KEY (task_id, step_id, plan_version)
 );
+
+-- Write-intent rows. One idempotency key is one logical write.
+-- The first INTENDED to DISPATCHED claim is compare-and-set.
+
+CREATE TABLE IF NOT EXISTS write_intent (
+    idempotency_key TEXT PRIMARY KEY,
+    task_id TEXT NOT NULL,
+    step_id TEXT NOT NULL,
+    plan_version INTEGER NOT NULL,
+    action TEXT NOT NULL,
+    application TEXT NOT NULL,
+    arguments JSONB NOT NULL,
+    arguments_digest TEXT NOT NULL,
+    status TEXT NOT NULL,
+    external_id TEXT,
+    created_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS write_intent_history (
+    idempotency_key TEXT NOT NULL REFERENCES write_intent (idempotency_key),
+    position INTEGER NOT NULL,
+    status TEXT NOT NULL,
+    route TEXT,
+    at TIMESTAMPTZ NOT NULL,
+    evidence JSONB NOT NULL,
+    PRIMARY KEY (idempotency_key, position)
+);
+
+-- Approval grants for ApprovalChecker. used_by_key is the one logical write
+-- allowed to consume the grant. A different key cannot claim it.
+
+CREATE TABLE IF NOT EXISTS approval_grant (
+    approval_id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    task_id TEXT NOT NULL,
+    step_id TEXT NOT NULL,
+    plan_version INTEGER NOT NULL,
+    action TEXT NOT NULL,
+    arguments_digest TEXT NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    used_by_key TEXT
+);
+
+CREATE INDEX IF NOT EXISTS approval_grant_step
+    ON approval_grant (task_id, step_id, plan_version);

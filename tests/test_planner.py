@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+from services.orchestrator.dispatch import idempotency_key
 from services.orchestrator.planner import PlannerError, generate
 from shared.schemas import RiskTier
 
@@ -40,6 +41,8 @@ def test_sample_instruction_returns_the_three_step_dag():
     assert plan.steps[1].risk_tier == RiskTier.T1
     assert plan.steps[2].action == "verify_calendar_event"
     assert plan.steps[2].depends_on == ["create-event"]
+    assert plan.steps[2].arguments["idempotency_key"] == idempotency_key("task-1", plan.steps[1])
+    assert len(plan.steps[2].arguments["idempotency_key"]) >= 8
 
 
 def test_resolved_thursday_is_stored_on_the_create_step():
@@ -58,12 +61,56 @@ def test_resolved_thursday_is_stored_on_the_create_step():
         ("Remind me on Thursday", {"task_id": "task-1"}, "relative date requires a reference clock and timezone"),
         ("Schedule 31 February 2026", _CONTEXT, "impossible date"),
         ("Add a reminder for Alice or Bob on 2026-12-01", _CONTEXT, "ambiguous recipient"),
+        (
+            "Add a reminder from canvas or blackboard on 2026-12-01",
+            _CONTEXT,
+            "ambiguous source application",
+        ),
     ],
 )
 def test_unsafe_instructions_do_not_return_a_plan(instruction, context, reason):
     with pytest.raises(PlannerError) as caught:
         generate(instruction, context)
     assert reason in caught.value.reasons
+
+
+def test_a_named_source_replaces_the_read_step_application():
+    raw = _plan(
+        {
+            "id": "read-deadline",
+            "action": "read_deadline",
+            "application": "google_calendar",
+            "depends_on": [],
+            "risk_tier": "T0",
+        },
+        {
+            "id": "create-event",
+            "action": "create_calendar_event",
+            "application": "mock_calendar",
+            "depends_on": ["read-deadline"],
+            "risk_tier": "T1",
+        },
+        {
+            "id": "verify-event",
+            "action": "verify_calendar_event",
+            "application": "mock_calendar",
+            "depends_on": ["create-event"],
+            "risk_tier": "T0",
+        },
+    )
+    named = generate(
+        "Read the canvas deadline and create a reminder on 2026-12-01",
+        _CONTEXT,
+        model=_ScriptedModel(raw),
+    )
+    assert named.steps[0].application == "student_portal"
+    assert named.steps[1].application == "mock_calendar"
+    unnamed = generate(
+        "Create a calendar reminder for my assignment",
+        _CONTEXT,
+        model=_ScriptedModel(raw),
+    )
+    assert unnamed.steps[0].application == "google_calendar"
 
 
 def test_unknown_action_fails_before_a_plan_is_returned():

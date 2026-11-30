@@ -1,8 +1,9 @@
-"""Normalize a date, clock time, timezone, and remind-offset.
+"""Normalize a date, clock time, timezone, remind-offset, and source application.
 
 Relative wording such as a weekday resolves only when the caller passes both
-a reference clock and a timezone. Impossible calendar dates and two named
-recipients are errors. This module does not pick a value in those cases.
+a reference clock and a timezone. Impossible calendar dates, two named
+recipients, and two named deadline sources are errors. This module does not
+pick a value in those cases.
 """
 
 from __future__ import annotations
@@ -53,6 +54,13 @@ _RECIPIENT = re.compile(
     r"\b(?:for|to|email|notify|remind)\s+([A-Za-z][A-Za-z'-]+)\s+or\s+([A-Za-z][A-Za-z'-]+)\b"
 )
 _NOT_RECIPIENT = set(_WEEKDAYS) | set(_MONTHS) | {"today", "tomorrow", "next", "the", "a", "my"}
+_SOURCE = re.compile(r"\b(student portal|gradescope|blackboard|canvas)\b")
+_SOURCE_APPLICATION = {
+    "student portal": "student_portal",
+    "gradescope": "student_portal",
+    "blackboard": "student_portal",
+    "canvas": "student_portal",
+}
 
 _RELATIVE_CLOCK = "relative date requires a reference clock and timezone"
 
@@ -65,6 +73,8 @@ class DateResolution:
     timezone: str | None = None
     remind_offset_minutes: int | None = None
     recipients: tuple[str, ...] = ()
+    source_application: str | None = None
+    source_applications: tuple[str, ...] = ()
     errors: tuple[str, ...] = ()
 
 
@@ -81,6 +91,10 @@ def resolve_when(
     recipients = _recipients(text)
     if len(recipients) > 1:
         errors.append("ambiguous recipient")
+    sources = _source_mentions(normalized)
+    source_application = _SOURCE_APPLICATION[sources[0]] if len(sources) == 1 else None
+    if len(sources) > 1:
+        errors.append("ambiguous source application")
     offset = _remind_offset(normalized, errors)
     clock_time = _clock_time(normalized, errors)
     zone_ok = _timezone_ok(timezone, errors)
@@ -101,6 +115,8 @@ def resolve_when(
         timezone=timezone if zone_ok else None,
         remind_offset_minutes=offset,
         recipients=recipients,
+        source_application=source_application,
+        source_applications=sources,
         errors=tuple(unique),
     )
 
@@ -130,6 +146,15 @@ def _local_date(clock: datetime, timezone: str) -> date:
     zone = ZoneInfo(timezone)
     aware = clock.replace(tzinfo=zone) if clock.tzinfo is None else clock.astimezone(zone)
     return aware.date()
+
+
+def _source_mentions(normalized: str) -> tuple[str, ...]:
+    found: list[str] = []
+    for match in _SOURCE.finditer(normalized):
+        phrase = match.group(1)
+        if phrase not in found:
+            found.append(phrase)
+    return tuple(found)
 
 
 def _recipients(text: str) -> tuple[str, ...]:

@@ -10,8 +10,10 @@ from uuid import uuid4
 
 import pytest
 
+from services.execution.approvals import authorize
+from services.orchestrator.approvals import PostgresApprovalLedger
 from services.orchestrator.durable import PostgresTaskStore
-from shared.schemas import ExecutionResult, StepStatus, TaskStatus
+from shared.schemas import ExecutionRequest, ExecutionResult, RiskTier, StepStatus, TaskStatus
 
 _NOW = datetime(2026, 11, 17, 20, 0, tzinfo=timezone.utc)
 _EXP = _NOW + timedelta(hours=1)
@@ -108,6 +110,55 @@ def test_plan_versions_survive_reload(store):
     assert loaded.plan.version == 2
     assert loaded.plan.goal == "Actually Thursday"
     assert reloaded.plan_versions(view.task_id) == [1, 2]
+
+
+def test_approval_records_a_grant_and_rejection_removes_it(store):
+    view = store.create("Create a calendar reminder for my assignment")
+    write = view.plan.steps[1]
+    store.decide(
+        view.task_id,
+        write.id,
+        approved=True,
+        user_id="ramya",
+        plan_version=1,
+        expires_at=_EXP,
+        now=_NOW,
+    )
+    ledger = PostgresApprovalLedger(_database_url(), schema=store.schema)
+    request = ExecutionRequest(
+        task_id=view.task_id,
+        step=write.model_copy(update={"risk_tier": RiskTier.T2}),
+        idempotency_key="key-00000001",
+    )
+    assert authorize(request, ledger, now=_NOW).allowed
+    assert authorize(request, ledger, now=_NOW).allowed
+    assert not authorize(
+        request.model_copy(update={"idempotency_key": "key-99999999"}),
+        ledger,
+        now=_NOW,
+    ).allowed
+
+    read = view.plan.steps[0]
+    store.decide(
+        view.task_id,
+        read.id,
+        approved=True,
+        user_id="ramya",
+        plan_version=1,
+        expires_at=_EXP,
+        now=_NOW,
+    )
+    store.decide(
+        view.task_id,
+        read.id,
+        approved=False,
+        user_id="ramya",
+        plan_version=1,
+        expires_at=_EXP,
+        now=_NOW,
+    )
+    assert ledger.grants_for(task_id=view.task_id, step_id=read.id, plan_version=1) == []
+    assert len(ledger.grants_for(task_id=view.task_id, step_id=write.id, plan_version=1)) == 1
 
 
 def test_rejection_survives_reload(store):

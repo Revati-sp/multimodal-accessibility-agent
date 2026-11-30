@@ -1,7 +1,8 @@
 """Deterministic mock planner.
 
-The model client returns fixed JSON. Dates, recipients, and graph checks are
-applied here. A live provider is not called. This does not execute a plan.
+The model client returns fixed JSON. Dates, recipients, the deadline source,
+and graph checks are applied here. A live provider is not called. This does
+not execute a plan.
 """
 
 from __future__ import annotations
@@ -95,6 +96,7 @@ def generate(instruction: str, context: dict[str, Any], *, model: ModelClient | 
     )
     payload = _parse_payload(raw)
     steps = _steps(payload, version, resolution)
+    bind_verify_keys(task_id, steps)
     try:
         return Plan(task_id=task_id, goal=instruction.strip(), version=version, steps=steps)
     except ValidationError as exc:
@@ -135,6 +137,8 @@ def _steps(payload: dict[str, Any], version: int, resolution: DateResolution) ->
         if action not in _ACTIONS:
             raise PlannerError("unknown action")
         application = raw.get("application")
+        if action == "read_deadline" and resolution.source_application is not None:
+            application = resolution.source_application
         if application not in _APPLICATIONS:
             raise PlannerError("unknown application")
         risk = raw.get("risk_tier", "T0")
@@ -164,6 +168,28 @@ def _steps(payload: dict[str, Any], version: int, resolution: DateResolution) ->
             )
         )
     return steps
+
+
+def bind_verify_keys(task_id: str, steps: list[TaskStep]) -> None:
+    """Point each verify step at the one write it depends on.
+
+    The key is the same value dispatch will send for that write. A verify step
+    with no write dependency, or with more than one, is rejected.
+    """
+    from services.orchestrator.dispatch import idempotency_key
+
+    by_id = {step.id: step for step in steps}
+    for step in steps:
+        if step.action != "verify_calendar_event":
+            continue
+        writes = [
+            by_id[dep]
+            for dep in step.depends_on
+            if dep in by_id and by_id[dep].action in _WRITE_ACTIONS
+        ]
+        if len(writes) != 1:
+            raise PlannerError("verify step must check one write")
+        step.arguments["idempotency_key"] = idempotency_key(task_id, writes[0])
 
 
 def _schedule_arguments(resolution: DateResolution) -> dict[str, Any]:

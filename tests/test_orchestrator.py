@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from services.orchestrator.core import MemoryTaskStore
+from services.orchestrator.dispatch import idempotency_key
 from services.orchestrator.planner import PlannerError
 from services.orchestrator.summary import summarize
 from shared.schemas import StepStatus, TaskStatus
@@ -72,6 +73,7 @@ def test_pause_resume_stop_and_correct_follow_the_transition_table():
 def test_correct_without_a_clock_pauses_and_does_not_guess_a_date():
     store = MemoryTaskStore()
     view = store.create("Create a calendar reminder for my assignment")
+    original_key = view.plan.steps[2].arguments["idempotency_key"]
     calls = []
     corrected = store.interrupt(
         view.task_id,
@@ -87,6 +89,9 @@ def test_correct_without_a_clock_pauses_and_does_not_guess_a_date():
         StepStatus.PENDING,
     ]
     assert calls == []
+    write, verify = corrected.plan.steps[1], corrected.plan.steps[2]
+    assert verify.arguments["idempotency_key"] == idempotency_key(view.task_id, write)
+    assert verify.arguments["idempotency_key"] != original_key
 
 
 def test_date_correction_invalidates_only_the_write_and_its_descendants():
@@ -119,6 +124,8 @@ def test_date_correction_invalidates_only_the_write_and_its_descendants():
     assert verify.status == StepStatus.INVALIDATED
     assert write.arguments["date"] == "2026-11-20"
     assert write.arguments["time"] == "17:00"
+    assert verify.arguments["idempotency_key"] == idempotency_key(view.task_id, write)
+    assert "idempotency_key" not in write.arguments
     assert all(step.plan_version == 2 for step in corrected.plan.steps)
     assert seen == [(view.task_id, "create-event", StepStatus.VERIFIED, 1)]
 

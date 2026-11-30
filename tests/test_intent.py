@@ -98,6 +98,27 @@ def test_impossible_date_is_an_error(text):
     assert "impossible date" in result.errors
 
 
+def test_one_source_application_is_normalized():
+    result = resolve_when("Read the canvas deadline on 2026-12-01", clock=_CLOCK, timezone=_ZONE)
+    assert result.ok is True
+    assert result.source_application == "student_portal"
+    assert result.source_applications == ("canvas",)
+    assert result.date == date(2026, 12, 1)
+
+
+def test_two_source_applications_are_not_guessed():
+    result = resolve_when(
+        "Add a reminder from canvas or blackboard on 2026-12-01",
+        clock=_CLOCK,
+        timezone=_ZONE,
+    )
+    assert result.ok is False
+    assert result.source_application is None
+    assert result.source_applications == ("canvas", "blackboard")
+    assert "ambiguous source application" in result.errors
+    assert result.date == date(2026, 12, 1)
+
+
 def test_two_recipients_are_not_guessed():
     result = resolve_when("Add a reminder for Alice or Bob on 2026-12-01", clock=_CLOCK, timezone=_ZONE)
     assert result.ok is False

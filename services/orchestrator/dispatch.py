@@ -16,7 +16,9 @@ import json
 from hashlib import sha256
 from typing import Any, Callable
 
-from services.orchestrator.planner import MAX_RETRIES
+from services.execution.events import NextAction
+from services.execution.service import ExecutionService, StepOutcome
+from services.orchestrator.planner import MAX_RETRIES, bind_verify_keys
 from services.speech_intent.intent import parse_text
 from shared.schemas import (
     ExecutionRequest,
@@ -80,15 +82,20 @@ def run_dispatch(
     store,
     task_id: str,
     *,
-    executor: Executor,
+    executor: Executor | None = None,
+    service: ExecutionService | None = None,
     user_id: str,
     verifier: Verifier | None = None,
     plan_version: int | None = None,
     now: datetime | None = None,
     allow_reversible_writes: bool = False,
 ) -> DispatchReport:
-    """Hand currently eligible steps to the executor. Does not invent a side effect."""
-    if executor is None or not isinstance(user_id, str) or not user_id.strip():
+    """Hand each eligible step to one executor call or one ExecutionService.execute call.
+
+    The service suggests a step status. This function does not mark the task completed
+    from that suggestion. Completion is decided after the loop, from the task record.
+    """
+    if (service is None) == (executor is None) or not isinstance(user_id, str) or not user_id.strip():
         raise ValueError("invalid transition")
     task = store.records[task_id]
     if plan_version is not None and plan_version != task.plan.version:
@@ -119,7 +126,10 @@ def run_dispatch(
             skipped[step.id] = reason
             _apply_refusal(store, task, step, reason)
             continue
-        _issue(store, task, step, executor, verifier, user_id, moment, dispatched)
+        if service is not None:
+            _issue_service(store, task, step, service, user_id, moment, dispatched)
+        else:
+            _issue(store, task, step, executor, verifier, user_id, moment, dispatched)
     _refresh_status(task)
     return DispatchReport(
         task.task_id,
@@ -227,7 +237,144 @@ def apply_control(
     raise ValueError("invalid transition")
 
 
-def _issue(store, task, step, executor, verifier, user_id, now, dispatched) -> None:
+def _issue_service(store, task, step, service: ExecutionService, user_id: str, now, dispatched) -> None:
+    """One ExecutionService.execute call for this step. The task is not marked completed here."""
+    key, sent_version, request = _prepare_request(store, task, step, user_id, now)
+    outcome = service.execute(request)
+    dispatched.append(step.id)
+    if task.plan.version != sent_version:
+        _journal_stale(task, step, sent_version, key)
+        return
+    current = _find(task, step.id)
+    if (
+        current is None
+        or not isinstance(outcome, StepOutcome)
+        or outcome.task_id != task.task_id
+        or outcome.step_id != step.id
+        or outcome.plan_version != sent_version
+        or outcome.idempotency_key != key
+    ):
+        if current is not None:
+            current.status = StepStatus.UNCERTAIN
+        task.status = TaskStatus.ESCALATED
+        task.journal.append({
+            "kind": "step.uncertain",
+            "step_id": step.id,
+            "plan_version": sent_version,
+            "idempotency_key": key,
+            "reason": "unreadable result",
+        })
+        return
+    _apply_service_outcome(store, task, current, outcome, key)
+
+
+def _apply_service_outcome(store, task, step, outcome: StepOutcome, key: str) -> None:
+    step.status = outcome.step_status
+    _journal_outcome(task, _journal_kind(outcome), step, key, outcome.decision)
+    if task.status in _NO_DISPATCH:
+        return
+    action = outcome.next_action
+    if action == NextAction.CONTINUE:
+        if not _copy_deadline(task, step, outcome):
+            task.status = TaskStatus.ESCALATED
+            task.journal.append({
+                "kind": "step.uncertain",
+                "step_id": step.id,
+                "plan_version": task.plan.version,
+                "idempotency_key": key,
+                "reason": "unreadable deadline",
+            })
+        return
+    if action == NextAction.ESCALATE_TO_HUMAN:
+        task.status = TaskStatus.ESCALATED
+        return
+    if action in {NextAction.RETRY_OR_REPLAN, NextAction.REPLAN}:
+        task.status = TaskStatus.FAILED
+        return
+    if action == NextAction.REQUEST_APPROVAL:
+        _note_approval_request(store, task, step)
+        return
+    if action == NextAction.HUMAN_TAKEOVER:
+        step.status = StepStatus.BLOCKED
+        task.status = TaskStatus.PAUSED
+        task.journal.append({
+            "kind": "task.interrupted",
+            "action": "PAUSE",
+            "plan_version": task.plan.version,
+            "step_id": step.id,
+            "reason": "human_control",
+        })
+        return
+    if action == NextAction.FIX_REQUEST:
+        task.status = TaskStatus.PAUSED
+        return
+    step.status = StepStatus.UNCERTAIN
+    task.status = TaskStatus.ESCALATED
+
+
+_WRITE_ACTIONS = frozenset({"create_calendar_event", "update_calendar_event"})
+
+
+def _copy_deadline(task, step, outcome: StepOutcome) -> bool:
+    """Put a verified assignment on pending writes that depend on this read.
+
+    Returns false when the read is verified but has no usable title and due date.
+    The verify step is pointed at the updated write key.
+    """
+    if step.action != "read_deadline" or outcome.step_status != StepStatus.VERIFIED:
+        return True
+    assignment = _assignment(outcome)
+    if assignment is None:
+        return False
+    title = _deadline_title(assignment)
+    due_date = assignment.get("due_date")
+    if title is None or not isinstance(due_date, str) or not due_date.strip():
+        return False
+    due_time = assignment.get("due_time")
+    due_time = due_time.strip() if isinstance(due_time, str) and due_time.strip() else None
+    for write in task.plan.steps:
+        if write.action not in _WRITE_ACTIONS or write.status != StepStatus.PENDING:
+            continue
+        if step.id not in write.depends_on:
+            continue
+        write.arguments["title"] = title
+        write.arguments["date"] = due_date.strip()
+        if due_time is not None:
+            write.arguments["start_time"] = due_time
+            write.arguments["time"] = due_time
+    bind_verify_keys(task.task_id, task.plan.steps)
+    return True
+
+
+def _assignment(outcome: StepOutcome):
+    execution = outcome.execution
+    if execution is None or not isinstance(execution.evidence, dict):
+        return None
+    assignment = execution.evidence.get("assignment")
+    if not isinstance(assignment, dict):
+        return None
+    return assignment
+
+
+def _deadline_title(assignment: dict) -> str | None:
+    title = assignment.get("title")
+    if not isinstance(title, str) or not title.strip():
+        return None
+    course = assignment.get("course")
+    if isinstance(course, str) and course.strip():
+        return f"{course.strip()} {title.strip()}"
+    return title.strip()
+
+
+def _journal_kind(outcome: StepOutcome) -> str:
+    if outcome.step_status == StepStatus.VERIFIED:
+        return "step.verified"
+    if outcome.step_status == StepStatus.UNCERTAIN:
+        return "step.uncertain"
+    return "step.executed"
+
+
+def _prepare_request(store, task, step, user_id: str, now):
     key = idempotency_key(task.task_id, step)
     sent_version = task.plan.version
     task.journal.append({
@@ -243,6 +390,8 @@ def _issue(store, task, step, executor, verifier, user_id, now, dispatched) -> N
         task.status = TaskStatus.EXECUTING
     if store.awaiting.get(task.task_id) == step.id:
         store.awaiting.pop(task.task_id, None)
+    attempt_key = (task.task_id, step.id, sent_version)
+    store.attempts[attempt_key] = store.attempts.get(attempt_key, 0) + 1
     request = ExecutionRequest(
         task_id=task.task_id,
         step=step.model_copy(deep=True),
@@ -255,19 +404,27 @@ def _issue(store, task, step, executor, verifier, user_id, now, dispatched) -> N
             now,
         ),
     )
+    return key, sent_version, request
+
+
+def _journal_stale(task, step, sent_version: int, key: str) -> None:
+    task.journal.append({
+        "kind": "step.uncertain",
+        "step_id": step.id,
+        "plan_version": sent_version,
+        "idempotency_key": key,
+        "reason": "stale plan",
+    })
+    task.status = TaskStatus.ESCALATED
+
+
+def _issue(store, task, step, executor, verifier, user_id, now, dispatched) -> None:
+    key, sent_version, request = _prepare_request(store, task, step, user_id, now)
     attempt_key = (task.task_id, step.id, sent_version)
-    store.attempts[attempt_key] = store.attempts.get(attempt_key, 0) + 1
     result = executor(request)
     dispatched.append(step.id)
     if task.plan.version != sent_version:
-        task.journal.append({
-            "kind": "step.uncertain",
-            "step_id": step.id,
-            "plan_version": sent_version,
-            "idempotency_key": key,
-            "reason": "stale plan",
-        })
-        task.status = TaskStatus.ESCALATED
+        _journal_stale(task, step, sent_version, key)
         return
     current = _find(task, step.id)
     if current is None or not _result_matches(result, task.task_id, step.id, sent_version, key):

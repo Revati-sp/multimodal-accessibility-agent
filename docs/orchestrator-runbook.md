@@ -13,7 +13,7 @@ The gateway process still constructs `MemoryTaskStore`. The confirmation HTTP ro
 | From | Event | To | Effect |
 |---|---|---|---|
 | none | `create` | `CREATED` | Store the plan at version 1 and append `task.created`. Nothing is executed. A rejected plan is not stored. |
-| `CREATED`, `READY`, `EXECUTING`, `AWAITING_APPROVAL` | dispatch sends a step | `EXECUTING` | Append `step.ready` with the idempotency key, then set the step to `RUNNING`, then call the executor. |
+| `CREATED`, `READY`, `EXECUTING`, `AWAITING_APPROVAL` | dispatch sends a step | `EXECUTING` | Append `step.ready` with the idempotency key, then set the step to `RUNNING`, then call the executor or `ExecutionService.execute` once. |
 | end of a dispatch that was allowed to run | every non-`INVALIDATED` step is `VERIFIED`, and the task is not `CANCELLED` | `COMPLETED` | Append `task.completed`. |
 | any non-terminal status | `PAUSE` | `PAUSED` | Record every `RUNNING` step id. Hand each `RUNNING` write to the reconcile callback. Leave those steps `RUNNING`. |
 | `PAUSED` | `RESUME` | `READY` | `RESUME` from any other status raises `invalid transition` and appends nothing. |
@@ -70,6 +70,8 @@ Risk tiers:
 
 The idempotency key is the hash of the task id, step id, plan version, action, and canonical arguments. `step.ready` is appended with that key before the executor is called. The same logical step, including an `ABSENT` retry, reuses the key. The attempt limit is three calls (`MAX_RETRIES + 1`). One dispatch does not retry a step it already issued.
 
+When dispatch is given an `ExecutionService`, each eligible step is sent with one `execute` call. The step status and the next action come from that result. A verified `read_deadline` copies `evidence.assignment` onto each pending calendar write that depends on it: title (course plus title when both are present), `date` from `due_date`, and `start_time` from `due_time`. The verify step is then given that write's new idempotency key. A verified read with no usable title and due date sets `ESCALATED` and does not send the write. `CONTINUE` allows a later eligible step in the same dispatch. `ESCALATE_TO_HUMAN` sets `ESCALATED`. `RETRY_OR_REPLAN` and `REPLAN` set `FAILED`. `REQUEST_APPROVAL` sets `AWAITING_APPROVAL`. `HUMAN_TAKEOVER` and `FIX_REQUEST` set `PAUSED`. The service does not mark the task `COMPLETED`. `_refresh_status` does that only when every step that is not `INVALIDATED` is `VERIFIED`.
+
 Pause during the executor call stops later steps in that dispatch. The step already sent stays in flight. Its `RUNNING` id is on the pause journal entry as `reconcile_step_ids`. Write actions among those steps are passed to the reconcile callback. The orchestrator does not mark them verified or failed because they were paused.
 
 ## Failure rules
@@ -80,6 +82,7 @@ Pause during the executor call stops later steps in that dispatch. The step alre
 - Verifier `VERIFIED` after an adapter `UNCERTAIN` result marks the step `VERIFIED`. The independent read is the evidence.
 - Verifier `ABSENT` returns the step to `PENDING` for a later dispatch with the same idempotency key, until the third attempt, which sets `FAILED`.
 - `ESCALATED` and `FAILED` are hold statuses. Dispatch does not leave them for `COMPLETED`.
+- An instruction that names two deadline sources, such as canvas and the student portal, does not produce a plan. One named source is stored on the read step as `student_portal`.
 - `summarize` says the task is done only when the status is `COMPLETED` and at least one step is `VERIFIED`. An escalated task is reported as not done.
 - `CANCELLED` stays `CANCELLED` even if every step is `VERIFIED`.
 
@@ -110,3 +113,11 @@ On `PostgresTaskStore`, create, interrupt, dispatch, decide, and apply_text each
 A failed call commits none of its own journal lines. After an executor exception, a reloaded task still has its previous status, its previous step statuses, and its previous journal.
 
 Reloading a `PAUSED` task whose step is `RUNNING` does not send that step. Dispatch returns without calling the executor.
+
+## Write-intent journal
+
+`PostgresWriteJournal` implements `WriteIntentJournal`. `record_intent` commits status `INTENDED` and its history row before it returns, so a crash after that return still shows the write was intended. `transition` to `DISPATCHED` locks the row. The update from `INTENDED` is allowed once. A second caller that finds the row already `DISPATCHED` raises `dispatch already claimed` and does not append another history row. A later `DISPATCHED` from a non-terminal status such as `ABSENT` is a new attempt and is recorded. `VERIFIED` and `COMPENSATED` stay terminal, except `VERIFIED` may move to `COMPENSATED`. A new journal instance sees only committed rows.
+
+## Approval grants
+
+`PostgresApprovalLedger` implements `ApprovalChecker`. A durable `decide` that approves writes one `ApprovalGrant` in the same transaction as the approval row. A rejection deletes that grant when it has not been consumed. `add` commits one grant bound to the user, task, step, plan version, action, `arguments_digest`, and expiry. `grants_for` returns the grants for that task, step, and plan version, including one that has already been used. `consume` claims the grant for one idempotency key. The same key may consume it again. A different key gets no claim. The claim is one update that matches only an unused grant or a grant already used by that same key. A new ledger instance sees only committed grants and claims. A missing grant id is not consumed.

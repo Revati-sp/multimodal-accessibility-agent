@@ -15,6 +15,7 @@ from psycopg import sql
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from services.orchestrator.approvals import record_grant
 from services.orchestrator.core import MemoryTaskStore
 from services.orchestrator.dispatch import BoundApproval
 from shared.schemas import Plan, RiskTier, StepStatus, TaskStatus, TaskStep, TaskView
@@ -70,12 +71,13 @@ class PostgresTaskStore:
             ),
         )
 
-    def dispatch(self, task_id, *, executor, user_id, verifier=None, plan_version=None, now=None, allow_reversible_writes=False):
+    def dispatch(self, task_id, *, executor=None, service=None, user_id, verifier=None, plan_version=None, now=None, allow_reversible_writes=False):
         return self._run(
             task_id,
             lambda mem: mem.dispatch(
                 task_id,
                 executor=executor,
+                service=service,
                 user_id=user_id,
                 verifier=verifier,
                 plan_version=plan_version,
@@ -380,6 +382,7 @@ def _replace_children(conn, mem: MemoryTaskStore, task_id: str) -> None:
                 approval.approved,
             ),
         )
+        record_grant(conn, approval)
     conn.execute("DELETE FROM approval_request WHERE task_id = %s", (task_id,))
     for saved_task, step_id, plan_version in mem.approval_requests:
         if saved_task != task_id:

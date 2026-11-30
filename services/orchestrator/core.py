@@ -1,7 +1,7 @@
 """Deterministic mock orchestrator. Does not claim to be a real LLM agent."""
 from uuid import uuid4
 from services.orchestrator.dispatch import apply_control, record_decision, run_dispatch
-from services.orchestrator.planner import generate
+from services.orchestrator.planner import bind_verify_keys, generate
 from services.speech_intent.dates import resolve_when
 from shared.schemas import Plan, TaskStatus, StepStatus, TaskView
 
@@ -58,11 +58,12 @@ class MemoryTaskStore:
             _journal(obj, kind)
         return obj
 
-    def dispatch(self, task_id, *, executor, user_id, verifier=None, plan_version=None, now=None, allow_reversible_writes=False):
+    def dispatch(self, task_id, *, executor=None, service=None, user_id, verifier=None, plan_version=None, now=None, allow_reversible_writes=False):
         return run_dispatch(
             self,
             task_id,
             executor=executor,
+            service=service,
             user_id=user_id,
             verifier=verifier,
             plan_version=plan_version,
@@ -178,5 +179,6 @@ def _replace_plan(task, task_id, instruction, *, invalidate, schedule, reset_unv
         else:
             status=step.status
         steps.append(step.model_copy(update={"plan_version": version, "status": status, "arguments": arguments}))
+    bind_verify_keys(task_id, steps)
     task.plan=Plan(task_id=task_id, goal=instruction, version=version, steps=steps)
     task.status=TaskStatus.PAUSED
