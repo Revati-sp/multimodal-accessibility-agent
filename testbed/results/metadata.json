@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-11-29T19:58:33+00:00",
+  "mode": "MOCK testbed only; no live services",
+  "git_commit": "574d0f8",
+  "git_dirty": false,
+  "python": "3.12.13",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "playwright": "1.65.2",
+  "dom_impl": "playwright",
+  "n_trials": 400,
+  "config": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "scenarios": [
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "S7",
+      "S8"
+    ],
+    "baselines": [
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "B5"
+    ],
+    "dom": "playwright",
+    "gui_miss_rate": 0.05,
+    "single_route_verify": true,
+    "timeout_s": 3.0
+  },
+  "command": "/Users/diiishaaaaa/Projects/master-project/testbed/evaluate.py --seeds 10 --dom playwright --out testbed/results"
+}
