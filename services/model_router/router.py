@@ -204,6 +204,15 @@ class ModelRouter:
                     self._emit(record)
         raise InferenceFailed(f'no provider produced valid output for role {role!r}', records)
 
+    @property
+    def mode(self) -> str:
+        return 'mock' if all(isinstance(p, MockModelProvider) for p in self.local + self.cloud) else 'live'
+
+    def health(self) -> dict[str, Any]:
+        providers = [p.health() for p in self.local + self.cloud]
+        ok = all(p.get('status') == 'ok' for p in providers)
+        return {'status': 'ok' if ok else 'unavailable', 'mode': self.mode, 'providers': providers}
+
     def _emit(self, record: InferenceRecord) -> None:
         log.info('inference role=%s provider=%s model=%s attempt=%s outcome=%s latency_ms=%s in=%s out=%s',
                  record.role, record.provider, record.model_id, record.attempt, record.outcome,

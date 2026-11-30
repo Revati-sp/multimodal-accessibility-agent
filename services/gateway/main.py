@@ -39,7 +39,8 @@ def ready(request:Request):
     components=request.app.state.platform.health()
     ok=is_ready(components)
     # storage stays 'in-memory': tasks still live in the mock store until the durable orchestrator is wired in.
-    body={'status':'ok' if ok else 'degraded','mode':'mock','storage':'in-memory','model':'mock','components':components}
+    router=request.app.state.platform.model_router
+    body={'status':'ok' if ok else 'degraded','mode':'mock','storage':'in-memory','model':router.mode if router else 'mock','components':components}
     return JSONResponse(body,status_code=200 if ok else 503)
 class DevTokenRequest(BaseModel):
     user_id: str

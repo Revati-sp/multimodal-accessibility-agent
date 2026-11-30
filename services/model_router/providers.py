@@ -79,6 +79,9 @@ class MockModelProvider:
     responses: dict[str, Any] = field(default_factory=dict)
     calls: list[ProviderCall] = field(default_factory=list)
 
+    def health(self, timeout_s: float = 1.5) -> dict[str, Any]:
+        return {'status': 'ok', 'provider': self.name, 'model': self.model_id}
+
     def complete(self, call: ProviderCall) -> ProviderReply:
         self.calls.append(call)
         spec = self.responses.get(call.role, {})
@@ -146,6 +149,19 @@ class OllamaProvider:
                 self.structured_supported = False         # fall through to prompt-only
         return self._chat(call, enforce=False)
 
+    def health(self, timeout_s: float = 1.5) -> dict[str, Any]:
+        """Cheap check: server reachable AND this model is installed. Never raises."""
+        try:
+            response = self._client.get(f'{self.base_url}/api/tags', timeout=timeout_s)
+            response.raise_for_status()
+            names = {m.get('name') for m in response.json().get('models', [])}
+        except Exception as exc:
+            return {'status': 'unavailable', 'provider': self.name, 'error': type(exc).__name__}
+        if self.model_id not in names and f'{self.model_id}:latest' not in names:
+            return {'status': 'unavailable', 'provider': self.name, 'model': self.model_id, 'error': 'model_not_installed'}
+        return {'status': 'ok', 'provider': self.name, 'model': self.model_id,
+                'structured_output': {True: 'supported', False: 'unavailable', None: 'unknown'}[self.structured_supported]}
+
     def _chat(self, call: ProviderCall, *, enforce: bool) -> ProviderReply:
         messages = _messages(call)
         if not enforce:
@@ -178,6 +194,10 @@ class OpenAICompatibleProvider:
         self.model_id, self.base_url, self.name, self.strict = model, base_url.rstrip('/'), name, strict
         self._api_key = api_key
         self._client = client or httpx.Client()
+
+    def health(self, timeout_s: float = 1.5) -> dict[str, Any]:
+        """Configuration only: a live probe would spend quota/money on every readiness check."""
+        return {'status': 'ok', 'provider': self.name, 'model': self.model_id, 'check': 'configured_only'}
 
     def __repr__(self) -> str:                      # never show the key
         return f'OpenAICompatibleProvider(name={self.name!r}, model={self.model_id!r})'

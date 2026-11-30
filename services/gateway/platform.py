@@ -24,6 +24,7 @@ class Platform:
     db: Any = None                  # services.gateway.db.Database
     redis: Any = None               # redis.Redis
     event_sink: Any = None          # services.gateway.events.RedisStreamSink
+    model_router: Any = None        # services.model_router.router.ModelRouter (None = not built)
     _flush_task: asyncio.Task | None = field(default=None, repr=False)
 
     # ---- construction -----------------------------------------------------------------
@@ -34,6 +35,8 @@ class Platform:
     @classmethod
     def from_env(cls) -> 'Platform':
         platform = cls()
+        from services.model_router.router import build_router_from_env
+        platform.model_router = build_router_from_env()   # MODEL_MODE=mock -> offline mock only
         from .db import Database, DatabaseSettings
         settings = DatabaseSettings.from_env()
         if settings is not None:
@@ -55,6 +58,8 @@ class Platform:
             'database': self.db.health() if self.db is not None else {'status': 'not_configured'},
             'redis': self._redis_health(),
         }
+        if self.model_router is not None:
+            components['model'] = self.model_router.health()
         if self.event_sink is not None:
             components['event_outbox'] = {'status': 'ok', 'queued': self._queued()}
         return components

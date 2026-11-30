@@ -1,0 +1,23 @@
+# Override for a LIVE local model. Use together with compose.yaml:
+#   docker compose -f infra/compose.yaml -f infra/compose.live.yaml up --build
+#
+# The model runs in Ollama on the HOST (on a Mac it uses the Apple GPU; inside Docker it could
+# not). Docker Desktop provides host.docker.internal; extra_hosts adds it on Linux too.
+# Prompts default to privacy='private' and therefore stay on this local model.
+#
+# Optional hosted provider: set ALL of CLOUD_PROVIDER, CLOUD_BASE_URL, CLOUD_MODEL and CLOUD_API_KEY
+# in infra/.env (git-ignored). Leave them unset to run local-only.
+services:
+  gateway:
+    environment:
+      MODEL_MODE: live
+      LOCAL_MODEL: ${LOCAL_MODEL:-gemma4:e4b}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_THINK: ${OLLAMA_THINK:-}
+      CLOUD_PROVIDER: ${CLOUD_PROVIDER:-}
+      CLOUD_BASE_URL: ${CLOUD_BASE_URL:-}
+      CLOUD_MODEL: ${CLOUD_MODEL:-unselected}
+      CLOUD_API_KEY: ${CLOUD_API_KEY:-}
+      ALLOW_CLOUD_FALLBACK: ${ALLOW_CLOUD_FALLBACK:-0}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

@@ -9,3 +9,5 @@ redis>=5.0,<7
 fakeredis>=2.23,<3
 # Model router: validate provider output against a caller's JSON schema.
 jsonschema>=4.22,<5
+# Test-only: static checks of infra/compose*.yaml.
+pyyaml>=6,<7
