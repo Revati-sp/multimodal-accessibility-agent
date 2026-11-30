@@ -1,4 +1,24 @@
+# AccessPilot local development stack. DEVELOPMENT ONLY: every published port is bound to
+# 127.0.0.1, and the default password is for local use only (set POSTGRES_PASSWORD in infra/.env).
+#
+#   Mock mode (default):   docker compose -f infra/compose.yaml up --build
+#   Live local model:      docker compose -f infra/compose.yaml -f infra/compose.live.yaml up --build
+#
+# Startup order: postgres + redis healthy -> migrate (alembic upgrade head) succeeds -> gateway.
+x-database-url: &database_url postgresql+psycopg://accesspilot:${POSTGRES_PASSWORD:-dev_only_password}@postgres:5432/accesspilot
+
 services:
+  migrate:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    command: ["alembic", "-c", "infra/alembic.ini", "upgrade", "head"]
+    environment:
+      DATABASE_URL: *database_url
+    depends_on:
+      postgres: {condition: service_healthy}
+    restart: "no"
+
   gateway:
     build:
       context: ..
@@ -7,17 +27,31 @@ services:
       - "127.0.0.1:8000:8000"
     environment:
       MODEL_MODE: mock
-      DATABASE_URL: postgresql+psycopg://accesspilot:${POSTGRES_PASSWORD:-dev_only_password}@postgres:5432/accesspilot
+      APP_ENV: dev                 # enables POST /dev/token (dev-only test logins)
+      AUTH_MODE: ${AUTH_MODE:-optional}
+      DEV_AUTH_SECRET: ${DEV_AUTH_SECRET:-}   # unset -> random per start; set >=32 chars in infra/.env
+      DATABASE_URL: *database_url
       REDIS_URL: redis://redis:6379/0
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3).status == 200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 5s
+
   postgres:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: accesspilot
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_only_password}
       POSTGRES_DB: accesspilot
+    ports:
+      - "127.0.0.1:55432:5432"   # loopback only; dev access for migrations/tests
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U accesspilot -d accesspilot"]
       interval: 5s
@@ -25,9 +59,12 @@ services:
       retries: 10
     volumes:
       - pgdata:/var/lib/postgresql/data
+
   redis:
     image: redis:7-alpine
     command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:56379:6379"   # loopback only; dev access for tests
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -35,6 +72,7 @@ services:
       retries: 10
     volumes:
       - redisdata:/data
+
 volumes:
   pgdata: {}
   redisdata: {}
