@@ -1,0 +1,25 @@
+{"id": "p01", "instruction": "Create a calendar reminder for my next assignment deadline from the student portal", "gold_actions": ["read_deadline", "create_calendar_event", "verify_calendar_event"]}
+{"id": "p02", "instruction": "Add my CMPE 295 report deadline from the portal to my test calendar", "gold_actions": ["read_deadline", "create_calendar_event", "verify_calendar_event"]}
+{"id": "p03", "instruction": "Look up when the database homework is due and put a reminder on my calendar", "gold_actions": ["read_deadline", "create_calendar_event", "verify_calendar_event"]}
+{"id": "p04", "instruction": "Remind me the day before my lab report is due", "gold_actions": ["read_deadline", "create_calendar_event", "verify_calendar_event"]}
+{"id": "p05", "instruction": "Find the thesis draft deadline and create a calendar event for it at 9am", "gold_actions": ["read_deadline", "create_calendar_event", "verify_calendar_event"]}
+{"id": "p06", "instruction": "Put the networking assignment due date on my calendar", "gold_actions": ["read_deadline", "create_calendar_event", "verify_calendar_event"]}
+{"id": "p07", "instruction": "Make a reminder for my next quiz using the date on the portal", "gold_actions": ["read_deadline", "create_calendar_event", "verify_calendar_event"]}
+{"id": "p08", "instruction": "Check the portal for my project demo date and add it to the calendar", "gold_actions": ["read_deadline", "create_calendar_event", "verify_calendar_event"]}
+{"id": "p09", "instruction": "I need a calendar event for my econ midterm; get the date from the portal", "gold_actions": ["read_deadline", "create_calendar_event", "verify_calendar_event"]}
+{"id": "p10", "instruction": "Create a reminder two hours before my next assignment is due", "gold_actions": ["read_deadline", "create_calendar_event", "verify_calendar_event"]}
+{"id": "p11", "instruction": "Add the next deadline from my student portal to my calendar and make sure it saved", "gold_actions": ["read_deadline", "create_calendar_event", "verify_calendar_event"]}
+{"id": "p12", "instruction": "Read my upcoming deadline and schedule a calendar reminder for it", "gold_actions": ["read_deadline", "create_calendar_event", "verify_calendar_event"]}
+{"id": "p13", "instruction": "Move my lab report reminder to Thursday at 4 pm", "gold_actions": ["read_calendar_event", "update_calendar_event", "verify_calendar_event"]}
+{"id": "p14", "instruction": "Change the time of my thesis reminder to 10am", "gold_actions": ["read_calendar_event", "update_calendar_event", "verify_calendar_event"]}
+{"id": "p15", "instruction": "Update the quiz event on my calendar to one day earlier", "gold_actions": ["read_calendar_event", "update_calendar_event", "verify_calendar_event"]}
+{"id": "p16", "instruction": "Rename my project demo reminder to 'Final demo'", "gold_actions": ["read_calendar_event", "update_calendar_event", "verify_calendar_event"]}
+{"id": "p17", "instruction": "Shift the econ midterm reminder an hour later", "gold_actions": ["read_calendar_event", "update_calendar_event", "verify_calendar_event"]}
+{"id": "p18", "instruction": "My database homework reminder has the wrong date; change it to Friday", "gold_actions": ["read_calendar_event", "update_calendar_event", "verify_calendar_event"]}
+{"id": "p19", "instruction": "What is my next assignment deadline on the portal?", "gold_actions": ["read_deadline"]}
+{"id": "p20", "instruction": "When is my lab report due?", "gold_actions": ["read_deadline"]}
+{"id": "p21", "instruction": "Tell me the due date of the thesis draft", "gold_actions": ["read_deadline"]}
+{"id": "p22", "instruction": "Check the portal for my next deadline but don't add anything", "gold_actions": ["read_deadline"]}
+{"id": "p23", "instruction": "Is my quiz reminder on my calendar?", "gold_actions": ["read_calendar_event"]}
+{"id": "p24", "instruction": "Show me the details of my project demo event", "gold_actions": ["read_calendar_event"]}
+{"id": "p25", "instruction": "What time is my econ midterm reminder set for?", "gold_actions": ["read_calendar_event"]}

@@ -1,5 +1,8 @@
 # Platform layer (Yukta): database, migrations, Redis Streams. Core starter tests do NOT need these.
 #   pip install -r requirements.txt -r requirements-platform.txt
+# uvicorn[standard] brings a WebSocket implementation. Without it a real uvicorn process answers
+# /ws/session with 404 ("No supported WebSocket library detected"); TestClient does not show this.
+uvicorn[standard]>=0.30,<1
 psycopg[binary]>=3.2,<4
 psycopg-pool>=3.2,<4
 sqlalchemy>=2.0,<3
