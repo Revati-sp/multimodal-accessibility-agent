@@ -7,10 +7,10 @@ Owner of tooling and execution: **Yukta**. Owner of task-domain table definition
 | `0001_platform_events` | `platform.processed_event`, `platform.event_outbox` | Yukta |
 | next (pending) | Ramya's task tables from `services/orchestrator/schema.sql` | Ramya |
 
-Ramya's tables are **not** migrated yet. Before they are, two open review items need agreement:
-`task` needs an owner `user_id` (for WebSocket scoping), and the `approval` table must match
-`ApprovalChecker` in `services/execution/approvals.py` (approval_id, arguments_digest, single use).
-When agreed, Yukta adds a migration that applies Ramya's DDL unchanged; Ramya reviews it.
+Ramya's tables are **not** migrated yet. One open item: `task` needs an owner `user_id` (for
+WebSocket scoping). Her `approval_grant` table (approval_id, arguments_digest, used_by_key) already
+matches `ApprovalChecker`. When `user_id` lands, Yukta adds a migration that applies her DDL
+unchanged; Ramya reviews it. Compose runs all migrations via the `migrate` service.
 
 ## Commands (repo root)
 
