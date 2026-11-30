@@ -7,3 +7,5 @@ alembic>=1.13,<2
 redis>=5.0,<7
 # Test-only: in-process Redis so event tests run without a server.
 fakeredis>=2.23,<3
+# Model router: validate provider output against a caller's JSON schema.
+jsonschema>=4.22,<5
