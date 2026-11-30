@@ -1,0 +1,9 @@
+# Platform layer (Yukta): database, migrations, Redis Streams. Core starter tests do NOT need these.
+#   pip install -r requirements.txt -r requirements-platform.txt
+psycopg[binary]>=3.2,<4
+psycopg-pool>=3.2,<4
+sqlalchemy>=2.0,<3
+alembic>=1.13,<2
+redis>=5.0,<7
+# Test-only: in-process Redis so event tests run without a server.
+fakeredis>=2.23,<3
