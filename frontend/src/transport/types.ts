@@ -12,7 +12,7 @@ import type {
 export type TransportMode = 'mock' | 'http';
 
 /** Deterministic demo scenarios; only the mock transport understands them. Never sent to the backend. */
-export type DemoScenario = 'standard' | 'timeout-after-save' | 'stale-approval' | 'network-error';
+export type DemoScenario = 'standard' | 'timeout-after-save' | 'stale-approval' | 'sign-in-required' | 'network-error';
 
 export interface CreateTaskOptions {
   demoScenario?: DemoScenario;

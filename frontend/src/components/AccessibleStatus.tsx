@@ -5,6 +5,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnnouncementRegistry, chooseText, redactText, type Announcement } from '../accessibility/announcements';
 import { useSpeechOutput, type SpeechOutput } from '../hooks/useSpeechOutput';
+import { markAnnouncement } from '../accessibility/metrics';
 
 interface AnnouncerApi {
   /** Returns false if this key was already announced. */
@@ -31,6 +32,7 @@ export function AnnouncerProvider({ children, speech: injected }: { children: Re
       const set = a.politeness === 'assertive' ? setAssertive : setPolite;
       set((prev) => (prev === text ? `${text}\u00a0` : text));
       speechRef.current.speak(text, { interrupt: a.politeness === 'assertive' });
+      if (a.taskId) markAnnouncement(a.taskId, speechRef.current.prefs.enabled);
       return true;
     },
     [registry],

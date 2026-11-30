@@ -5,14 +5,17 @@ import { SpeechSettings } from './components/SpeechSettings';
 import { NewTaskPage } from './pages/NewTaskPage';
 import { TaskHistoryPage, type SessionTask } from './pages/TaskHistoryPage';
 import { TaskProgressPage } from './pages/TaskProgressPage';
+import { HumanTakeoverPage } from './pages/HumanTakeoverPage';
 import { createBrowserSpeechAdapter, createSimulatedSpeechAdapter, type SpeechInputAdapter } from './speech/speechInput';
 import type { Transport } from './transport/types';
 import type { SpeechOutput } from './hooks/useSpeechOutput';
 
-export type Route = { name: 'new' } | { name: 'task'; id: string } | { name: 'history'; id?: string };
+export type Route = { name: 'new' } | { name: 'task'; id: string } | { name: 'takeover'; id: string } | { name: 'history'; id?: string };
 
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '');
+  const takeover = /^\/tasks\/([^/]+)\/takeover$/.exec(path);
+  if (takeover?.[1]) return { name: 'takeover', id: decodeURIComponent(takeover[1]) };
   const task = /^\/tasks\/([^/]+)$/.exec(path);
   if (task?.[1]) return { name: 'task', id: decodeURIComponent(task[1]) };
   const history = /^\/history(?:\/([^/]+))?$/.exec(path);
@@ -135,7 +138,8 @@ export function App({ transport, pollIntervalMs = 3000, browserSpeechAdapter, si
         {route.name === 'new' && (
           <NewTaskPage key="new" transport={transport} onCreated={onCreated} browserAdapter={browserAdapter} simulatedAdapter={simulatedAdapter} focusHeading={navigated} />
         )}
-        {route.name === 'task' && <TaskProgressPage key={route.id} transport={transport} taskId={route.id} pollIntervalMs={pollIntervalMs} focusHeading={navigated} />}
+        {route.name === 'task' && <TaskProgressPage key={route.id} transport={transport} taskId={route.id} pollIntervalMs={pollIntervalMs} focusHeading={navigated} browserAdapter={browserAdapter} />}
+        {route.name === 'takeover' && <HumanTakeoverPage key={`takeover-${route.id}`} transport={transport} taskId={route.id} focusHeading={navigated} />}
         {route.name === 'history' && (
           <TaskHistoryPage key={`history-${route.id ?? ''}`} transport={transport} sessionTasks={sessionTasks} selectedId={route.id} focusHeading={navigated} />
         )}

@@ -17,6 +17,9 @@ import { PlanView } from '../components/PlanView';
 import { StatusBadge } from '../components/StatusBadge';
 import { TaskControls, useControlRequests } from '../components/TaskControls';
 import { UncertainOutcomePanel } from '../components/UncertainOutcomePanel';
+import { VoiceCommandControl } from '../components/VoiceCommandControl';
+import type { SpeechInputAdapter } from '../speech/speechInput';
+import { actionFor, type CommandKind } from '../speech/voiceCommands';
 import { useTask } from '../hooks/useTask';
 import { useTaskEvents } from '../hooks/useTaskEvents';
 import {
@@ -26,6 +29,7 @@ import {
   currentStep,
   deriveStepFacts,
   hasUncertainOutcome,
+  takeoverStep,
 } from '../state/taskDerivations';
 import type { MockTransport } from '../transport/mockTransport';
 import type { StreamStatus, StreamStopReason, Transport } from '../transport/types';
@@ -66,7 +70,11 @@ interface TaskProgressPageProps {
   taskId: string;
   pollIntervalMs: number;
   focusHeading?: boolean;
+  /** Speech recognition for spoken commands; commands can always be typed instead. */
+  browserAdapter?: SpeechInputAdapter;
 }
+
+const NO_SPEECH: SpeechInputAdapter = { id: 'browser', label: 'none', supported: false, start: () => ({ stop() {}, abort() {} }) };
 
 interface DecisionState {
   stepId: string;
@@ -75,7 +83,7 @@ interface DecisionState {
   confirmedText?: string;
 }
 
-export function TaskProgressPage({ transport, taskId, pollIntervalMs, focusHeading = true }: TaskProgressPageProps) {
+export function TaskProgressPage({ transport, taskId, pollIntervalMs, focusHeading = true, browserAdapter = NO_SPEECH }: TaskProgressPageProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   usePageFocus(headingRef, 'Task progress', focusHeading);
   const { announce } = useAnnouncer();
@@ -106,6 +114,7 @@ export function TaskProgressPage({ transport, taskId, pollIntervalMs, focusHeadi
 
   const controls = useControlRequests(transport, taskId, accept);
   const [correctionOpen, setCorrectionOpen] = useState(false);
+  const [correctionDraft, setCorrectionDraft] = useState('');
   const [summary, setSummary] = useState<string>();
   const summaryCount = useRef(0);
   const [snapshot, setSnapshot] = useState<ApprovalSnapshot | null>(null);
@@ -185,6 +194,26 @@ export function TaskProgressPage({ transport, taskId, pollIntervalMs, focusHeadi
   }
 
   const statusInfo = TASK_STATUS_TEXT[task.status];
+  const signInStep = takeoverStep(task);
+
+  const onCommand = (kind: CommandKind, text: string) => {
+    switch (actionFor(kind)) {
+      case 'send':
+        void controls.send(kind as 'PAUSE' | 'RESUME' | 'STOP');
+        break;
+      case 'summary':
+        void whatHappened();
+        break;
+      case 'review-approval':
+        if (approvalId) openApproval(task, approvalId);
+        else controls.setFeedback({ phase: 'done', kind: 'STATUS', text: 'No approval is waiting, so there is nothing to review.' });
+        break;
+      case 'review-correction':
+        setCorrectionDraft(text);
+        setCorrectionOpen(true);
+        break;
+    }
+  };
   const can = controlAvailability(task);
   const uncertainStep = hasUncertainOutcome(task) ? task.plan.steps.find((s) => s.status === 'UNCERTAIN') : undefined;
   const pendingKind = controls.feedback?.phase === 'pending' ? controls.feedback.kind : null;
@@ -279,6 +308,23 @@ export function TaskProgressPage({ transport, taskId, pollIntervalMs, focusHeadi
         </section>
       )}
 
+      {signInStep && (
+        <section className="card attention" aria-labelledby="takeover-heading">
+          <h2 id="takeover-heading">
+            <span aria-hidden="true">! </span>Sign-in needed
+          </h2>
+          <p>
+            The next step needs a password, CAPTCHA or another security check. AccessPilot does not do these for you. Sign
+            in yourself, then tell AccessPilot you have finished.
+          </p>
+          <p>
+            <a className="button-link" href={`#/tasks/${encodeURIComponent(task.task_id)}/takeover`}>
+              Sign in yourself
+            </a>
+          </p>
+        </section>
+      )}
+
       {decision && (
         <p className="notice notice-info" id="approval-status" tabIndex={-1} data-testid="approval-status">
           {decision.confirmedText ??
@@ -305,11 +351,19 @@ export function TaskProgressPage({ transport, taskId, pollIntervalMs, focusHeadi
         onControl={(kind) => void controls.send(kind)}
         onWhatHappened={() => void whatHappened()}
         onCheckStatus={() => void checkStatus()}
-        onToggleCorrection={() => setCorrectionOpen((o) => !o)}
-      />
+        onToggleCorrection={() => {
+          setCorrectionDraft('');
+          setCorrectionOpen((o) => !o);
+        }}
+        onReviewSteps={() => focusById('plan-heading')}
+      >
+        <VoiceCommandControl browserAdapter={browserAdapter} onCommand={onCommand} />
+      </TaskControls>
 
       {correctionOpen && (
         <CorrectionForm
+          key={correctionDraft}
+          initialValue={correctionDraft}
           planVersion={task.plan.version}
           pending={pendingKind === 'CORRECT'}
           onCancel={() => setCorrectionOpen(false)}

@@ -12,6 +12,8 @@ export type DetailLevel = 'concise' | 'detailed';
 
 export interface Announcement {
   key: string;
+  /** Task this announcement is about (used for study timings only). */
+  taskId?: string;
   concise: string;
   detailed?: string;
   politeness?: Politeness;
@@ -104,6 +106,11 @@ function stepLabel(task: TaskView | undefined, stepId: string | undefined): stri
 /** Returns an announcement for important events only; routine chatter returns null. */
 export function announcementForEvent(event: TaskEvent, task: TaskView | undefined): Announcement | null {
   const key = `event:${event.event_id}`;
+  const result = announcementBody(event, task, key);
+  return result ? { ...result, taskId: event.task_id } : null;
+}
+
+function announcementBody(event: TaskEvent, task: TaskView | undefined, key: string): Announcement | null {
   const stepId = payloadString(event.payload, 'step_id');
   const status = payloadString(event.payload, 'status');
   const label = stepLabel(task, stepId);
@@ -153,6 +160,14 @@ export function announcementForEvent(event: TaskEvent, task: TaskView | undefine
       }
       if (status === 'FAILED') return { key, politeness: 'assertive', concise: 'Task failed.' };
       if (status === 'CANCELLED') return { key, concise: 'Task stopped.' };
+      if (status === 'PAUSED' && payloadString(event.payload, 'reason') === 'human_takeover_required') {
+        return {
+          key,
+          politeness: 'assertive',
+          concise: 'Sign-in needed. Paused so you can sign in yourself.',
+          detailed: 'Sign-in needed. AccessPilot paused so you can sign in yourself; it never enters passwords or solves CAPTCHAs. Open "Sign in yourself" for steps.',
+        };
+      }
       return null;
   }
 }
@@ -165,6 +180,7 @@ export function announcementForStatusChange(previous: TaskView | undefined, next
   const urgent = ['AWAITING_APPROVAL', 'ESCALATED', 'FAILED', 'COMPLETED'].includes(next.status);
   return {
     key: `status:${next.task_id}:v${next.plan.version}:${next.status}`,
+    taskId: next.task_id,
     politeness: urgent ? 'assertive' : 'polite',
     concise: `Status: ${info.label}.`,
     detailed: `Status: ${info.label}. ${info.description} Plan version ${next.plan.version}.`,

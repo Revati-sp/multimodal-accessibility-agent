@@ -14,7 +14,7 @@ function setup() {
   return events;
 }
 
-const create = (scenario: 'standard' | 'timeout-after-save' | 'stale-approval' = 'standard') =>
+const create = (scenario: 'standard' | 'timeout-after-save' | 'stale-approval' | 'sign-in-required' = 'standard') =>
   transport.createTask({ instruction: 'Read my deadline', timezone: 'UTC', mode: 'mock' }, { demoScenario: scenario });
 
 async function statusOf(id: string) {
@@ -93,5 +93,18 @@ describe('mock transport (demo backend)', () => {
     await expect(
       transport.createTask({ instruction: 'x', timezone: 'UTC', mode: 'mock' }, { demoScenario: 'network-error' }),
     ).rejects.toMatchObject({ kind: 'network' });
+  });
+
+  it('sign-in-required pauses at the T3 step and continues only after the user resumes', async () => {
+    const events = setup();
+    const task = await create('sign-in-required');
+    await waitFor(async () => expect(await statusOf(task.task_id)).toBe('PAUSED'));
+    let view = await transport.getTask(task.task_id);
+    expect(view.plan.steps[0]).toMatchObject({ risk_tier: 'T3', status: 'BLOCKED' });
+    expect(events.some((e) => e.payload.reason === 'human_takeover_required')).toBe(true);
+    await transport.interrupt(task.task_id, { kind: 'RESUME' });
+    await waitFor(async () => expect(await statusOf(task.task_id)).toBe('AWAITING_APPROVAL'));
+    view = await transport.getTask(task.task_id);
+    expect(view.plan.steps[0]?.status).toBe('VERIFIED');
   });
 });

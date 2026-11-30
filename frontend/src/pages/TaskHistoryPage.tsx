@@ -7,6 +7,7 @@ import { ErrorNotice } from '../components/ErrorNotice';
 import { JournalView } from '../components/JournalView';
 import { StatusBadge } from '../components/StatusBadge';
 import type { Transport } from '../transport/types';
+import { sessionTimings } from '../accessibility/metrics';
 
 export interface SessionTask {
   task_id: string;
@@ -98,6 +99,51 @@ export function TaskHistoryPage({ transport, sessionTasks, selectedId, focusHead
         </section>
       )}
       {journal && <JournalView entries={journal.journal} headingId="history-journal-heading" heading="Journal" />}
+      <EvaluationTimings sessionTasks={sessionTasks} />
     </>
+  );
+}
+
+/** Study measurements for docs/user-study-protocol.md. Local to this tab; never sent anywhere. */
+function EvaluationTimings({ sessionTasks }: { sessionTasks: SessionTask[] }) {
+  const byId = new Map(sessionTimings().map((t) => [t.taskId, t]));
+  const rows = sessionTasks.map((t) => ({ task: t, timing: byId.get(t.task_id) })).filter((r) => r.timing);
+  return (
+    <details className="card evaluation">
+      <summary>Evaluation timings (this browser tab)</summary>
+      <p className="muted">
+        For the accessibility study protocol. Measured in this browser and kept only in this tab. In demo mode the numbers
+        include simulated delays, so they say nothing about real backend speed.
+      </p>
+      {rows.length === 0 ? (
+        <p>No timings recorded yet.</p>
+      ) : (
+        // A scrollable region must be keyboard-focusable so it can be scrolled without a mouse (axe: scrollable-region-focusable).
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        <div className="table-scroll" role="region" aria-label="Timings per task" tabIndex={0}>
+        <table>
+          <caption className="visually-hidden">Timings per task</caption>
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              <th scope="col">Submit to first status announcement</th>
+              <th scope="col">Spoken status on</th>
+              <th scope="col">Control acknowledgements</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ task, timing }) => (
+              <tr key={task.task_id}>
+                <th scope="row">{task.instruction}</th>
+                <td>{timing?.firstAnnouncementMs !== undefined ? `${timing.firstAnnouncementMs} ms` : 'Not recorded'}</td>
+                <td>{timing?.speechOnAtFirstAnnouncement === undefined ? 'Not recorded' : timing.speechOnAtFirstAnnouncement ? 'Yes' : 'No'}</td>
+                <td>{timing && timing.controlAcks.length ? timing.controlAcks.map((a) => `${a.kind} ${a.ms} ms`).join(', ') : 'None'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        </div>
+      )}
+    </details>
   );
 }

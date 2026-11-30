@@ -184,3 +184,14 @@ export function explainUncertainReason(reason: string | undefined): string {
   if (!reason) return 'The backend did not report why.';
   return STEP_REASON_TEXT[reason] ?? `Reason reported by backend: ${reason}.`;
 }
+
+/**
+ * The step waiting for the user to sign in themselves, if any. Uses only frozen fields:
+ * a not-yet-verified risk tier T3 step (credentials / CAPTCHA, per docs/state-and-safety.md)
+ * that is the current step while the task is paused or waiting on the user.
+ */
+export function takeoverStep(task: TaskView): TaskStep | undefined {
+  if (!['PAUSED', 'AWAITING_APPROVAL', 'ESCALATED'].includes(task.status)) return undefined;
+  const step = currentStep(task);
+  return step && step.risk_tier === 'T3' && step.status !== 'VERIFIED' ? step : undefined;
+}

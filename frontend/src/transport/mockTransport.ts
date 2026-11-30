@@ -54,6 +54,7 @@ interface TaskRecord {
   executed: Set<string>; // `${stepId}@v${version}`
   pendingApproval: { stepId: string; planVersion: number } | null;
   staleBumped: boolean;
+  takenOver: Set<string>; // T3 steps the user has signed in for: `${stepId}@v${version}`
   timer: ReturnType<typeof setTimeout> | undefined;
 }
 
@@ -212,6 +213,18 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
           (s) => s.status === 'PENDING' && s.depends_on.every((d) => stepById(rec, d)?.status === 'VERIFIED'),
         );
         if (next) {
+          if (next.risk_tier === 'T3' && !rec.takenOver.has(key(next.id, version))) {
+            // T3 (credentials / CAPTCHA): pause for direct human control; never automated.
+            next.status = 'BLOCKED';
+            journal(rec, {
+              kind: 'task.updated',
+              step_id: next.id,
+              reason: 'human_takeover_required',
+              message: 'Sign-in needed: paused so you can sign in yourself. AccessPilot never enters passwords or solves CAPTCHAs (simulated).',
+            });
+            setStatus(rec, 'PAUSED', { step_id: next.id, reason: 'human_takeover_required' });
+            return;
+          }
           if (needsApproval(next) && !rec.approvals.has(key(next.id, version))) {
             requestApproval(rec, next);
             return;
@@ -252,7 +265,14 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
             task_id: taskId,
             instruction,
             status: 'CREATED',
-            plan: { task_id: taskId, goal: instruction, version: 1, steps: buildDemoSteps(1, request.timezone) },
+            plan: {
+              task_id: taskId,
+              goal: instruction,
+              version: 1,
+              steps: buildDemoSteps(1, request.timezone).map((s) =>
+                scenario === 'sign-in-required' && s.id === 'read-deadline' ? { ...s, risk_tier: 'T3' as const } : s,
+              ),
+            },
             journal: [],
           },
           scenario,
@@ -260,6 +280,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
           executed: new Set(),
           pendingApproval: null,
           staleBumped: false,
+          takenOver: new Set(),
           timer: undefined,
         };
         records.set(taskId, rec);
@@ -303,6 +324,13 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
             break;
           case 'RESUME':
             if (v.status !== 'PAUSED') throw new ApiError('conflict', 'invalid transition', 409);
+            // Resuming after a sign-in pause means the user says they signed in themselves.
+            for (const s of v.plan.steps) {
+              if (s.status === 'BLOCKED' && s.risk_tier === 'T3') {
+                s.status = 'PENDING';
+                rec.takenOver.add(key(s.id, v.plan.version));
+              }
+            }
             v.status = 'READY';
             rec.pendingApproval = null;
             schedule(rec);

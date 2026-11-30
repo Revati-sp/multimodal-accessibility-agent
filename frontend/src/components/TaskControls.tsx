@@ -1,10 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import type { InterruptKind, TaskView } from '../api/contracts';
 import { explainError } from '../api/errors';
 import { TASK_STATUS_TEXT } from '../accessibility/announcements';
 import type { Transport } from '../transport/types';
 import { controlAvailability } from '../state/taskDerivations';
 import { ErrorNotice } from './ErrorNotice';
+import { clock, recordControlAck } from '../accessibility/metrics';
 
 export type ControlFeedback =
   | { phase: 'pending'; kind: InterruptKind | 'SUMMARY' | 'REFRESH'; text: string }
@@ -29,14 +30,17 @@ export function useControlRequests(transport: Transport, taskId: string, accept:
   const send = useCallback(
     async (kind: InterruptKind, instruction?: string): Promise<TaskView | null> => {
       setFeedback({ phase: 'pending', kind, text: PENDING_TEXT[kind] });
+      const started = clock();
       try {
         const view = await transport.interrupt(taskId, kind === 'CORRECT' ? { kind, instruction: instruction ?? null } : { kind });
+        const ms = clock() - started;
+        recordControlAck(taskId, kind, ms);
         accept(view);
         const status = TASK_STATUS_TEXT[view.status].label;
         const text =
           kind === 'CORRECT'
             ? `Backend confirmed the change. Plan version ${view.plan.version}. Task status: ${status}. Review the plan, then resume when ready.`
-            : `Backend confirmed ${kind.toLowerCase()} request. Task status: ${status}.`;
+            : `Backend confirmed ${kind.toLowerCase()} request. Task status: ${status}. Confirmed in ${Math.round(ms)} ms.`;
         setFeedback({ phase: 'done', kind, text });
         return view;
       } catch (e) {
@@ -59,9 +63,12 @@ interface TaskControlsProps {
   onWhatHappened(): void;
   onCheckStatus(): void;
   onToggleCorrection(): void;
+  onReviewSteps(): void;
+  /** Extra content inside the Controls section (voice/typed commands). */
+  children?: ReactNode;
 }
 
-export function TaskControls({ task, feedback, correctionOpen, onControl, onWhatHappened, onCheckStatus, onToggleCorrection }: TaskControlsProps) {
+export function TaskControls({ task, feedback, correctionOpen, onControl, onWhatHappened, onCheckStatus, onToggleCorrection, onReviewSteps, children }: TaskControlsProps) {
   const can = controlAvailability(task);
   const pending = feedback?.phase === 'pending' ? feedback.kind : null;
   return (
@@ -89,6 +96,9 @@ export function TaskControls({ task, feedback, correctionOpen, onControl, onWhat
         <button type="button" onClick={onToggleCorrection} disabled={!can.correct} aria-expanded={correctionOpen} aria-controls="correction-form">
           Change instruction
         </button>
+        <button type="button" onClick={onReviewSteps}>
+          Review steps
+        </button>
       </div>
       {feedback && feedback.phase !== 'error' && (
         <p className={`control-feedback ${feedback.phase}`} data-testid="control-feedback">
@@ -96,6 +106,7 @@ export function TaskControls({ task, feedback, correctionOpen, onControl, onWhat
         </p>
       )}
       {feedback?.phase === 'error' && <ErrorNotice title={feedback.title} message={feedback.text} />}
+      {children}
     </section>
   );
 }

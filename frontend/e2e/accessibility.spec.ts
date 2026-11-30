@@ -61,3 +61,11 @@ test('spoken status settings are keyboard operable and off by default', async ({
   await page.keyboard.press('Space');
   await expect(toggle).toBeChecked();
 });
+
+test('human takeover page: no serious axe violations', async ({ page }) => {
+  await createDemoTask(page, 'Read my assignment deadline', 'sign-in-required');
+  await page.getByRole('link', { name: 'Sign in yourself' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Sign in yourself' })).toBeVisible();
+  await expectNoSeriousA11yViolations(page, 'Human takeover');
+  await expectNoHorizontalScroll(page);
+});

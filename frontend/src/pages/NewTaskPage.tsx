@@ -7,6 +7,7 @@ import { ErrorNotice } from '../components/ErrorNotice';
 import { MicrophoneControl } from '../components/MicrophoneControl';
 import { TranscriptEditor, type InstructionSource } from '../components/TranscriptEditor';
 import { useMicrophone } from '../hooks/useMicrophone';
+import { clock, markTaskSubmitted } from '../accessibility/metrics';
 import type { SpeechInputAdapter } from '../speech/speechInput';
 import type { DemoScenario, Transport } from '../transport/types';
 
@@ -14,6 +15,7 @@ const SCENARIOS: { value: DemoScenario; label: string }[] = [
   { value: 'standard', label: 'Standard: read deadline, approve calendar reminder, verify' },
   { value: 'timeout-after-save', label: 'Timeout after save: calendar result cannot be confirmed' },
   { value: 'stale-approval', label: 'Stale approval: plan changes while approval is open' },
+  { value: 'sign-in-required', label: 'Sign-in required: you sign in yourself (human takeover)' },
   { value: 'network-error', label: 'Network error when creating the task' },
 ];
 
@@ -92,10 +94,12 @@ export function NewTaskPage({ transport, onCreated, browserAdapter, simulatedAda
       return;
     }
     setSubmitting(true);
+    const submittedAt = clock();
     try {
       const options = transport.mode === 'mock' ? { demoScenario: scenario } : {};
       // The gateway only accepts mode "mock" today ("live" returns 501), so the client always sends "mock".
       const task = await transport.createTask({ instruction: text, timezone: timezone.trim(), mode: 'mock' }, options);
+      markTaskSubmitted(task.task_id, submittedAt);
       onCreated(task);
     } catch (err) {
       setSubmitError(explainError(err, 'create'));

@@ -146,3 +146,29 @@ test('network error on create is shown and nothing is created', async ({ page })
   await expect(page.getByRole('alert')).toContainText('Cannot reach AccessPilot');
   await expect(page.getByRole('heading', { level: 1, name: 'Start a new task' })).toBeVisible();
 });
+
+test('sign-in required: human takeover page, then resume through the backend', async ({ page }) => {
+  await createDemoTask(page, 'Read my assignment deadline', 'sign-in-required');
+  const notice = page.getByRole('region', { name: /Sign-in needed/ });
+  await expect(notice).toBeVisible();
+  await notice.getByRole('link', { name: 'Sign in yourself' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Sign in yourself' })).toBeFocused();
+  await expect(page.getByText(/never types, stores or sees your\s+password/)).toBeVisible();
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'I have finished signing in' }).click();
+  await expect(page.getByTestId('takeover-result')).toContainText('Backend confirmed resume request');
+  await page.getByTestId('takeover-result').getByRole('link', { name: 'Back to task progress' }).click();
+  await expect(page.getByRole('heading', { name: 'Approval needed' })).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('li.step').nth(0).locator('.badge')).toHaveText(/Verified/);
+});
+
+test('typed command "hold on" pauses; "what happened" explains', async ({ page }) => {
+  await createDemoTask(page, 'Remind me of my deadline');
+  await expect(page.getByRole('heading', { name: 'Approval needed' })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Command', exact: true }).fill('hold on');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('control-feedback')).toContainText(/Task status: Paused\. Confirmed in \d+ ms/);
+  await page.getByRole('textbox', { name: 'Command', exact: true }).fill("what's happening?");
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'What happened' })).toBeVisible();
+});

@@ -4,13 +4,15 @@ import { INSTRUCTION_MAX_LENGTH } from '../api/contracts';
 interface CorrectionFormProps {
   planVersion: number;
   pending: boolean;
+  /** Pre-filled text (e.g. a spoken correction) for the user to check before sending. */
+  initialValue?: string;
   onSubmit(instruction: string): void;
   onCancel(): void;
 }
 
 /** Sends InterruptRequest {kind: "CORRECT", instruction}. The backend creates the next plan version. */
-export function CorrectionForm({ planVersion, pending, onSubmit, onCancel }: CorrectionFormProps) {
-  const [value, setValue] = useState('');
+export function CorrectionForm({ planVersion, pending, initialValue = '', onSubmit, onCancel }: CorrectionFormProps) {
+  const [value, setValue] = useState(initialValue);
   const [error, setError] = useState<string>();
   const ref = useRef<HTMLTextAreaElement>(null);
 
