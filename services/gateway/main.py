@@ -1,15 +1,37 @@
 """Mock-first gateway. No live calendar action is wired in this starter."""
-from fastapi import FastAPI, HTTPException
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
+from services.gateway.observability import RequestContextMiddleware, configure_logging
+from services.gateway.platform import Platform, is_ready
 from shared.schemas import TaskCreate,TaskView,InterruptRequest,ApprovalRequest
 from services.orchestrator.core import MemoryTaskStore
 from services.model_router.router import choose_provider
 
-app=FastAPI(title='AccessPilot Contract-First Starter',version='0.1.0',description='MOCK MODE: no real external actions')
+configure_logging()
+
+@asynccontextmanager
+async def lifespan(app:FastAPI):
+    # Connect Postgres/Redis only if configured (DATABASE_URL / REDIS_URL); mock mode needs neither.
+    app.state.platform=Platform.from_env()
+    app.state.platform.start()
+    try:yield
+    finally:await app.state.platform.stop()
+
+app=FastAPI(title='AccessPilot Contract-First Starter',version='0.1.0',description='MOCK MODE: no real external actions',lifespan=lifespan)
+app.state.platform=Platform.disabled()  # used when the app runs without lifespan (e.g. plain TestClient)
+app.add_middleware(RequestContextMiddleware)
 store=MemoryTaskStore()
 @app.get('/health/live')
 def live():return {'status':'ok'}
 @app.get('/health/ready')
-def ready():return {'status':'ok','mode':'mock','storage':'in-memory','model':'mock'}
+def ready(request:Request):
+    components=request.app.state.platform.health()
+    ok=is_ready(components)
+    # storage stays 'in-memory': tasks still live in the mock store until the durable orchestrator is wired in.
+    body={'status':'ok' if ok else 'degraded','mode':'mock','storage':'in-memory','model':'mock','components':components}
+    return JSONResponse(body,status_code=200 if ok else 503)
 @app.post('/api/v1/tasks',response_model=TaskView,status_code=201)
 def create(payload:TaskCreate):
     if payload.mode!='mock':raise HTTPException(501,'Live mode not yet implemented; configure adapters before use')
