@@ -40,12 +40,26 @@ class PostgresTaskStore:
         self._dirty: set[str] = set()
         self._ensure_schema()
 
-    def create(self, instruction, *, clock=None, timezone=None):
+    def create(self, instruction, *, user_id, clock=None, timezone=None):
+        if not isinstance(user_id, str) or not user_id.strip():
+            raise ValueError("invalid transition")
         return self._run(
             None,
-            lambda mem: mem.create(instruction, clock=clock, timezone=timezone),
+            lambda mem: mem.create(instruction, user_id=user_id, clock=clock, timezone=timezone),
             insert=True,
         )
+
+    def owner(self, task_id: str) -> str | None:
+        if self._depth:
+            if task_id not in self._mem.records:
+                self._load(self._conn, self._mem, task_id, lock=False)
+            return self._mem.owners.get(task_id)
+        with psycopg.connect(self._dsn) as conn:
+            _prepare(conn, self.schema)
+            mem = MemoryTaskStore()
+            if not self._load(conn, mem, task_id, lock=False):
+                return None
+            return mem.owners.get(task_id)
 
     def get(self, task_id):
         if self._depth:
@@ -175,7 +189,7 @@ class PostgresTaskStore:
         if task_id in mem.records:
             return True
         query = """
-            SELECT instruction, status, current_plan_version, awaiting_step_id
+            SELECT user_id, instruction, status, current_plan_version, awaiting_step_id
             FROM task
             WHERE task_id = %s
         """
@@ -206,6 +220,7 @@ class PostgresTaskStore:
             plan=Plan(task_id=task_id, goal=plan_row["goal"], version=version, steps=steps),
             journal=journal,
         )
+        mem.owners[task_id] = task["user_id"]
         if task["awaiting_step_id"]:
             mem.awaiting[task_id] = task["awaiting_step_id"]
         for row in conn.execute(
@@ -297,15 +312,24 @@ def _save(conn, mem: MemoryTaskStore, task_id: str) -> None:
     version = view.plan.version
     conn.execute(
         """
-        INSERT INTO task (task_id, instruction, status, current_plan_version, awaiting_step_id)
-        VALUES (%s, %s, %s, %s, %s)
+        INSERT INTO task (
+            task_id, user_id, instruction, status, current_plan_version, awaiting_step_id
+        )
+        VALUES (%s, %s, %s, %s, %s, %s)
         ON CONFLICT (task_id) DO UPDATE SET
             instruction = EXCLUDED.instruction,
             status = EXCLUDED.status,
             current_plan_version = EXCLUDED.current_plan_version,
             awaiting_step_id = EXCLUDED.awaiting_step_id
         """,
-        (view.task_id, view.instruction, view.status.value, version, mem.awaiting.get(task_id)),
+        (
+            view.task_id,
+            mem.owners[task_id],
+            view.instruction,
+            view.status.value,
+            version,
+            mem.awaiting.get(task_id),
+        ),
     )
     conn.execute(
         """

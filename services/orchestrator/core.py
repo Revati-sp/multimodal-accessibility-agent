@@ -11,11 +11,14 @@ _WRITE_ACTIONS = frozenset({"create_calendar_event", "update_calendar_event"})
 class MemoryTaskStore:
     def __init__(self):
         self.records = {}
+        self.owners = {}
         self.approvals = {}
         self.awaiting = {}
         self.approval_requests = set()
         self.attempts = {}
-    def create(self, instruction, *, clock=None, timezone=None):
+    def create(self, instruction, *, user_id=None, clock=None, timezone=None):
+        if user_id is not None and (not isinstance(user_id, str) or not user_id.strip()):
+            raise ValueError("invalid transition")
         tid=str(uuid4())
         context={"task_id": tid}
         if clock is not None:
@@ -25,6 +28,8 @@ class MemoryTaskStore:
         plan=generate(instruction, context)
         view=TaskView(task_id=tid,instruction=instruction,status=TaskStatus.CREATED,plan=plan,journal=[{"kind":"task.created","message":"Mock plan created; no external action executed"}])
         self.records[tid]=view
+        if user_id is not None:
+            self.owners[tid]=user_id.strip()
         return view
     def get(self,tid):return self.records.get(tid)
     def interrupt(self, tid, kind, instruction=None, *, clock=None, timezone=None, reconcile=None):

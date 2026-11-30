@@ -4,6 +4,7 @@
 
 CREATE TABLE IF NOT EXISTS task (
     task_id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
     instruction TEXT NOT NULL,
     status TEXT NOT NULL,
     current_plan_version INTEGER NOT NULL,

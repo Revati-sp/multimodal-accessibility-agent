@@ -52,8 +52,18 @@ def _success(request):
     )
 
 
+def test_task_owner_survives_reload_and_a_blank_user_is_rejected(store):
+    view = store.create("Create a calendar reminder for my assignment", user_id=" ramya ")
+    assert store.owner(view.task_id) == "ramya"
+    reloaded = store.reopen()
+    reloaded.interrupt(view.task_id, "PAUSE")
+    assert reloaded.owner(view.task_id) == "ramya"
+    with pytest.raises(ValueError):
+        store.create("Create a calendar reminder for my assignment", user_id="  ")
+
+
 def test_reloaded_paused_task_does_not_dispatch_a_running_step(store):
-    view = store.create("Create a calendar reminder for my assignment")
+    view = store.create("Create a calendar reminder for my assignment", user_id="ramya")
 
     def executor(request):
         called.append(request.step.id)
@@ -84,7 +94,7 @@ def test_reloaded_paused_task_does_not_dispatch_a_running_step(store):
 
 
 def test_failed_dispatch_does_not_commit_status_or_journal(store):
-    view = store.create("Create a calendar reminder for my assignment")
+    view = store.create("Create a calendar reminder for my assignment", user_id="ramya")
 
     def executor(request):
         raise RuntimeError("executor failed")
@@ -101,7 +111,7 @@ def test_failed_dispatch_does_not_commit_status_or_journal(store):
 
 
 def test_plan_versions_survive_reload(store):
-    view = store.create("Create a calendar reminder for my assignment")
+    view = store.create("Create a calendar reminder for my assignment", user_id="ramya")
     store.interrupt(view.task_id, "CORRECT", "Actually Thursday")
     reloaded = store.reopen()
     loaded = reloaded.get(view.task_id)
@@ -113,7 +123,7 @@ def test_plan_versions_survive_reload(store):
 
 
 def test_approval_records_a_grant_and_rejection_removes_it(store):
-    view = store.create("Create a calendar reminder for my assignment")
+    view = store.create("Create a calendar reminder for my assignment", user_id="ramya")
     write = view.plan.steps[1]
     store.decide(
         view.task_id,
@@ -162,7 +172,7 @@ def test_approval_records_a_grant_and_rejection_removes_it(store):
 
 
 def test_rejection_survives_reload(store):
-    view = store.create("Create a calendar reminder for my assignment")
+    view = store.create("Create a calendar reminder for my assignment", user_id="ramya")
     store.decide(
         view.task_id,
         "read-deadline",

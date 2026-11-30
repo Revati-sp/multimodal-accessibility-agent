@@ -12,7 +12,7 @@ The gateway process still constructs `MemoryTaskStore`. The confirmation HTTP ro
 
 | From | Event | To | Effect |
 |---|---|---|---|
-| none | `create` | `CREATED` | Store the plan at version 1 and append `task.created`. Nothing is executed. A rejected plan is not stored. |
+| none | `create` | `CREATED` | Store the plan at version 1 and append `task.created`. The durable task row stores the `user_id` passed to `create`. Later saves leave that owner in place. Nothing is executed. A rejected plan is not stored. |
 | `CREATED`, `READY`, `EXECUTING`, `AWAITING_APPROVAL` | dispatch sends a step | `EXECUTING` | Append `step.ready` with the idempotency key, then set the step to `RUNNING`, then call the executor or `ExecutionService.execute` once. |
 | end of a dispatch that was allowed to run | every non-`INVALIDATED` step is `VERIFIED`, and the task is not `CANCELLED` | `COMPLETED` | Append `task.completed`. |
 | any non-terminal status | `PAUSE` | `PAUSED` | Record every `RUNNING` step id. Hand each `RUNNING` write to the reconcile callback. Leave those steps `RUNNING`. |
