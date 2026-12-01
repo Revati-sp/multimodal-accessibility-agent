@@ -16,24 +16,25 @@ What it does, per step (all decisions are deterministic; no LLM is involved here
 It returns a ``StepOutcome`` and publishes ``TaskEvent``s (see ``events.py``). It never sets
 a task COMPLETED: ``step_status`` and ``next_action`` are advice for the orchestrator.
 
-Concurrency: two calls with the same idempotency key in one process are serialized, so the
-second one reconciles instead of dispatching again. Across processes this needs the durable
-journal to claim a key atomically (INTENDED -> DISPATCHED compare-and-set); see the runbook.
+Concurrency: calls with the same idempotency key are serialized for the whole step, so a second
+caller reconciles instead of sending again. In one process this is a local lock; across
+processes pass ``key_lock=PostgresAdvisoryKeyLock(dsn)`` (see ``locks.py``).
 """
 from __future__ import annotations
 
-import hashlib
-import threading
 from dataclasses import dataclass, field
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from shared.schemas import (ExecutionRequest, ExecutionResult, RiskTier, StepStatus, TaskEvent, TaskStep,
                             VerificationResult)
 
+from services.recovery.compensate import compensate_write
 from services.verifier.calendar_verifier import ExpectedEvent
 
+from .adapters.base import ActionAdapter
 from .approvals import arguments_digest, authorize, effective_tier
-from .events import EventSink, NextAction, attempt_event, final_event
+from .locks import InProcessKeyLocks, KeyLock
+from .events import EventSink, NextAction, attempt_event, final_event, reconcile_event
 from .router import ExecutionRouter, RouteAttempt, RoutedExecution
 from .write_journal import IntentStatus
 
@@ -97,20 +98,45 @@ class StepOutcome:
     publish_failures: int = 0                       # events the sink refused (they are still in .events)
 
 
+@dataclass
+class ReconcileReport:
+    """Result of handing an already-issued write back to execution (pause, stop, correction).
+
+    ``result``:
+      NOTHING_SENT        no journaled intent: the write was never sent
+      VERIFIED            the write is there and matches (it landed)
+      ABSENT              proven not written: a re-run with the same key is safe
+      UNKNOWN             could not be confirmed: do not resend; escalate
+      COMPENSATED         an obsolete verified write was undone and the undo was confirmed
+      ALREADY_COMPENSATED it was undone earlier
+      UNDO_UNKNOWN        undo was attempted but its outcome is unknown: escalate
+      NOT_UNDONE          not undone (no undo route, tier needs approval, or not proven ours)
+    """
+
+    task_id: str
+    step_id: str
+    idempotency_key: str
+    result: str
+    detail: str = ''
+    verification: VerificationResult | None = None
+    compensation: Any = None  # CompensationResult with before/after evidence, when an undo ran
+
+
 class ExecutionService:
     def __init__(self, routers: Mapping[str, ExecutionRouter], sink: EventSink | None = None, *,
-                 lock_stripes: int = 64):
+                 lock_stripes: int = 64, key_lock: KeyLock | None = None):
+        """``key_lock`` serializes work per idempotency key. Default: this process only. With
+        several processes, pass ``PostgresAdvisoryKeyLock`` (``factory`` does this when
+        DATABASE_URL is set)."""
         if not routers:
             raise ValueError('at least one application router is required')
         allowed = set(TaskStep.model_fields['application'].annotation.__args__)
         unknown = set(routers) - allowed
         if unknown:
             raise ValueError(f'unknown applications {sorted(unknown)}; allowed: {sorted(allowed)}')
-        if lock_stripes < 1:
-            raise ValueError('lock_stripes must be >= 1')
         self.routers = dict(routers)
         self.sink = sink
-        self._locks = [threading.Lock() for _ in range(lock_stripes)]
+        self._lock_for = key_lock or InProcessKeyLocks(lock_stripes)
 
     # ------------------------------------------------------------------------------------
     def execute(self, request: ExecutionRequest | Mapping[str, Any]) -> StepOutcome:
@@ -134,8 +160,11 @@ class ExecutionService:
             outcome = self._blocked(request, 'INVALID_REQUEST', effective_tier(request),
                                     f'no router configured for application {request.step.application!r}')
         elif request.step.action == 'verify_calendar_event':
-            with self._lock_for(str(request.step.arguments.get('idempotency_key', ''))):
-                outcome = self._verify_step(request, router)
+            try:
+                with self._lock_for(str(request.step.arguments.get('idempotency_key', ''))):
+                    outcome = self._verify_step(request, router)
+            except Exception as exc:
+                outcome = self._internal_error(request, exc)
         else:
             counter = [0]
 
@@ -143,9 +172,12 @@ class ExecutionService:
                 counter[0] += 1
                 emit(attempt_event(request, attempt, counter[0]))
 
-            with self._lock_for(request.idempotency_key):
-                routed = router.execute(request, on_attempt=on_attempt)
-            outcome = self._from_routed(request, routed)
+            try:
+                with self._lock_for(request.idempotency_key):
+                    routed = router.execute(request, on_attempt=on_attempt)
+                outcome = self._from_routed(request, routed)
+            except Exception as exc:  # e.g. journal database down mid-step: effect unknown
+                outcome = self._internal_error(request, exc)
 
         emit(self._final_event(request, outcome))
         outcome.events, outcome.publish_failures = events, failures[0]
@@ -242,6 +274,106 @@ class ExecutionService:
             step_status=_STEP_STATUS[decision], next_action=next_action,
             retry_safe=next_action in _RETRY_SAFE, risk_tier=tier, detail=detail)
 
+    # ---- hand-back from the orchestrator (pause / stop / correction) -----------------------
+    def reconcile_write(self, task_id: str, step: TaskStep, idempotency_key: str) -> ReconcileReport:
+        """Find out what happened to an issued write. Read-only: never sends, never undoes.
+
+        Waits for an in-flight ``execute`` of the same key in this process to finish first.
+        """
+        report = self._guarded(task_id, step, idempotency_key, self._reconcile_locked)
+        self._emit_reconcile(task_id, step, report)
+        return report
+
+    def undo_obsolete_write(self, task_id: str, step: TaskStep, idempotency_key: str) -> ReconcileReport:
+        """Undo a VERIFIED write that a correction made obsolete (scoped compensation).
+
+        Only an independently VERIFIED write of tier T0/T1 is undone automatically; anything
+        unconfirmed is only reconciled (never undone blindly), and T2+ undo needs approval.
+        """
+        report = self._guarded(task_id, step, idempotency_key, self._undo_locked)
+        self._emit_reconcile(task_id, step, report)
+        return report
+
+    def _guarded(self, task_id, step, key, body) -> ReconcileReport:
+        if step.action not in ('create_calendar_event', 'update_calendar_event'):
+            return ReconcileReport(task_id, step.id, key, 'NOTHING_SENT', 'not a write step')
+        router = self.routers.get(step.application)
+        if router is None:
+            return ReconcileReport(task_id, step.id, key, 'UNKNOWN', f'no router for {step.application!r}')
+        try:
+            with self._lock_for(key):
+                return body(task_id, step, key, router)
+        except Exception as exc:
+            return ReconcileReport(task_id, step.id, key, 'UNKNOWN', f'reconcile error ({type(exc).__name__})')
+
+    def _reconcile_locked(self, task_id, step, key, router) -> ReconcileReport:
+        intent = router.journal.get(key)
+        if intent is None:
+            return ReconcileReport(task_id, step.id, key, 'NOTHING_SENT', 'no journaled intent; never sent')
+        if intent.status == IntentStatus.COMPENSATED:
+            return ReconcileReport(task_id, step.id, key, 'ALREADY_COMPENSATED', 'write was undone earlier')
+        probe = ExecutionRequest(task_id=task_id, idempotency_key=f'reconcile:{key}', step=TaskStep(
+            id=step.id, plan_version=step.plan_version, action='verify_calendar_event',
+            application=step.application, arguments={'idempotency_key': key}, risk_tier=RiskTier.T0))
+        checked = self._verify_step(probe, router)
+        result = {'VERIFIED': 'VERIFIED', 'ABSENT': 'ABSENT'}.get(checked.decision, 'UNKNOWN')
+        return ReconcileReport(task_id, step.id, key, result, checked.detail, checked.verification)
+
+    def _undo_locked(self, task_id, step, key, router) -> ReconcileReport:
+        checked = self._reconcile_locked(task_id, step, key, router)
+        if checked.result != 'VERIFIED':
+            if checked.result in ('ABSENT', 'NOTHING_SENT', 'ALREADY_COMPENSATED'):
+                return checked  # nothing of ours is there to undo
+            return ReconcileReport(task_id, step.id, key, 'NOT_UNDONE',
+                                   f'not undone: write not confirmed ({checked.detail})', checked.verification)
+        intent = router.journal.get(key)
+        write_step = TaskStep(id=intent.step_id, plan_version=intent.plan_version, action=intent.action,
+                              application=intent.application, arguments=intent.arguments,
+                              risk_tier=step.risk_tier)
+        write_request = ExecutionRequest(task_id=task_id, step=write_step, idempotency_key=key)
+        tier = effective_tier(write_request)
+        if tier not in (RiskTier.T0, RiskTier.T1):
+            return ReconcileReport(task_id, step.id, key, 'NOT_UNDONE',
+                                   f'{tier.value} write: undo needs the user\'s approval', checked.verification)
+        adapter = _undo_adapter(router, write_step)
+        if adapter is None:
+            return ReconcileReport(task_id, step.id, key, 'NOT_UNDONE', 'no route supports undo',
+                                   checked.verification)
+        before = next((h['evidence'] for h in reversed(intent.history) if h['evidence'].get('before')), {})
+        execution = ExecutionResult(task_id=task_id, step_id=intent.step_id, plan_version=intent.plan_version,
+                                    route=adapter.route, outcome='SUCCESS', idempotency_key=key,
+                                    external_id=intent.external_id, evidence=dict(before))
+        undo = compensate_write(adapter, write_request, execution, router.journal)
+        if undo.succeeded:
+            result = 'COMPENSATED'
+        elif undo.attempted:
+            result = 'UNDO_UNKNOWN'  # never assume an undo worked
+        else:
+            result = 'NOT_UNDONE'
+        return ReconcileReport(task_id, step.id, key, result, undo.detail, checked.verification, undo)
+
+    def _emit_reconcile(self, task_id: str, step: TaskStep, report: ReconcileReport) -> None:
+        if self.sink is None:
+            return
+        try:
+            self.sink.publish(reconcile_event(task_id, step.plan_version, {
+                'step_id': step.id, 'idempotency_key': report.idempotency_key,
+                'result': report.result, 'detail': report.detail}))
+        except Exception:
+            pass  # the report is returned to the caller either way
+
+    def _internal_error(self, request: ExecutionRequest, exc: Exception) -> StepOutcome:
+        """Unexpected failure inside execution. A write may or may not have happened, so this is
+        never FAILED (which would invite a resend): it is ESCALATED, and a later re-run with the
+        same key reconciles first."""
+        tier = effective_tier(request)
+        return StepOutcome(
+            task_id=request.task_id, step_id=request.step.id, plan_version=request.step.plan_version,
+            action=request.step.action, idempotency_key=request.idempotency_key, decision='ESCALATED',
+            step_status=_STEP_STATUS['ESCALATED'], next_action=_next_action('ESCALATED', tier),
+            retry_safe=False, risk_tier=tier,
+            detail=f'execution error ({type(exc).__name__}); outcome unknown, not resent')
+
     @staticmethod
     def _final_event(request: ExecutionRequest, outcome: StepOutcome) -> TaskEvent:
         attempts = outcome.routed.attempts if outcome.routed is not None else []
@@ -263,9 +395,38 @@ class ExecutionService:
                            step_status=outcome.step_status, next_action=outcome.next_action,
                            retry_safe=outcome.retry_safe, extra=extra)
 
-    def _lock_for(self, key: str) -> threading.Lock:
-        digest = hashlib.sha256(key.encode()).digest()
-        return self._locks[int.from_bytes(digest[:4], 'big') % len(self._locks)]
+
+
+def _undo_adapter(router: ExecutionRouter, step: TaskStep) -> ActionAdapter | None:
+    """First capable route that implements a scoped undo (the API route for the calendars)."""
+    for adapter in router.adapters:
+        if adapter.can_handle(step) and type(adapter).compensate is not ActionAdapter.compensate:
+            return adapter
+    return None
+
+
+def orchestrator_reconcile_callback(service: ExecutionService,
+                                    key_for: Callable[[str, TaskStep], str] | None = None
+                                    ) -> Callable[[str, TaskStep, int], ReconcileReport]:
+    """The ``reconcile`` callback for the orchestrator's ``interrupt`` (Ramya).
+
+    Called as ``reconcile(task_id, step, plan_version)`` with the step as it was dispatched:
+      * a VERIFIED write that a correction invalidated -> ``undo_obsolete_write`` (scoped undo)
+      * anything else (a RUNNING write on pause/stop/correct) -> ``reconcile_write`` (check only;
+        a pause must never delete an event the user still wants)
+    ``key_for(task_id, step)`` must return the key the write was dispatched with; default: the
+    orchestrator's ``idempotency_key``.
+    """
+    if key_for is None:
+        from services.orchestrator.dispatch import idempotency_key as key_for
+
+    def reconcile(task_id: str, step: TaskStep, plan_version: int) -> ReconcileReport:
+        key = key_for(task_id, step)
+        if step.status == StepStatus.VERIFIED:
+            return service.undo_obsolete_write(task_id, step, key)
+        return service.reconcile_write(task_id, step, key)
+
+    return reconcile
 
 
 def _next_action(decision: str, tier: RiskTier) -> NextAction:

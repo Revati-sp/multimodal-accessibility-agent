@@ -7,7 +7,32 @@ what is **mock vs real**, and what **teammates need to do** to plug in.
 Everything below runs against the mock testbed or offline fakes. **Nothing here is a live
 end-to-end agent**, and nothing has been run against real Google Calendar yet.
 
-Test command: `PYTHONPATH=. pytest -q -rs`. Last run: 147 passed, 1 skipped (opt-in live Google test).
+Test command: `PYTHONPATH=. pytest -q -rs`. Last run (2026-11-30, merged `main` + these changes):
+344 passed, 30 skipped without a database; 372 passed, 2 skipped (live Google, live Ollama) with
+`ACCESSPILOT_TEST_DATABASE_URL` / `TEST_DATABASE_URL` pointing at a local PostgreSQL.
+
+---
+
+## 2026-11-30: Integration with the merged orchestrator, platform and frontend
+
+**Done**
+- **Crash fixed:** when the durable journal refuses a send (another caller holds the key), the
+  router no longer raises; it sends nothing, reads back once and returns VERIFIED or ESCALATED.
+  Any unexpected error inside execution is returned as ESCALATED with a final event, never raised.
+- **Duplicate send across processes fixed:** two processes running the same write at once both
+  sent it with Ramya's `PostgresWriteJournal` (reproduced on a local database: 2 events). The
+  service now holds a per-key lock for the whole step; across processes a PostgreSQL advisory
+  lock (`locks.py`). Race test: 1 send, passed 20/20 runs.
+- **Wiring:** `factory.build_service_from_env(sink=...)` builds the service from Ramya's
+  PostgreSQL journal and ledger, Yukta's sink and the testbed adapters (refuses to start without
+  a durable journal unless dev in-memory mode is set).
+- **Hand-back for pause/stop/correction:** `orchestrator_reconcile_callback(service)` for Ramya's
+  `interrupt`. Running writes are only checked (never undone); verified writes made obsolete by a
+  correction are undone and the undo confirmed by read-back.
+- **Tested together:** Ramya's journal (4 scenarios, restart, race, undo), Yukta's
+  `RedisStreamSink` on fakeredis (events in order), Ramya's orchestrator end to end (pause →
+  date correction → obsolete event undone).
+- Stage 5 results re-checked: all 400 trial outcomes unchanged.
 
 ---
 
@@ -41,47 +66,30 @@ Details: [execution-runbook.md](execution-runbook.md).
 
 ---
 
-## What teammates need to do after these changes
+## What teammates need to do (updated 2026-11-30)
 
 ### Ramya (orchestrator)
-1. **Call the service** for each eligible step: `ExecutionService.execute(ExecutionRequest)`. Decide
-   step and task status from `outcome.step_status` / `next_action`; the service never sets `COMPLETED`.
-2. **Idempotency keys:** one stable key per logical write, reused on every retry and restart. A
-   correction that changes a write's arguments needs a new key (and plan version).
-3. **Plan steps:** `verify_calendar_event` must carry `arguments.idempotency_key` of the write it
-   checks (the current mock plan in `services/orchestrator/core.py` has empty arguments).
-4. **Durable journal:** implement `WriteIntentJournal` (`services/execution/write_journal.py`) on
-   PostgreSQL. Only one process may move a key from `INTENDED` to `DISPATCHED` (row lock or
-   compare-and-set).
-5. **Approval ledger:** implement `ApprovalChecker` (`services/execution/approvals.py`). Grants bind
-   user, task, step, plan version, action, `arguments_digest` and expiry; single use per key.
-6. **Pass the read data on:** `outcome.execution.evidence['assignment']` from `read_deadline` gives
-   the title, due date and time for the create step.
+1. Pass `orchestrator_reconcile_callback(service)` as `reconcile` to `interrupt` (PAUSE, STOP, CORRECT).
+2. Done already: calling the service, stable keys, verify-step key, durable journal and ledger.
 
 ### Yukta (platform)
-1. **Event sink:** implement `EventSink.publish(TaskEvent)` on Redis Streams and pass it to
-   `ExecutionService`. Dedupe by `event_id`; keep per-task order.
-2. **Gateway:** route step execution to the service only through the orchestrator; stream the
-   events on `/ws/session`, scoped to the right user and task.
-3. **Infra for Ramya's journal and ledger tables** (migrations, connection pool).
+1. Build the service once at startup with `build_service_from_env(sink=platform.event_sink)` and
+   give it to the orchestrator's dispatch. Nothing calls the service from the gateway yet.
+2. Set `ACCESSPILOT_TESTBED_URL` (and `DATABASE_URL`) in Compose; run the testbed as a service.
+3. Done already: Redis sink (tested with the service), `/ws/session`, migrations.
 
 ### Revati (frontend)
-1. **Use only the final event** (`payload.final: true`) to decide what a step shows.
-2. Show "done" **only** for a final `step.verified`.
-3. `step.uncertain` → "Not confirmed; nothing was resent", with Check Again / Explanation / Stop.
-4. Offer Retry only when `payload.retry_safe` is `true`.
-5. `approval.requested` → approval dialog for that step and plan version.
-6. `task.interrupted` with `next_action: HUMAN_TAKEOVER` → human-takeover screen.
-7. Show `payload.route` and `routes_tried` (API / DOM / GUI) in the progress view.
-
-Payload fields and examples: [execution-service.md](execution-service.md).
+1. Ignore events with `payload.handback: true` for step status (they are `final: false` notes
+   that a write was checked or undone after a pause/correction); optionally show them in history.
+2. Everything else unchanged: decide a step only from its final event.
 
 ### All four (contract review; not applied)
 1. Add `approval_id` to `ExecutionRequest` (a bool cannot carry a bound approval).
 2. No `delete_calendar_event` in the allowlist (compensation stays internal to recovery).
 3. Add `step.failed` and `step.blocked` event kinds (today: `step.executed` / `task.updated` with
    `payload.step_status`).
-4. Create a shared Google **test** account and calendar named "AccessPilot Test" so the live test
+4. Put the `/ws/session` protocol and "confirmations returns TaskView" into the contract docs.
+5. Create a shared Google **test** account and calendar named "AccessPilot Test" so the live test
    can run ([google-calendar-setup.md](google-calendar-setup.md)).
 
 ## Still open on this side
@@ -89,5 +97,5 @@ Payload fields and examples: [execution-service.md](execution-service.md).
 - Run the live Google Calendar test once the test account exists.
 - Harden the evaluation: random (not fixed) faults, an unfamiliar calendar UI.
 - Second read for eventually consistent calendars before trusting ABSENT.
-- Swap in the durable journal, ledger and Redis sink when they exist, and add integration tests.
+- Run the PostgreSQL tests in CI (they need a database service; today they run locally only).
 - Real GUI-model route (P2); today GUI is a mock with an invented miss rate.
