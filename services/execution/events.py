@@ -100,6 +100,12 @@ def attempt_event(request: ExecutionRequest, attempt: RouteAttempt, number: int)
         })
 
 
+def reconcile_event(task_id: str, plan_version: int, payload: dict[str, Any]) -> TaskEvent:
+    """Progress note after the orchestrator handed a write back (pause/stop/correction)."""
+    return TaskEvent(task_id=task_id, plan_version=plan_version, kind='task.updated',
+                     payload={'final': False, 'handback': True, **payload})
+
+
 def final_event(request: ExecutionRequest, *, decision: str, tier: RiskTier, step_status: StepStatus,
                 next_action: NextAction, retry_safe: bool, extra: dict[str, Any]) -> TaskEvent:
     payload: dict[str, Any] = {

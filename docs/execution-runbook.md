@@ -24,6 +24,8 @@ Status log and teammate handoffs: [execution-status.md](execution-status.md).
 | `services/execution/router.py` | `ExecutionRouter`: authorize → journal → dispatch once → reconcile → maybe switch route |
 | `services/execution/service.py` | `ExecutionService`: entry point for the orchestrator; runs one step, handles `verify_calendar_event`, emits events ([execution-service.md](execution-service.md)) |
 | `services/execution/events.py` | `TaskEvent` mapping, `EventSink` interface, in-memory sink |
+| `services/execution/factory.py` | Builds the service from Ramya's journal/ledger, Yukta's sink and the adapters (`build_service_from_env`) |
+| `services/execution/locks.py` | Per-key lock for the whole step: in-process, or PostgreSQL advisory lock across processes |
 | `testbed/form_post_adapter.py` | **Simulated** DOM route (HTTP form post, no browser); kept for fast offline tests |
 | `services/execution/adapters/dom_playwright.py` | Real-browser DOM route (Playwright/Chromium) for the mock calendar + portal, and a browser reader |
 | `services/execution/adapters/gui_mock.py` | MOCK GUI route for the B3 baseline (invented miss rate) |

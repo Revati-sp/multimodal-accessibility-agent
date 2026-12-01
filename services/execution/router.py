@@ -17,6 +17,8 @@ Write algorithm (verify_writes=True, the default and only production mode):
                     idempotent, resend the same key on the same route (max_same_route_resends,
                     default 1); otherwise the next route may be tried
   5. no route left -> ROUTES_EXHAUSTED (nothing written, proven by read-back)
+  If the journal refuses the DISPATCHED claim (another caller holds this key), nothing is sent:
+  one read-back decides VERIFIED, otherwise ESCALATED.
 
 ``verify_writes=False`` exists ONLY for the research baseline B4 ("router without
 verification"): it trusts adapter outcomes and switches route on any non-SUCCESS. It is
@@ -183,7 +185,12 @@ class ExecutionRouter:
         for adapter in candidates:
             resends_left = self.max_same_route_resends if adapter.native_idempotency else 0
             while True:
-                self.journal.transition(key, IntentStatus.DISPATCHED, route=adapter.route)
+                try:
+                    self.journal.transition(key, IntentStatus.DISPATCHED, route=adapter.route)
+                except ValueError as exc:
+                    # A durable journal refuses the claim when another caller already holds this
+                    # send (compare-and-set) or has closed it. Nothing was sent by us: never send.
+                    return self._claimed_elsewhere(request, out, expected, adapter.route, exc)
                 result = self._dispatch(adapter, request)
                 self.journal.transition(key, _ADAPTER_STATUS[result.outcome], route=adapter.route,
                                         external_id=result.external_id, evidence=result.evidence)
@@ -213,6 +220,18 @@ class ExecutionRouter:
                     continue
                 break
         out.detail = 'every route tried; read-back proves nothing was written'
+        return out
+
+    def _claimed_elsewhere(self, request, out, expected, route, exc) -> RoutedExecution:
+        """Another caller owns this logical write. Read back once; never dispatch."""
+        probe = build_result(request, route, 'UNCERTAIN', evidence={'claimed_elsewhere': True})
+        rec = reconcile(probe, expected, self.verifier)
+        out.verification = rec.verification
+        if rec.verified:
+            out.decision, out.detail = 'VERIFIED', 'sent by another caller; verified by read-back; not resent'
+        else:
+            out.decision = 'ESCALATED'
+            out.detail = f'another caller holds this write ({exc}); not resent'
         return out
 
     def _write_unverified_baseline(self, request, out, candidates, on_attempt=None) -> RoutedExecution:
