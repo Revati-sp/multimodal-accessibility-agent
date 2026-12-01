@@ -42,7 +42,8 @@ Without these variables the tests are **skipped with a recorded reason**, never 
 | `postgres` | PostgreSQL 16 | `127.0.0.1:55432` |
 | `redis` | Redis 7 (append-only) | `127.0.0.1:56379` |
 | `migrate` | `alembic upgrade head`, then exits 0 | none |
-| `gateway` | FastAPI on uvicorn; starts only after `migrate` succeeded | `127.0.0.1:8000` |
+| `testbed` | Disha's MOCK student portal + calendar (seeded faults); watch it at `/calendar` | `127.0.0.1:8800` |
+| `gateway` | FastAPI on uvicorn; starts only after `migrate` succeeded and `testbed` is up | `127.0.0.1:8000` |
 
 All ports are loopback-only (a test enforces this). Settings: see `.env.example`; copy it to
 `infra/.env` for Compose. `.env` files are git-ignored.
@@ -65,6 +66,17 @@ The documented fields (`status, mode, storage, model`) are unchanged; `component
 addition flagged for contract review. In live mode, `components.model` checks that Ollama is
 reachable **and** the model is installed. Hosted providers are only checked for configuration
 (probing them would spend quota on every health check).
+
+### Execution service (built at startup, not dispatched yet)
+
+When `ACCESSPILOT_TESTBED_URL` is set (Compose sets `http://testbed:8800`), the gateway builds Disha's
+`ExecutionService` **once** at startup with `build_service_from_env(sink=platform.event_sink)`: Ramya's
+durable write journal + approval ledger (needs `DATABASE_URL`; otherwise startup fails, unless
+`ACCESSPILOT_ALLOW_IN_MEMORY=1` for dev) and the Redis sink. `/health/ready` gains
+`components.execution` (testbed reachable by TCP only; an HTTP probe would disturb its fault scenarios).
+
+**Nothing calls `dispatch()` yet**, so no step runs. Who triggers dispatch, and when, is a pending team
+decision (proposal: background dispatch after create / RESUME / approval behind `AUTO_DISPATCH=1`).
 
 ## 4. Authentication (development only)
 

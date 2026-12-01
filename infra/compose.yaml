@@ -4,7 +4,7 @@
 #   Mock mode (default):   docker compose -f infra/compose.yaml up --build
 #   Live local model:      docker compose -f infra/compose.yaml -f infra/compose.live.yaml up --build
 #
-# Startup order: postgres + redis healthy -> migrate (alembic upgrade head) succeeds -> gateway.
+# Startup order: postgres + redis + testbed healthy -> migrate (alembic upgrade head) succeeds -> gateway.
 x-database-url: &database_url postgresql+psycopg://accesspilot:${POSTGRES_PASSWORD:-dev_only_password}@postgres:5432/accesspilot
 
 services:
@@ -33,16 +33,34 @@ services:
       DATABASE_URL: *database_url
       REDIS_URL: redis://redis:6379/0
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ACCESSPILOT_TESTBED_URL: http://testbed:8800   # MOCK portal + calendar only (Disha's testbed)
+      ACCESSPILOT_ALLOW_T1_WRITES: ${ACCESSPILOT_ALLOW_T1_WRITES:-1}
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
       migrate: {condition: service_completed_successfully}
+      testbed: {condition: service_healthy}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3).status == 200 else 1)"]
       interval: 10s
       timeout: 5s
       retries: 6
       start_period: 5s
+
+  testbed:
+    # Disha's MOCK student portal + calendar with seeded fault injection. Not a real calendar.
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    command: ["uvicorn", "testbed.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8800", "--no-access-log"]
+    ports:
+      - "127.0.0.1:8800:8800"   # loopback only; open http://127.0.0.1:8800/calendar to watch the mock
+    healthcheck:
+      # TCP check only: HTTP probes would count as testbed requests.
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8800), 2).close()"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   postgres:
     image: postgres:16-alpine

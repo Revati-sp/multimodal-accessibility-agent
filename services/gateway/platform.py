@@ -4,6 +4,9 @@ Nothing is connected unless configured, so mock mode and the unit tests need no 
   DATABASE_URL  -> Database pool (services/gateway/db.py), opened without blocking startup
   REDIS_URL     -> Redis client + RedisStreamSink (services/gateway/events.py)
   EVENT_OUTBOX  -> 'postgres' to use the durable outbox (needs DATABASE_URL), default 'memory'
+  ACCESSPILOT_TESTBED_URL -> Disha's ExecutionService, built ONCE here via build_service_from_env(sink=
+                   event_sink), with Ramya's durable journal + approval ledger when DATABASE_URL is set.
+                   Building it executes nothing: no code path calls dispatch() yet (team decision pending).
 
 The gateway does NOT publish task events itself; the orchestrator and execution service do,
 through ``platform.event_sink``. The gateway only re-sends queued events (``flush_loop``).
@@ -25,6 +28,8 @@ class Platform:
     redis: Any = None               # redis.Redis
     event_sink: Any = None          # services.gateway.events.RedisStreamSink
     model_router: Any = None        # services.model_router.router.ModelRouter (None = not built)
+    execution_service: Any = None   # services.execution.service.ExecutionService (None = not configured)
+    testbed_url: str | None = None
     _flush_task: asyncio.Task | None = field(default=None, repr=False)
 
     # ---- construction -----------------------------------------------------------------
@@ -50,6 +55,12 @@ class Platform:
                 raise RuntimeError('EVENT_OUTBOX=postgres needs DATABASE_URL')
             outbox = PostgresOutbox(platform.db) if use_pg else InMemoryOutbox()
             platform.event_sink = RedisStreamSink(platform.redis, outbox)
+        testbed_url = os.getenv('ACCESSPILOT_TESTBED_URL', '').strip()
+        if testbed_url:
+            from services.execution.factory import build_service_from_env
+            # Fail loudly at startup if misconfigured (e.g. no DATABASE_URL for the durable journal).
+            platform.execution_service = build_service_from_env(sink=platform.event_sink)
+            platform.testbed_url = testbed_url
         return platform
 
     # ---- health -------------------------------------------------------------------------
@@ -60,6 +71,8 @@ class Platform:
         }
         if self.model_router is not None:
             components['model'] = self.model_router.health()
+        if self.execution_service is not None:
+            components['execution'] = self._execution_health()
         if self.event_sink is not None:
             components['event_outbox'] = {'status': 'ok', 'queued': self._queued()}
         return components
@@ -72,6 +85,22 @@ class Platform:
             return {'status': 'ok'}
         except Exception as exc:
             return {'status': 'unavailable', 'error': type(exc).__name__}
+
+    def _execution_health(self) -> dict[str, Any]:
+        """TCP reachability of the testbed only. No HTTP request: the testbed counts requests for
+        its seeded fault scenarios, and a health probe must not change an experiment."""
+        import socket
+        from urllib.parse import urlsplit
+        parts = urlsplit(self.testbed_url or '')
+        port = parts.port or (443 if parts.scheme == 'https' else 80)
+        sink = 'redis' if self.event_sink is not None else 'none'
+        try:
+            with socket.create_connection((parts.hostname or '', port), timeout=1.0):
+                pass
+        except OSError as exc:
+            return {'status': 'unavailable', 'testbed': 'unreachable', 'event_sink': sink, 'error': type(exc).__name__}
+        return {'status': 'ok', 'testbed': 'reachable', 'event_sink': sink,
+                'routers': sorted(self.execution_service.routers)}
 
     def _queued(self) -> int | None:
         try:
