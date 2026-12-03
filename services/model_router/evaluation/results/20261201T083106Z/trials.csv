@@ -1,0 +1,7 @@
+provider,model_id,task,item_id,rep,outcome,attempts,valid_first_attempt,valid_schema,valid_task_output,correct,predicted,gold,reason,latency_ms,first_attempt_latency_ms,input_tokens,output_tokens,enforcement,error_code,rate_limit_waits
+gemini,gemini-3.5-flash,intent,i01,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,1763.24,1763.24,121,7,schema,,0
+gemini,gemini-3.5-flash,intent,i02,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,1252.35,1252.35,130,8,schema,,0
+gemini,gemini-3.5-flash,intent,i03,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,1144.75,1144.75,122,7,schema,,0
+gemini,gemini-3.5-flash,plan,p01,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,4758.71,4758.71,181,104,schema,,0
+gemini,gemini-3.5-flash,plan,p02,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,4283.29,4283.29,185,104,schema,,0
+gemini,gemini-3.5-flash,plan,p03,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,5411.79,5411.79,183,99,schema,,0

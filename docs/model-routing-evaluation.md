@@ -51,7 +51,7 @@ Every reply is validated against the schema (Pydantic or `jsonschema`) regardles
 The only clean-up is removing one surrounding ```` ```json ```` fence; prose, extra fields or wrong
 types fail validation. That failure rate is a **measurement**, not something to repair away.
 
-## 4. Evaluation plan (to run; not yet run)
+## 4. Evaluation plan (run on 2026-12-01; results in §5)
 
 **Goal:** compare two hosted structured-output models and at least one local model on **the same**
 task corpus, with identical prompts and schemas. Decide by evidence, not vendor benchmarks.
@@ -98,7 +98,42 @@ Report sample sizes and, where justified, confidence intervals (e.g. Wilson inte
 models use provider-side schema enforcement; free-tier rate limits can inflate latency; providers
 update models silently (pin versioned IDs where offered); a small corpus means wide intervals.
 
-## 5. Observations so far (single requests, not a benchmark)
+## 5. Results: full run, 2026-12-01
+
+**Raw data:** `services/model_router/evaluation/results/20261201T083236Z/` (`trials.csv`, `summary.csv`,
+`metadata.json`). Corpus v1 (sha256 `ca63446b…`), prompt template sha256 `a1736352…`, temperature 0,
+3 repetitions per item, 60 s timeout, Apple M5 Pro 24 GB, run from commit `559f721`.
+An item counts as correct if it was correct in a majority of its repetitions; intervals are Wilson 95%.
+
+| System | Runs | Intent items correct (n = 50) | 95% CI | Plan items correct (n = 25) | 95% CI | Latency p50 / p95 (intent; plan) | Schema enforcement |
+|---|---|---|---|---|---|---|---|
+| Keyword rules (`speech_intent.parse_text`) | local | **38** (76%) | 63–86% | n/a | n/a | <1 ms | n/a |
+| `gemma4:e4b` via Ollama 0.40.19 (open weights) | local, laptop | **49** (98%) | 89–100% | **22** (88%) | 70–96% | 98 / 128 ms; 2.5 / 3.4 s | prompt only |
+| `openai/gpt-oss-20b` via Groq (open weights, hosted) | cloud | **48** (96%) | 87–99% | **21** (84%) | 65–94% | 377 / 716 ms; 0.67 / 1.0 s | provider schema |
+| `gemini-3.5-flash` (commercial baseline) | cloud | **not measured** | – | **not measured** | – | – | provider schema |
+
+**Gemini was not measured:** 128 of 150 intent calls and all 75 plan calls returned "unavailable" (HTTP 503)
+on the free tier, with 616 rate-limit waits; this is a service outage, not a model score. The run took
+~12 h mainly because of these waits.
+
+**Errors (item level):**
+- Intent: Gemma and GPT-OSS both missed `i13`; GPT-OSS also missed `i22`. `i13` should be re-checked
+  against its gold label (corpus labels are still pending Ramya's review).
+- Plan, Gemma: `p13`, `p16`, `p18`. Every Gemma plan error included a **write without a prior read**, which the
+  deterministic safety check rejects, so none of these plans would execute. `p13` and `p16` were correct in
+  one of three repetitions, so repetitions were **not** fully identical at temperature 0 (23/25 items consistent).
+- Plan, GPT-OSS: `p15`, `p18`, `p23` (wrong actions; `p23` also verified without writing); `p16` was rejected by the
+  provider in 2 of 3 repetitions.
+
+**What this supports:** on this synthetic text corpus, a ~4B open-weight model running locally on a laptop
+understood spoken-style commands far better than keyword rules (49 vs 38 of 50) and matched a larger hosted
+open model, at lower latency for intents and with no data leaving the machine.
+
+**What this does not show:** performance on audio (input was text), on real users, or on a published benchmark;
+the corpus is small and written by the team, so intervals are wide (Gemma vs GPT-OSS is not a significant difference).
+An earlier partial run (2026-11-30, `20261130T043150Z`, local only) gave the same intent result and 23/25 plans.
+
+## 6. Early observations (single requests, 2026-11-29; not a benchmark)
 
 | Date | Setup | Result |
 |---|---|---|
@@ -110,8 +145,10 @@ update models silently (pin versioned IDs where offered); a small corpus means w
 Without the router's schema instruction, the same model answered a JSON request with a code-fenced
 object using its own field names, which validation would reject. One request each; no conclusion.
 
-## 6. Proposed entry for `docs/model-selection-log.md` (team file, so add by review)
+## 7. Proposed entry for `docs/model-selection-log.md` (team file, so add by review)
 
 | Candidate | Tested date | Exact ID | Valid plans | Successful tasks | Median latency | Cost | Decision |
 |---|---|---|---|---|---|---|---|
-| Local A | 2026-11-29 (smoke only) | `gemma4:e4b` (Ollama 0.40.19, prompt-only schema) | not yet measured | not yet measured | not yet measured | local resources | unselected |
+| Local A | 2026-12-01 | `gemma4:e4b` (Ollama 0.40.19, prompt-only schema) | 22/25 plan items (3 rejected by safety check) | 49/50 intent items | 98 ms intent; 2.5 s plan | local resources | proposed default for private/local routing |
+| Cloud B | 2026-12-01 | `openai/gpt-oss-20b` (Groq, schema) | 21/25 plan items | 48/50 intent items | 377 ms intent; 0.67 s plan | free tier | proposed fallback for public content |
+| Cloud A | 2026-12-01 | `gemini-3.5-flash` | not measured (HTTP 503) | not measured | – | free tier | commercial baseline only |

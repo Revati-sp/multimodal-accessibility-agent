@@ -1,0 +1,4 @@
+provider,task,model_id,n_trials,valid_first_attempt_rate,valid_schema_rate,valid_task_output_rate,correct_rate,correct_ci95_low,correct_ci95_high,latency_p50_ms,latency_p95_ms,mean_input_tokens,mean_output_tokens,enforcement,failures,rate_limit_waits
+ollama,intent,gemma4:e4b,150,1.0,1.0,1.0,0.98,0.9429,0.9932,96.2,127.0,212.9,7.1,prompt,{},0
+ollama,plan,gemma4:e4b,75,1.0,1.0,1.0,0.92,0.8363,0.9628,2442.16,3570.26,376.7,306.9,prompt,{},0
+rules,intent,speech_intent.parse_text,50,1.0,1.0,1.0,0.76,0.6259,0.857,0.0,0.01,,,n/a,{},0

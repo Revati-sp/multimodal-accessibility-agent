@@ -1,0 +1,8 @@
+provider,task,model_id,n_trials,n_items,item_correct_rate,item_correct_ci95_low,item_correct_ci95_high,items_consistent_across_reps,valid_first_attempt_rate,valid_schema_rate,valid_task_output_rate,trial_correct_rate,trial_ci95_low,trial_ci95_high,latency_p50_ms,latency_p95_ms,mean_input_tokens,mean_output_tokens,enforcement,failures,rate_limit_waits
+gemini,intent,gemini-3.5-flash,150,50,0.0,0.0,0.0714,30,0.1333,0.1333,0.1333,0.1333,0.088,0.197,2425.24,18133.21,121.9,8.6,schema,"{""timeout"": 2, ""unavailable"": 128}",391
+gemini,plan,gemini-3.5-flash,75,25,0.0,0.0,0.1332,25,0.0,0.0,0.0,0.0,0.0,0.0487,,,,,,"{""unavailable"": 75}",225
+groq,intent,openai/gpt-oss-20b,150,50,0.96,0.8654,0.989,50,1.0,1.0,1.0,0.96,0.9155,0.9815,376.53,716.19,307.6,82.4,schema,{},0
+groq,plan,openai/gpt-oss-20b,75,25,0.84,0.6535,0.936,24,0.9733,0.9733,0.9733,0.8533,0.7562,0.9161,667.67,1015.27,452.7,325.7,schema,"{""rejected"": 2}",0
+ollama,intent,gemma4:e4b,150,50,0.98,0.895,0.9965,50,1.0,1.0,1.0,0.98,0.9429,0.9932,97.94,128.45,212.9,7.1,prompt,{},0
+ollama,plan,gemma4:e4b,75,25,0.88,0.7004,0.9583,23,1.0,1.0,1.0,0.9067,0.8197,0.9541,2544.24,3444.32,376.7,308.1,prompt,{},0
+rules,intent,speech_intent.parse_text,50,50,0.76,0.6259,0.857,50,1.0,1.0,1.0,0.76,0.6259,0.857,0.0,0.01,,,n/a,{},0
