@@ -30,9 +30,9 @@ def test_oracle_is_ready_but_flagged_as_test_double(manifest_path):
     assert 'READY' in text and 'test double' in text and 'describe() should also report' in text
 
 
-def test_missing_system_is_not_ready(manifest_path):
+def test_missing_system_is_not_ready(manifest_path, ghost_system):
     lines, out = collect()
-    assert check('E1', manifest_path, out=out) == 2
+    assert check(ghost_system, manifest_path, out=out) == 2
     assert 'module not found' in lines[0]
 
 
