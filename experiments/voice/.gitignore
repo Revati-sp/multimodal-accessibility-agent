@@ -1,0 +1,9 @@
+# Recordings and generated audio never go in git (CLAUDE.md rule 7).
+# Audio lives in the shared team drive; only manifests (.jsonl), code and labels are committed.
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+*.webm
+*.opus
