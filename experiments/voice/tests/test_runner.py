@@ -101,7 +101,7 @@ def test_real_systems_never_see_gold_labels(manifest):
     assert 'STOP' not in repr(_Spy.calls) and 'stop' not in repr(context)
 
 
-def test_run_records_not_run_init_failure_warmup_and_repeats(manifest, monkeypatch):
+def test_run_records_not_run_init_failure_warmup_and_repeats(manifest, monkeypatch, ghost_system):
     module = types.ModuleType('broken_init_mod')
 
     class Broken:
@@ -112,14 +112,14 @@ def test_run_records_not_run_init_failure_warmup_and_repeats(manifest, monkeypat
     module.Broken = Broken
     monkeypatch.setitem(sys.modules, 'broken_init_mod', module)
     monkeypatch.setitem(systems.REGISTRY, 'BROKEN', 'broken_init_mod:Broken')
-    out = run(manifest, ['ORACLE', 'M1', 'BROKEN'], mode='virtual', repeats=2, warmup=1, log=lambda *_: None)
+    out = run(manifest, ['ORACLE', 'GHOST', 'BROKEN'], mode='virtual', repeats=2, warmup=1, log=lambda *_: None)
     by_system = {}
     for t in out['trials']:
         by_system.setdefault(t.system, []).append(t)
     assert len(by_system['ORACLE']) == 4 and all(t.repeat in (0, 1) for t in by_system['ORACLE'])  # warm-up excluded
     assert out['systems']['ORACLE']['warmup_trials'] == 1
-    assert [t.status for t in by_system['M1']] == [NOT_RUN, NOT_RUN]
-    assert 'module not found' in by_system['M1'][0].error
+    assert [t.status for t in by_system['GHOST']] == [NOT_RUN, NOT_RUN]
+    assert 'module not found' in by_system['GHOST'][0].error
     assert out['systems']['BROKEN']['status'] == NOT_RUN and 'CUDA out of memory' in out['systems']['BROKEN']['reason']
 
 

@@ -1,0 +1,121 @@
+{
+  "run_id": "20261204T190430Z-d16a9b",
+  "created_utc": "2026-12-04T19:04:30+00:00",
+  "command": "/Users/diiishaaaaa/Projects/master-project/experiments/voice/eval/runner.py --manifest experiments/voice/end_to_end/smoke/tts_smoke.jsonl --systems ORACLE,M1,M1-F --repeats 1 --warmup 1",
+  "git": {
+    "commit": "3794017abb469d4876c12669072202c3cde165ea",
+    "branch": "feat/disha-voice-eval",
+    "dirty": true
+  },
+  "manifest": {
+    "file": "experiments/voice/end_to_end/smoke/tts_smoke.jsonl",
+    "sha256": "d16a9b77e989a679b41d851ac048e6d201334e7c110daafc9b0f31872227525b",
+    "clips_in_manifest": 8,
+    "clips_run": 8,
+    "public_smoke_test": false,
+    "estimated_timing_clips": 8,
+    "default_timezone_clips": 8,
+    "label_issues_allowed": []
+  },
+  "settings": {
+    "mode": "realtime",
+    "repeats": 1,
+    "warmup_per_system": 1,
+    "window_ms": 3000,
+    "latency_target_ms": 1000,
+    "frame_ms": 20,
+    "clock": "time.perf_counter, stamped by the runner when a detection is returned"
+  },
+  "systems": {
+    "ORACLE": {
+      "status": "OK",
+      "info": {
+        "system": "ORACLE",
+        "kind": "test double (not a model)",
+        "delay_ms": 300
+      },
+      "test_double": true,
+      "warmup_trials": 1,
+      "warmup_errors": 0,
+      "peak_rss_mb": 26.5,
+      "peak_gpu_mb": null
+    },
+    "M1": {
+      "status": "OK",
+      "info": {
+        "system": "M1",
+        "version": "1.2.1",
+        "model": "small",
+        "weights": "Systran/faster-whisper-small",
+        "license": "MIT",
+        "inference": "local",
+        "device": "cpu",
+        "compute_type": "int8",
+        "vad": {
+          "kind": "webrtcvad mode 2",
+          "frame_ms": 20,
+          "frame_bytes": 640,
+          "hangover_frames": 15,
+          "start_frames": 2
+        },
+        "rules": "services.speech_intent.intent.parse_text",
+        "rules_commit": "3794017",
+        "slots": "date, time, and remind_offset_minutes when resolve_when succeeds; person is not extracted; a failed resolution leaves slots empty",
+        "timezone_default": "America/Los_Angeles",
+        "local": true
+      },
+      "test_double": false,
+      "warmup_trials": 1,
+      "warmup_errors": 0,
+      "peak_rss_mb": 923.5,
+      "peak_gpu_mb": null
+    },
+    "M1-F": {
+      "status": "OK",
+      "info": {
+        "system": "M1-F",
+        "version": "1.2.1",
+        "model": "small",
+        "weights": "Systran/faster-whisper-small",
+        "license": "MIT",
+        "inference": "local",
+        "device": "cpu",
+        "compute_type": "int8",
+        "vad": {
+          "kind": "faster-whisper vad_filter on the whole clip",
+          "frame_ms": 20,
+          "frame_bytes": 640
+        },
+        "rules": "services.speech_intent.intent.parse_text",
+        "rules_commit": "3794017",
+        "slots": "date, time, and remind_offset_minutes when resolve_when succeeds; person is not extracted; a failed resolution leaves slots empty",
+        "timezone_default": "America/Los_Angeles",
+        "local": true
+      },
+      "test_double": false,
+      "warmup_trials": 1,
+      "warmup_errors": 0,
+      "peak_rss_mb": 1368.1,
+      "peak_gpu_mb": null
+    }
+  },
+  "hardware": {
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "cpu": "Apple M5",
+    "cores": 10,
+    "ram_gb": 16.0,
+    "gpu": null,
+    "summary": "Apple M5, 10 cores, 16.0 GB RAM, no CUDA GPU seen"
+  },
+  "python": "3.12.13",
+  "packages": {
+    "numpy": "2.5.5",
+    "faster-whisper": "1.2.1",
+    "ctranslate2": "4.9.2",
+    "onnxruntime": "1.32.0"
+  },
+  "notes": [
+    "Fake systems (test_double) read gold labels; they check the evaluator and are not results.",
+    "peak_rss_mb is the process peak so far, cumulative over systems run earlier in this run."
+  ]
+}

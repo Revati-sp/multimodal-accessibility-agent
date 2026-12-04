@@ -18,10 +18,13 @@ def test_unknown_name():
         load_system('M9')
 
 
-def test_real_systems_not_built_yet_are_unavailable_with_reason():
-    for name in ('M1', 'E1'):
-        with pytest.raises(SystemUnavailable, match=f'{name}: module not found'):
-            load_system(name)
+def test_missing_module_is_unavailable_with_reason(ghost_system):
+    with pytest.raises(SystemUnavailable, match='GHOST: module not found'):
+        load_system(ghost_system)
+
+
+def test_real_systems_are_registered():
+    assert {'M1', 'M1-F', 'E1'} <= set(systems.REGISTRY)
 
 
 def test_missing_class_and_wrong_shape(monkeypatch):

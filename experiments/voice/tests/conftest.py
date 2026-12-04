@@ -54,3 +54,12 @@ def make_manifest(tmp_path):
         path.write_text(text)
         return path
     return make
+
+
+@pytest.fixture
+def ghost_system(monkeypatch):
+    """Register 'GHOST', a system whose module does not exist, so 'not installed' behaviour is
+    tested the same way whether or not M1/E1 and their model libraries are installed."""
+    from experiments.voice import systems
+    monkeypatch.setitem(systems.REGISTRY, 'GHOST', 'experiments.voice._no_such_system:Ghost')
+    return 'GHOST'

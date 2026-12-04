@@ -4,6 +4,7 @@
 __pycache__/
 .pytest_cache/
 .venv/
+.venv-m1/
 *.pyc
 node_modules/
 dist/
