@@ -28,6 +28,7 @@ from experiments.voice.interface import INTENTS, SAMPLE_RATE, Detection, check_s
 
 DEFAULT_MODEL_ID = 'Qwen/Qwen2.5-Omni-3B'
 MODEL_LICENSE = 'qwen-research (Qwen2.5-Omni-3B model card)'
+E1_VERSION = 'e1-v1'
 
 # Backend: (pcm16 mono bytes at 16 kHz, prompt text) -> raw model text.
 Backend = Callable[[bytes, str], str]
@@ -159,8 +160,9 @@ class E1Core:
 
     def describe(self) -> dict[str, Any]:
         info = {
-            'system': self.name, 'architecture': 'audio-native (no separate ASR)',
-            'model_id': self.model_id, 'license': MODEL_LICENSE, 'location': 'local',
+            'system': self.name, 'version': E1_VERSION, 'architecture': 'audio-native (no separate ASR)',
+            'model': self.model_id, 'model_id': self.model_id, 'license': MODEL_LICENSE,
+            'inference': 'local', 'location': 'local', 'device': 'not loaded (test backend)', 'weights': 'not loaded (test backend)',
             'output': 'text only (talker disabled)', 'decoding': 'greedy (do_sample=False)',
             'max_new_tokens': self.max_new_tokens, 'prompt_sha256': PROMPT_SHA256,
             'input': f'whole utterance, {SAMPLE_RATE} Hz mono, after the clip ends',

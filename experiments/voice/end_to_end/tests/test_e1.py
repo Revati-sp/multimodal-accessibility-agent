@@ -107,6 +107,8 @@ def test_describe_records_model_license_and_prompt_hash():
     info = E1Core(FakeBackend('{}')).describe()
     assert info['model_id'] == 'Qwen/Qwen2.5-Omni-3B' and 'qwen-research' in info['license']
     assert info['location'] == 'local' and info['prompt_sha256'] == PROMPT_SHA256
+    from experiments.voice.eval.check_system import RECOMMENDED_INFO
+    assert all(k in info for k in RECOMMENDED_INFO) and info['inference'] == 'local'
 
 
 def test_build_prompt_mentions_active_phase():

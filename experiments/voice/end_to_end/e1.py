@@ -36,6 +36,7 @@ class E1System(E1Core):
         model.disable_talker()  # text output only; saves memory
         model.eval()
         processor = Qwen2_5OmniProcessor.from_pretrained(model_id)
+        thinker = getattr(model, 'thinker', model)
         limit = int(max_new_tokens)
 
         def backend(pcm: bytes, prompt: str) -> str:
@@ -47,14 +48,17 @@ class E1System(E1Core):
             text = processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
             inputs = processor(text=text, audio=[audio], images=None, videos=None, return_tensors='pt',
                                padding=True, use_audio_in_video=False)
-            inputs = inputs.to(model.device).to(model.dtype)
+            inputs = inputs.to(thinker.device).to(thinker.dtype)
             with torch.inference_mode():
-                out = model.generate(**inputs, use_audio_in_video=False, return_audio=False,
-                                     do_sample=False, max_new_tokens=limit)
+                # Text only: call the thinker (the language part) directly. In transformers 5.x the
+                # wrapper's generate() tries to use the disabled talker even with return_audio=False.
+                out = thinker.generate(**inputs, do_sample=False, max_new_tokens=limit)
             new_tokens = out[:, inputs['input_ids'].shape[1]:]
             return processor.batch_decode(new_tokens, skip_special_tokens=True,
                                           clean_up_tokenization_spaces=False)[0]
 
         info: dict[str, Any] = {'device': str(model.device), 'dtype': str(dtype).replace('torch.', ''),
-                                'transformers': transformers.__version__, 'torch': torch.__version__}
+                                'transformers': transformers.__version__, 'torch': torch.__version__,
+                                'weights': getattr(model.config, '_commit_hash', None) or 'unknown',
+                                'generate': 'thinker.generate (text only)'}
         super().__init__(backend, model_id=model_id, max_new_tokens=limit, info=info)
