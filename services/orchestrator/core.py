@@ -145,7 +145,9 @@ def _schedule_change(resolution):
     if resolution.date is not None:
         fields["date"]=resolution.date.isoformat()
     if resolution.time is not None:
-        fields["time"]=resolution.time.strftime("%H:%M")
+        clock = resolution.time.strftime("%H:%M")
+        fields["time"] = clock
+        fields["start_time"] = clock
     if resolution.remind_offset_minutes is not None:
         fields["remind_offset_minutes"]=resolution.remind_offset_minutes
     if fields and resolution.timezone is not None:
@@ -154,6 +156,26 @@ def _schedule_change(resolution):
 
 def _arguments_differ(arguments, schedule):
     return any(arguments.get(key)!=value for key, value in schedule.items())
+
+def _successors(steps, version):
+    """A pending copy of each invalidated step, so resume can run the corrected work.
+
+    The invalidated step stays in the plan as a record. Completion ignores it, so
+    without this copy a corrected task would look done before the new write ran.
+    """
+    invalidated = [step for step in steps if step.status == StepStatus.INVALIDATED]
+    id_map = {step.id: f"{step.id}-v{version}" for step in invalidated}
+    clones = []
+    for step in invalidated:
+        arguments = dict(step.arguments)
+        arguments.pop("idempotency_key", None)
+        clones.append(step.model_copy(update={
+            "id": id_map[step.id],
+            "status": StepStatus.PENDING,
+            "depends_on": [id_map.get(dep, dep) for dep in step.depends_on],
+            "arguments": arguments,
+        }))
+    return clones
 
 def _with_descendants(steps, seeds):
     affected=set(seeds)
@@ -184,6 +206,7 @@ def _replace_plan(task, task_id, instruction, *, invalidate, schedule, reset_unv
         else:
             status=step.status
         steps.append(step.model_copy(update={"plan_version": version, "status": status, "arguments": arguments}))
+    steps.extend(_successors(steps, version))
     bind_verify_keys(task_id, steps)
     task.plan=Plan(task_id=task_id, goal=instruction, version=version, steps=steps)
     task.status=TaskStatus.PAUSED

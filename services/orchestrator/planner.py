@@ -197,7 +197,9 @@ def _schedule_arguments(resolution: DateResolution) -> dict[str, Any]:
     if resolution.date is not None:
         arguments["date"] = resolution.date.isoformat()
     if resolution.time is not None:
-        arguments["time"] = resolution.time.strftime("%H:%M")
+        clock = resolution.time.strftime("%H:%M")
+        arguments["time"] = clock
+        arguments["start_time"] = clock
     if resolution.timezone is not None:
         arguments["timezone"] = resolution.timezone
     if resolution.remind_offset_minutes is not None:

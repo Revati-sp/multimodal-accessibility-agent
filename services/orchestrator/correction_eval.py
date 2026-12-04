@@ -75,11 +75,16 @@ class CalendarWorld:
         self.issued.append(IssuedCall(request.step.id, request.step.action))
         external_id = None
         if request.step.action in _WRITE_ACTIONS:
+            clock = request.step.arguments.get("time")
+            start = request.step.arguments.get("start_time")
+            if clock != start:
+                raise RuntimeError("time and start_time differ")
             external_id = f"evt-{len(self.events) + 1}"
             self.events[external_id] = {
                 "step_id": request.step.id,
                 "date": str(request.step.arguments.get("date")),
-                "time": str(request.step.arguments.get("time")),
+                "time": str(clock),
+                "start_time": str(start),
             }
         return ExecutionResult(
             task_id=request.task_id,
