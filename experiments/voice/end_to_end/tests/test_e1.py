@@ -111,6 +111,12 @@ def test_describe_records_model_license_and_prompt_hash():
     assert all(k in info for k in RECOMMENDED_INFO) and info['inference'] == 'local'
 
 
+def test_prompt_lists_the_coming_week_from_the_reference_clock():
+    prompt = build_prompt(active_task=False, reference_clock=CLOCK)
+    assert 'Tuesday = 2026-12-01' in prompt and 'Friday = 2026-12-04' in prompt and 'Monday = 2026-12-07' in prompt
+    assert 'Never invent' in prompt
+
+
 def test_build_prompt_mentions_active_phase():
     assert 'phase: waiting_on_tool' in build_prompt(active_task=True, reference_clock=CLOCK,
                                                     execution_phase='waiting_on_tool')
