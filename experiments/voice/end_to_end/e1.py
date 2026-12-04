@@ -27,8 +27,12 @@ class E1System(E1Core):
         if device_map == 'auto' and torch.backends.mps.is_available():
             device_map = 'mps'
         dtype = torch.float32 if device_map == 'cpu' else torch.bfloat16
-        model = Qwen2_5OmniForConditionalGeneration.from_pretrained(
-            model_id, torch_dtype=dtype, device_map=device_map)
+        try:  # transformers >= 4.56 / 5.x name the argument `dtype`; older releases `torch_dtype`
+            model = Qwen2_5OmniForConditionalGeneration.from_pretrained(
+                model_id, dtype=dtype, device_map=device_map)
+        except TypeError:
+            model = Qwen2_5OmniForConditionalGeneration.from_pretrained(
+                model_id, torch_dtype=dtype, device_map=device_map)
         model.disable_talker()  # text output only; saves memory
         model.eval()
         processor = Qwen2_5OmniProcessor.from_pretrained(model_id)
