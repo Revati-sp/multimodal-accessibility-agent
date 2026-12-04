@@ -104,7 +104,24 @@ A date is taken from the instruction only when the caller supplies both a refere
 
 When the clock and timezone resolve a new schedule, write steps whose arguments differ, and their descendants, become `INVALIDATED`. The new schedule is written onto those invalidated write steps. `VERIFIED` writes in that set are passed to reconcile at the old plan version before the plan is replaced. `RUNNING` writes are passed to reconcile as well. A `RUNNING` step that is not in the invalidated set stays `RUNNING`, so dispatch does not send it a second time. A `BLOCKED` step stays `BLOCKED` when a resolved schedule does not select it. A correction that does not resolve a schedule returns a `BLOCKED` step to `PENDING`.
 
+Each invalidated step also gets a pending successor, `{step_id}-v{plan_version}`. The successor keeps the corrected arguments. A dependency on an invalidated step points at that step's successor. Resume, then dispatch, runs those successors. The task is not `COMPLETED` while a successor is still pending. Invalidated steps alone do not count as finished work.
+
+A resolved clock time is stored as both `time` and `start_time` (`HH:MM`). The calendar adapter reads `start_time`.
+
 The old and new plans are not executed together. Resume, then dispatch, runs eligible steps on the new version only.
+
+### Correction comparison (mock calendar, 2026-11-17 15:00 America/Los_Angeles)
+
+The instruction is "Remind me 30 minutes before Thursday at 4 pm". The correction is "Remind me Friday at 5 pm" (`2026-11-20` `17:00`). Time is a fixed cost per action, not a wall clock. Selective replanning is the orchestrator. Naive restart throws away the plan and runs it again, and does not undo the old event.
+
+| Trace | Policy | After the correction | Repeated actions | Time (ms) | Invalid writes | Live events | Correct final state |
+|---|---|---|---|---|---|---|---|
+| Write already verified | Selective | undo, then `create-event-v2`, `verify-event-v2` | 0 | 145 | 0 | Fri 17:00 | yes |
+| Write already verified | Restart | read, create, and verify again | 2 | 150 | 1 | Thu 16:00 and Fri 17:00 | no |
+| Only the read verified | Selective | `create-event-v2`, `verify-event-v2` | 0 | 120 | 0 | Fri 17:00 | yes |
+| Only the read verified | Restart | full plan again | 1 | 150 | 0 | Fri 17:00 | yes |
+
+The duplicate is the restart row: the Thursday event is still there when Friday is created. Selective removes a verified write before it issues the successor, so that row has one live event.
 
 ## Durable commit
 

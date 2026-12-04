@@ -33,13 +33,13 @@ def test_verified_write_is_not_repeated_by_selective_replan():
     naive = _row(outcomes, "naive_restart", "verified_write_then_new_date")
 
     assert selective.prefix_calls == ("read-deadline", "create-event")
-    assert selective.post_calls == ()
+    assert selective.post_calls == ("create-event-v2", "verify-event-v2")
     assert selective.repeated_actions == 0
-    assert selective.time_ms == 25
+    assert selective.time_ms == 145
     assert selective.invalid_external_effects == 0
-    assert selective.live_events == ()
+    assert selective.live_events == (("2026-11-20", "17:00"),)
     assert selective.task_status == "COMPLETED"
-    assert selective.correct_final_state is False
+    assert selective.correct_final_state is True
 
     assert naive.post_calls == ("read-deadline", "create-event", "verify-event")
     assert naive.repeated_actions == 2
@@ -55,11 +55,12 @@ def test_restart_can_finish_when_the_write_has_not_happened_yet():
     naive = _row(outcomes, "naive_restart", "verified_read_then_new_date")
 
     assert selective.prefix_calls == ("read-deadline",)
-    assert selective.post_calls == ()
+    assert selective.post_calls == ("create-event-v2", "verify-event-v2")
     assert selective.repeated_actions == 0
-    assert selective.time_ms == 0
+    assert selective.time_ms == 120
     assert selective.invalid_external_effects == 0
-    assert selective.correct_final_state is False
+    assert selective.live_events == (("2026-11-20", "17:00"),)
+    assert selective.correct_final_state is True
     assert selective.task_status == "COMPLETED"
 
     assert naive.repeated_actions == 1
