@@ -9,7 +9,7 @@ from services.orchestrator.core import MemoryTaskStore
 from services.orchestrator.dispatch import idempotency_key
 from services.orchestrator.planner import PlannerError
 from services.orchestrator.summary import summarize
-from shared.schemas import StepStatus, TaskStatus
+from shared.schemas import ExecutionResult, StepStatus, TaskStatus, VerificationResult
 
 _CLOCK = datetime(2026, 11, 17, 15, 0, tzinfo=ZoneInfo("America/Los_Angeles"))
 _ZONE = "America/Los_Angeles"
@@ -34,6 +34,7 @@ def test_create_stores_a_resolved_thursday_when_clock_and_timezone_are_given():
     assert view.plan.steps[1].arguments == {
         "date": "2026-11-19",
         "time": "16:00",
+        "start_time": "16:00",
         "timezone": _ZONE,
         "remind_offset_minutes": 30,
     }
@@ -116,18 +117,87 @@ def test_date_correction_invalidates_only_the_write_and_its_descendants():
         timezone=_ZONE,
         reconcile=reconcile,
     )
-    read, write, verify = corrected.plan.steps
+    by_id = {step.id: step for step in corrected.plan.steps}
+    read, write, verify = by_id["read-deadline"], by_id["create-event"], by_id["verify-event"]
+    new_write, new_verify = by_id["create-event-v2"], by_id["verify-event-v2"]
     assert corrected.status == TaskStatus.PAUSED
     assert corrected.plan.version == 2
     assert read.status == StepStatus.VERIFIED
     assert write.status == StepStatus.INVALIDATED
     assert verify.status == StepStatus.INVALIDATED
+    assert new_write.status == StepStatus.PENDING
+    assert new_verify.status == StepStatus.PENDING
+    assert new_write.depends_on == ["read-deadline"]
+    assert new_verify.depends_on == ["create-event-v2"]
     assert write.arguments["date"] == "2026-11-20"
     assert write.arguments["time"] == "17:00"
+    assert write.arguments["start_time"] == "17:00"
+    assert new_write.arguments["time"] == "17:00"
+    assert new_write.arguments["start_time"] == "17:00"
     assert verify.arguments["idempotency_key"] == idempotency_key(view.task_id, write)
+    assert new_verify.arguments["idempotency_key"] == idempotency_key(view.task_id, new_write)
     assert "idempotency_key" not in write.arguments
+    assert "idempotency_key" not in new_write.arguments
     assert all(step.plan_version == 2 for step in corrected.plan.steps)
     assert seen == [(view.task_id, "create-event", StepStatus.VERIFIED, 1)]
+
+
+def test_pause_correct_resume_does_not_finish_before_the_replacement_write():
+    store = MemoryTaskStore()
+    view = store.create(
+        "Remind me 30 minutes before Thursday at 4 pm",
+        clock=_CLOCK,
+        timezone=_ZONE,
+    )
+    view.plan.steps[0].status = StepStatus.VERIFIED
+    view.plan.steps[1].status = StepStatus.VERIFIED
+    store.interrupt(view.task_id, "PAUSE")
+    store.interrupt(
+        view.task_id,
+        "CORRECT",
+        "Remind me Friday at 5 pm",
+        clock=_CLOCK,
+        timezone=_ZONE,
+        reconcile=lambda *_args: None,
+    )
+    resumed = store.interrupt(view.task_id, "RESUME")
+    assert resumed.status == TaskStatus.READY
+
+    sent = []
+
+    def executor(request):
+        sent.append(request.step.id)
+        if request.step.action == "create_calendar_event":
+            assert request.step.arguments["time"] == "17:00"
+            assert request.step.arguments["start_time"] == "17:00"
+        return ExecutionResult(
+            task_id=request.task_id,
+            step_id=request.step.id,
+            plan_version=request.step.plan_version,
+            route="API",
+            outcome="SUCCESS",
+            idempotency_key=request.idempotency_key,
+            evidence={"source": "test-double"},
+        )
+
+    def verifier(result, expected):
+        del expected
+        return VerificationResult(
+            task_id=result.task_id,
+            step_id=result.step_id,
+            status="VERIFIED",
+            evidence={"source": "test-double"},
+        )
+
+    store.dispatch(
+        view.task_id,
+        executor=executor,
+        user_id="ramya",
+        verifier=verifier,
+        allow_reversible_writes=True,
+    )
+    assert sent == ["create-event-v2", "verify-event-v2"]
+    assert view.status == TaskStatus.COMPLETED
 
 
 def test_impossible_correction_leaves_the_task_unchanged():

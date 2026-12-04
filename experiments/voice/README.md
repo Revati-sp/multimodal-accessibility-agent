@@ -1,10 +1,11 @@
 # Voice control layer experiments
 
-**Status (2026-12-03):** the evaluation pipeline is built and tested with fake systems: shared
+**Status (2026-12-04):** the evaluation pipeline is built and tested with fake systems: shared
 contract, label audit, audio reader and converter, real-time runner, scorer, result files, table
-generator, public smoke-test importer and a system check for teammates. **No real model has been
-run and there are no results yet**: M1/M1-F (Ramya) and E1 (Yukta) are not in the repo, and the
-pilot clips (Revati) are not recorded. Nothing here is a live end-to-end agent.
+generator, public smoke-test importer and a system check for teammates. M1/M1-F (Ramya) are on
+`main`; E1 (Yukta) is on `feat/yukta-e1`, not yet merged. **No real model has been run through
+this runner and there are no results yet**, and the pilot clips (Revati) are not recorded.
+Nothing here is a live end-to-end agent.
 
 ## Friday run, step by step
 

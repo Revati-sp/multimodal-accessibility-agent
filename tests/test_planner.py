@@ -50,6 +50,7 @@ def test_resolved_thursday_is_stored_on_the_create_step():
     assert plan.steps[1].arguments == {
         "date": "2026-11-19",
         "time": "16:00",
+        "start_time": "16:00",
         "timezone": _ZONE,
         "remind_offset_minutes": 30,
     }
