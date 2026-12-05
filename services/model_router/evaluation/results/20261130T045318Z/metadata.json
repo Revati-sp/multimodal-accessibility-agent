@@ -1,0 +1,33 @@
+{
+  "run_at_utc": "2026-11-30T06:07:52.966386+00:00",
+  "git_commit": "47b90bc",
+  "corpus_version": "v1",
+  "corpus_sha256": "ca63446b2625ad288c4847d88c55883bfa4ebb209265520f6cf9e873dc742a9f",
+  "prompt_template_sha256": "a1736352eeb6ea9fc89f082757ed45daa880fe9265be4a715241507669c021d8",
+  "repetitions": 1,
+  "temperature": 0,
+  "timeout_s": 60.0,
+  "privacy": "public (synthetic corpus)",
+  "hardware": null,
+  "python": "3.12.15",
+  "machine": "arm64",
+  "providers": {
+    "gemini": {
+      "location": "cloud",
+      "configured_model": "gemini-3.8-flash",
+      "reported_model_ids": [
+        "gemini-3.8-flash"
+      ],
+      "base_url_host": "generativelanguage.googleapis.com"
+    },
+    "groq": {
+      "location": "cloud",
+      "configured_model": "openai/gpt-oss-20b",
+      "reported_model_ids": [
+        "openai/gpt-oss-20b"
+      ],
+      "base_url_host": "api.groq.com"
+    }
+  },
+  "note": "Synthetic corpus v1 (draft; gold labels pending Ramya review). Not a production benchmark."
+}

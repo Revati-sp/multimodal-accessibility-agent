@@ -1,0 +1,276 @@
+provider,model_id,task,item_id,rep,outcome,attempts,valid_first_attempt,valid_schema,valid_task_output,correct,predicted,gold,reason,latency_ms,first_attempt_latency_ms,input_tokens,output_tokens,enforcement,error_code,rate_limit_waits
+rules,speech_intent.parse_text,intent,i01,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,1.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i02,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.009,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i03,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.006,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i04,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.006,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i05,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.005,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i06,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.005,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i07,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.005,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i08,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.005,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i09,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.006,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i10,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.005,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i11,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i12,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i13,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i14,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i15,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i16,1,ok,1,True,True,True,False,"""CONVERSATION""","""PAUSE""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i17,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i18,1,ok,1,True,True,True,False,"""CONVERSATION""","""PAUSE""",,0.005,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i19,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i20,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i21,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i22,1,ok,1,True,True,True,False,"""CONVERSATION""","""RESUME""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i23,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i24,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i25,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i26,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i27,1,ok,1,True,True,True,False,"""CONVERSATION""","""STOP""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i28,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i29,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i30,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i31,1,ok,1,True,True,True,False,"""CONVERSATION""","""STATUS""",,0.012,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i32,1,ok,1,True,True,True,False,"""CONVERSATION""","""STATUS""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i33,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,0.006,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i34,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i35,1,ok,1,True,True,True,False,"""CONVERSATION""","""APPROVE""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i36,1,ok,1,True,True,True,False,"""CONVERSATION""","""APPROVE""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i37,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i38,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i39,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i40,1,ok,1,True,True,True,False,"""CONVERSATION""","""REJECT""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i41,1,ok,1,True,True,True,False,"""CONVERSATION""","""REJECT""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i42,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i43,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i44,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i45,1,ok,1,True,True,True,False,"""CONVERSATION""","""CORRECT""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i46,1,ok,1,True,True,True,False,"""CREATE_TASK""","""CORRECT""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i47,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i48,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i49,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i50,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,0.003,,,,n/a,,0
+ollama,gemma4:e4b,intent,i01,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,95.84,95.84,214,8,prompt,,0
+ollama,gemma4:e4b,intent,i02,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,83.72,83.72,223,8,prompt,,0
+ollama,gemma4:e4b,intent,i03,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,69.9,69.9,215,8,prompt,,0
+ollama,gemma4:e4b,intent,i04,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,143.85,143.85,217,8,prompt,,0
+ollama,gemma4:e4b,intent,i05,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,124.16,124.16,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i06,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,121.65,121.65,221,8,prompt,,0
+ollama,gemma4:e4b,intent,i07,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,119.82,119.82,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i08,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,121.3,121.3,220,8,prompt,,0
+ollama,gemma4:e4b,intent,i09,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,123.99,123.99,225,8,prompt,,0
+ollama,gemma4:e4b,intent,i10,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,120.53,120.53,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i11,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,97.7,97.7,213,8,prompt,,0
+ollama,gemma4:e4b,intent,i12,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,100.31,100.31,214,8,prompt,,0
+ollama,gemma4:e4b,intent,i13,1,ok,1,True,True,True,False,"""STATUS""","""CREATE_TASK""",,94.39,94.39,213,6,prompt,,0
+ollama,gemma4:e4b,intent,i14,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,100.79,100.79,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i15,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,83.51,83.51,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i16,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,92.73,92.73,210,7,prompt,,0
+ollama,gemma4:e4b,intent,i17,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,104.12,104.12,214,7,prompt,,0
+ollama,gemma4:e4b,intent,i18,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,120.8,120.8,216,7,prompt,,0
+ollama,gemma4:e4b,intent,i19,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,100.9,100.9,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i20,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,99.36,99.36,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i21,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,82.74,82.74,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i22,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,95.19,95.19,213,7,prompt,,0
+ollama,gemma4:e4b,intent,i23,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,82.61,82.61,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i24,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,79.29,79.29,208,6,prompt,,0
+ollama,gemma4:e4b,intent,i25,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,89.42,89.42,211,6,prompt,,0
+ollama,gemma4:e4b,intent,i26,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,93.9,93.9,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i27,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,116.65,116.65,216,6,prompt,,0
+ollama,gemma4:e4b,intent,i28,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,86.79,86.79,210,6,prompt,,0
+ollama,gemma4:e4b,intent,i29,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,80.16,80.16,208,6,prompt,,0
+ollama,gemma4:e4b,intent,i30,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,97.62,97.62,214,6,prompt,,0
+ollama,gemma4:e4b,intent,i31,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,86.66,86.66,211,6,prompt,,0
+ollama,gemma4:e4b,intent,i32,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,102.49,102.49,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i33,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,96.73,96.73,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i34,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,83.22,83.22,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i35,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,93.38,93.38,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i36,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,89.91,89.91,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i37,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,81.63,81.63,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i38,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,81.79,81.79,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i39,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,90.53,90.53,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i40,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,100.35,100.35,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i41,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,85.41,85.41,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i42,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,100.32,100.32,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i43,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,98.96,98.96,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i44,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,95.23,95.23,213,7,prompt,,0
+ollama,gemma4:e4b,intent,i45,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,100.21,100.21,216,7,prompt,,0
+ollama,gemma4:e4b,intent,i46,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,93.02,93.02,212,7,prompt,,0
+ollama,gemma4:e4b,intent,i47,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,85.9,85.9,209,8,prompt,,0
+ollama,gemma4:e4b,intent,i48,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,88.89,88.89,211,8,prompt,,0
+ollama,gemma4:e4b,intent,i49,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,87.38,87.38,211,8,prompt,,0
+ollama,gemma4:e4b,intent,i50,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,88.58,88.58,211,8,prompt,,0
+ollama,gemma4:e4b,plan,p01,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2472.56,2472.56,378,396,prompt,,0
+ollama,gemma4:e4b,plan,p02,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2536.25,2536.25,382,409,prompt,,0
+ollama,gemma4:e4b,plan,p03,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2390.4,2390.4,380,421,prompt,,0
+ollama,gemma4:e4b,plan,p04,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2783.27,2783.27,376,432,prompt,,0
+ollama,gemma4:e4b,plan,p05,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2779.71,2779.71,381,463,prompt,,0
+ollama,gemma4:e4b,plan,p06,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2210.52,2210.52,374,381,prompt,,0
+ollama,gemma4:e4b,plan,p07,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2389.53,2389.53,378,383,prompt,,0
+ollama,gemma4:e4b,plan,p08,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2547.06,2547.06,379,402,prompt,,0
+ollama,gemma4:e4b,plan,p09,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2465.64,2465.64,381,391,prompt,,0
+ollama,gemma4:e4b,plan,p10,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,3057.36,3057.36,376,495,prompt,,0
+ollama,gemma4:e4b,plan,p11,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,651.68,651.68,381,99,prompt,,0
+ollama,gemma4:e4b,plan,p12,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,653.55,653.55,376,99,prompt,,0
+ollama,gemma4:e4b,plan,p13,1,ok,1,True,True,True,False,"[""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","write_without_read,wrong_actions",2436.55,2436.55,376,361,prompt,,0
+ollama,gemma4:e4b,plan,p14,1,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,3625.91,3625.91,377,577,prompt,,0
+ollama,gemma4:e4b,plan,p15,1,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2908.71,2908.71,376,434,prompt,,0
+ollama,gemma4:e4b,plan,p16,1,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,4170.49,4170.49,375,609,prompt,,0
+ollama,gemma4:e4b,plan,p17,1,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2429.1,2429.1,373,362,prompt,,0
+ollama,gemma4:e4b,plan,p18,1,ok,1,True,True,True,False,"[""read_deadline"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",wrong_actions,3073.28,3073.28,378,479,prompt,,0
+ollama,gemma4:e4b,plan,p19,1,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,308.01,308.01,375,33,prompt,,0
+ollama,gemma4:e4b,plan,p20,1,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,289.8,289.8,372,33,prompt,,0
+ollama,gemma4:e4b,plan,p21,1,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,404.63,404.63,374,60,prompt,,0
+ollama,gemma4:e4b,plan,p22,1,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,388.3,388.3,378,60,prompt,,0
+ollama,gemma4:e4b,plan,p23,1,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,312.48,312.48,373,35,prompt,,0
+ollama,gemma4:e4b,plan,p24,1,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,1333.05,1333.05,374,186,prompt,,0
+ollama,gemma4:e4b,plan,p25,1,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,1750.88,1750.88,375,239,prompt,,0
+ollama,gemma4:e4b,intent,i01,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,420.6,420.6,214,8,prompt,,0
+ollama,gemma4:e4b,intent,i02,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,143.22,143.22,223,8,prompt,,0
+ollama,gemma4:e4b,intent,i03,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,98.21,98.21,215,8,prompt,,0
+ollama,gemma4:e4b,intent,i04,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,116.18,116.18,217,8,prompt,,0
+ollama,gemma4:e4b,intent,i05,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,117.3,117.3,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i06,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,119.67,119.67,221,8,prompt,,0
+ollama,gemma4:e4b,intent,i07,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,118.76,118.76,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i08,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,119.01,119.01,220,8,prompt,,0
+ollama,gemma4:e4b,intent,i09,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,122.13,122.13,225,8,prompt,,0
+ollama,gemma4:e4b,intent,i10,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,115.86,115.86,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i11,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,91.82,91.82,213,8,prompt,,0
+ollama,gemma4:e4b,intent,i12,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,97.12,97.12,214,8,prompt,,0
+ollama,gemma4:e4b,intent,i13,2,ok,1,True,True,True,False,"""STATUS""","""CREATE_TASK""",,92.88,92.88,213,6,prompt,,0
+ollama,gemma4:e4b,intent,i14,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,98.63,98.63,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i15,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,83.25,83.25,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i16,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,86.52,86.52,210,7,prompt,,0
+ollama,gemma4:e4b,intent,i17,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,97.55,97.55,214,7,prompt,,0
+ollama,gemma4:e4b,intent,i18,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,116.33,116.33,216,7,prompt,,0
+ollama,gemma4:e4b,intent,i19,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,97.85,97.85,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i20,2,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,98.52,98.52,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i21,2,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,80.93,80.93,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i22,2,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,96.57,96.57,213,7,prompt,,0
+ollama,gemma4:e4b,intent,i23,2,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,83.32,83.32,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i24,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,77.84,77.84,208,6,prompt,,0
+ollama,gemma4:e4b,intent,i25,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,88.36,88.36,211,6,prompt,,0
+ollama,gemma4:e4b,intent,i26,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,99.61,99.61,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i27,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,115.8,115.8,216,6,prompt,,0
+ollama,gemma4:e4b,intent,i28,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,81.61,81.61,210,6,prompt,,0
+ollama,gemma4:e4b,intent,i29,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,77.84,77.84,208,6,prompt,,0
+ollama,gemma4:e4b,intent,i30,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,97.1,97.1,214,6,prompt,,0
+ollama,gemma4:e4b,intent,i31,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,86.06,86.06,211,6,prompt,,0
+ollama,gemma4:e4b,intent,i32,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,91.16,91.16,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i33,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,91.09,91.09,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i34,2,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,80.31,80.31,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i35,2,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,102.01,102.01,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i36,2,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,87.21,87.21,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i37,2,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,79.74,79.74,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i38,2,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,82.61,82.61,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i39,2,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,86.3,86.3,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i40,2,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,99.4,99.4,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i41,2,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,82.19,82.19,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i42,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,97.0,97.0,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i43,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,96.93,96.93,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i44,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,93.7,93.7,213,7,prompt,,0
+ollama,gemma4:e4b,intent,i45,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,137.29,137.29,216,7,prompt,,0
+ollama,gemma4:e4b,intent,i46,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,91.01,91.01,212,7,prompt,,0
+ollama,gemma4:e4b,intent,i47,2,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,81.33,81.33,209,8,prompt,,0
+ollama,gemma4:e4b,intent,i48,2,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,85.73,85.73,211,8,prompt,,0
+ollama,gemma4:e4b,intent,i49,2,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,85.78,85.78,211,8,prompt,,0
+ollama,gemma4:e4b,intent,i50,2,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,85.38,85.38,211,8,prompt,,0
+ollama,gemma4:e4b,plan,p01,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2484.4,2484.4,378,400,prompt,,0
+ollama,gemma4:e4b,plan,p02,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2559.88,2559.88,382,408,prompt,,0
+ollama,gemma4:e4b,plan,p03,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2587.63,2587.63,380,424,prompt,,0
+ollama,gemma4:e4b,plan,p04,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,3594.72,3594.72,376,505,prompt,,0
+ollama,gemma4:e4b,plan,p05,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2973.57,2973.57,381,453,prompt,,0
+ollama,gemma4:e4b,plan,p06,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2306.73,2306.73,374,381,prompt,,0
+ollama,gemma4:e4b,plan,p07,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2538.34,2538.34,378,383,prompt,,0
+ollama,gemma4:e4b,plan,p08,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2668.92,2668.92,379,402,prompt,,0
+ollama,gemma4:e4b,plan,p09,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2501.21,2501.21,381,395,prompt,,0
+ollama,gemma4:e4b,plan,p10,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,3481.76,3481.76,376,535,prompt,,0
+ollama,gemma4:e4b,plan,p11,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,635.58,635.58,381,99,prompt,,0
+ollama,gemma4:e4b,plan,p12,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,646.33,646.33,376,99,prompt,,0
+ollama,gemma4:e4b,plan,p13,2,ok,1,True,True,True,False,"[""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","write_without_read,wrong_actions",2824.67,2824.67,376,411,prompt,,0
+ollama,gemma4:e4b,plan,p14,2,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2253.34,2253.34,377,360,prompt,,0
+ollama,gemma4:e4b,plan,p15,2,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2523.83,2523.83,376,367,prompt,,0
+ollama,gemma4:e4b,plan,p16,2,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,3559.78,3559.78,375,539,prompt,,0
+ollama,gemma4:e4b,plan,p17,2,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2564.61,2564.61,373,363,prompt,,0
+ollama,gemma4:e4b,plan,p18,2,ok,1,True,True,True,False,"[""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","write_without_read,wrong_actions",3343.01,3343.01,378,466,prompt,,0
+ollama,gemma4:e4b,plan,p19,2,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,303.72,303.72,375,33,prompt,,0
+ollama,gemma4:e4b,plan,p20,2,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,285.15,285.15,372,33,prompt,,0
+ollama,gemma4:e4b,plan,p21,2,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,419.34,419.34,374,60,prompt,,0
+ollama,gemma4:e4b,plan,p22,2,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,375.08,375.08,378,60,prompt,,0
+ollama,gemma4:e4b,plan,p23,2,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,309.21,309.21,373,35,prompt,,0
+ollama,gemma4:e4b,plan,p24,2,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,1331.56,1331.56,374,185,prompt,,0
+ollama,gemma4:e4b,plan,p25,2,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,1489.01,1489.01,375,191,prompt,,0
+ollama,gemma4:e4b,intent,i01,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,422.43,422.43,214,8,prompt,,0
+ollama,gemma4:e4b,intent,i02,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,132.49,132.49,223,8,prompt,,0
+ollama,gemma4:e4b,intent,i03,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,104.14,104.14,215,8,prompt,,0
+ollama,gemma4:e4b,intent,i04,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,122.8,122.8,217,8,prompt,,0
+ollama,gemma4:e4b,intent,i05,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,123.81,123.81,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i06,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,131.05,131.05,221,8,prompt,,0
+ollama,gemma4:e4b,intent,i07,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,124.28,124.28,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i08,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,125.94,125.94,220,8,prompt,,0
+ollama,gemma4:e4b,intent,i09,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,127.87,127.87,225,8,prompt,,0
+ollama,gemma4:e4b,intent,i10,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,122.95,122.95,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i11,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,98.13,98.13,213,8,prompt,,0
+ollama,gemma4:e4b,intent,i12,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,104.52,104.52,214,8,prompt,,0
+ollama,gemma4:e4b,intent,i13,3,ok,1,True,True,True,False,"""STATUS""","""CREATE_TASK""",,82.28,82.28,213,6,prompt,,0
+ollama,gemma4:e4b,intent,i14,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,104.18,104.18,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i15,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,89.52,89.52,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i16,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,93.11,93.11,210,7,prompt,,0
+ollama,gemma4:e4b,intent,i17,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,103.74,103.74,214,7,prompt,,0
+ollama,gemma4:e4b,intent,i18,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,122.25,122.25,216,7,prompt,,0
+ollama,gemma4:e4b,intent,i19,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,106.58,106.58,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i20,3,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,104.26,104.26,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i21,3,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,88.73,88.73,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i22,3,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,98.2,98.2,213,7,prompt,,0
+ollama,gemma4:e4b,intent,i23,3,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,89.21,89.21,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i24,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,69.37,69.37,208,6,prompt,,0
+ollama,gemma4:e4b,intent,i25,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,79.61,79.61,211,6,prompt,,0
+ollama,gemma4:e4b,intent,i26,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,98.5,98.5,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i27,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,106.62,106.62,216,6,prompt,,0
+ollama,gemma4:e4b,intent,i28,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,92.4,92.4,210,6,prompt,,0
+ollama,gemma4:e4b,intent,i29,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,75.35,75.35,208,6,prompt,,0
+ollama,gemma4:e4b,intent,i30,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,106.85,106.85,214,6,prompt,,0
+ollama,gemma4:e4b,intent,i31,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,78.36,78.36,211,6,prompt,,0
+ollama,gemma4:e4b,intent,i32,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,82.99,82.99,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i33,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,82.82,82.82,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i34,3,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,105.73,105.73,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i35,3,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,93.26,93.26,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i36,3,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,94.32,94.32,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i37,3,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,86.88,86.88,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i38,3,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,85.65,85.65,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i39,3,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,93.44,93.44,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i40,3,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,109.42,109.42,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i41,3,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,89.05,89.05,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i42,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,104.29,104.29,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i43,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,104.38,104.38,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i44,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,98.34,98.34,213,7,prompt,,0
+ollama,gemma4:e4b,intent,i45,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,104.44,104.44,216,7,prompt,,0
+ollama,gemma4:e4b,intent,i46,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,100.96,100.96,212,7,prompt,,0
+ollama,gemma4:e4b,intent,i47,3,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,89.01,89.01,209,8,prompt,,0
+ollama,gemma4:e4b,intent,i48,3,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,93.58,93.58,211,8,prompt,,0
+ollama,gemma4:e4b,intent,i49,3,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,93.27,93.27,211,8,prompt,,0
+ollama,gemma4:e4b,intent,i50,3,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,93.61,93.61,211,8,prompt,,0
+ollama,gemma4:e4b,plan,p01,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2545.93,2545.93,378,384,prompt,,0
+ollama,gemma4:e4b,plan,p02,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2485.45,2485.45,382,404,prompt,,0
+ollama,gemma4:e4b,plan,p03,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2455.19,2455.19,380,416,prompt,,0
+ollama,gemma4:e4b,plan,p04,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,3119.01,3119.01,376,505,prompt,,0
+ollama,gemma4:e4b,plan,p05,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2736.04,2736.04,381,453,prompt,,0
+ollama,gemma4:e4b,plan,p06,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2284.54,2284.54,374,381,prompt,,0
+ollama,gemma4:e4b,plan,p07,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2341.9,2341.9,378,383,prompt,,0
+ollama,gemma4:e4b,plan,p08,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2501.14,2501.14,379,402,prompt,,0
+ollama,gemma4:e4b,plan,p09,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2491.18,2491.18,381,395,prompt,,0
+ollama,gemma4:e4b,plan,p10,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,3478.79,3478.79,376,535,prompt,,0
+ollama,gemma4:e4b,plan,p11,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,620.35,620.35,381,99,prompt,,0
+ollama,gemma4:e4b,plan,p12,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,616.68,616.68,376,99,prompt,,0
+ollama,gemma4:e4b,plan,p13,3,ok,1,True,True,True,False,"[""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","write_without_read,wrong_actions",3247.66,3247.66,376,444,prompt,,0
+ollama,gemma4:e4b,plan,p14,3,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2275.69,2275.69,377,360,prompt,,0
+ollama,gemma4:e4b,plan,p15,3,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2442.16,2442.16,376,366,prompt,,0
+ollama,gemma4:e4b,plan,p16,3,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,3684.4,3684.4,375,539,prompt,,0
+ollama,gemma4:e4b,plan,p17,3,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2717.02,2717.02,373,376,prompt,,0
+ollama,gemma4:e4b,plan,p18,3,ok,1,True,True,True,False,"[""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","write_without_read,wrong_actions",3118.32,3118.32,378,439,prompt,,0
+ollama,gemma4:e4b,plan,p19,3,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,305.68,305.68,375,33,prompt,,0
+ollama,gemma4:e4b,plan,p20,3,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,285.53,285.53,372,33,prompt,,0
+ollama,gemma4:e4b,plan,p21,3,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,418.93,418.93,374,60,prompt,,0
+ollama,gemma4:e4b,plan,p22,3,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,375.27,375.27,378,60,prompt,,0
+ollama,gemma4:e4b,plan,p23,3,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,308.0,308.0,373,35,prompt,,0
+ollama,gemma4:e4b,plan,p24,3,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,1299.34,1299.34,374,185,prompt,,0
+ollama,gemma4:e4b,plan,p25,3,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,1562.11,1562.11,375,209,prompt,,0

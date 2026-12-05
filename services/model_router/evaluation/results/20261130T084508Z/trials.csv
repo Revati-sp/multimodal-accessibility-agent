@@ -1,0 +1,7 @@
+provider,model_id,task,item_id,rep,outcome,attempts,valid_first_attempt,valid_schema,valid_task_output,correct,predicted,gold,reason,latency_ms,first_attempt_latency_ms,input_tokens,output_tokens,enforcement,error_code,rate_limit_waits
+gemini,gemini-3.7-flash,intent,i01,1,timeout,1,False,False,False,False,null,"""CREATE_TASK""",timeout,60094.28,60094.28,0,0,,timeout,0
+gemini,gemini-3.7-flash,intent,i02,1,timeout,1,False,False,False,False,null,"""CREATE_TASK""",timeout,60067.28,60067.28,0,0,,timeout,0
+gemini,gemini-3.7-flash,intent,i03,1,timeout,1,False,False,False,False,null,"""CREATE_TASK""",timeout,60077.48,60077.48,0,0,,timeout,0
+gemini,gemini-3.7-flash,plan,p01,1,timeout,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",timeout,60074.14,60074.14,0,0,,timeout,1
+gemini,gemini-3.7-flash,plan,p02,1,timeout,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",timeout,60066.96,60066.96,0,0,,timeout,1
+gemini,gemini-3.7-flash,plan,p03,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,5845.76,5845.76,0,0,,http_503,3

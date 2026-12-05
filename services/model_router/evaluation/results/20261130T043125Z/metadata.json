@@ -1,0 +1,33 @@
+{
+  "run_at_utc": "2026-11-30T04:31:43.891587+00:00",
+  "git_commit": "47b90bc",
+  "corpus_version": "v1",
+  "corpus_sha256": "ca63446b2625ad288c4847d88c55883bfa4ebb209265520f6cf9e873dc742a9f",
+  "prompt_template_sha256": "a1736352eeb6ea9fc89f082757ed45daa880fe9265be4a715241507669c021d8",
+  "repetitions": 1,
+  "temperature": 0,
+  "timeout_s": 60.0,
+  "privacy": "public (synthetic corpus)",
+  "hardware": null,
+  "python": "3.12.15",
+  "machine": "arm64",
+  "providers": {
+    "rules": {
+      "location": "local",
+      "configured_model": "speech_intent.parse_text",
+      "reported_model_ids": [
+        "speech_intent.parse_text"
+      ],
+      "base_url_host": null
+    },
+    "ollama": {
+      "location": "local",
+      "configured_model": "gemma4:e4b",
+      "reported_model_ids": [
+        "gemma4:e4b"
+      ],
+      "base_url_host": "127.0.0.1"
+    }
+  },
+  "note": "Synthetic corpus v1 (draft; gold labels pending Ramya review). Not a production benchmark."
+}

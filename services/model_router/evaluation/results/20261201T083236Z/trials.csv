@@ -1,0 +1,726 @@
+provider,model_id,task,item_id,rep,outcome,attempts,valid_first_attempt,valid_schema,valid_task_output,correct,predicted,gold,reason,latency_ms,first_attempt_latency_ms,input_tokens,output_tokens,enforcement,error_code,rate_limit_waits
+rules,speech_intent.parse_text,intent,i01,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.953,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i02,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.008,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i03,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.005,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i04,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.005,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i05,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.005,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i06,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.006,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i07,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.006,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i08,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.005,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i09,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.006,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i10,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.005,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i11,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i12,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i13,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i14,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i15,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i16,1,ok,1,True,True,True,False,"""CONVERSATION""","""PAUSE""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i17,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i18,1,ok,1,True,True,True,False,"""CONVERSATION""","""PAUSE""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i19,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i20,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i21,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i22,1,ok,1,True,True,True,False,"""CONVERSATION""","""RESUME""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i23,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i24,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i25,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i26,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i27,1,ok,1,True,True,True,False,"""CONVERSATION""","""STOP""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i28,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i29,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i30,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i31,1,ok,1,True,True,True,False,"""CONVERSATION""","""STATUS""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i32,1,ok,1,True,True,True,False,"""CONVERSATION""","""STATUS""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i33,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i34,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i35,1,ok,1,True,True,True,False,"""CONVERSATION""","""APPROVE""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i36,1,ok,1,True,True,True,False,"""CONVERSATION""","""APPROVE""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i37,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i38,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,0.001,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i39,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,0.002,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i40,1,ok,1,True,True,True,False,"""CONVERSATION""","""REJECT""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i41,1,ok,1,True,True,True,False,"""CONVERSATION""","""REJECT""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i42,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i43,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i44,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i45,1,ok,1,True,True,True,False,"""CONVERSATION""","""CORRECT""",,0.004,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i46,1,ok,1,True,True,True,False,"""CREATE_TASK""","""CORRECT""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i47,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i48,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i49,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,0.003,,,,n/a,,0
+rules,speech_intent.parse_text,intent,i50,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,0.003,,,,n/a,,0
+ollama,gemma4:e4b,intent,i01,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,6323.35,6323.35,214,8,prompt,,0
+ollama,gemma4:e4b,intent,i02,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,142.24,142.24,223,8,prompt,,0
+ollama,gemma4:e4b,intent,i03,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,108.55,108.55,215,8,prompt,,0
+ollama,gemma4:e4b,intent,i04,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,131.29,131.29,217,8,prompt,,0
+ollama,gemma4:e4b,intent,i05,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,131.83,131.83,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i06,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,132.39,132.39,221,8,prompt,,0
+ollama,gemma4:e4b,intent,i07,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,124.91,124.91,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i08,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,120.65,120.65,220,8,prompt,,0
+ollama,gemma4:e4b,intent,i09,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,124.98,124.98,225,8,prompt,,0
+ollama,gemma4:e4b,intent,i10,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,117.24,117.24,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i11,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,101.72,101.72,213,8,prompt,,0
+ollama,gemma4:e4b,intent,i12,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,111.89,111.89,214,8,prompt,,0
+ollama,gemma4:e4b,intent,i13,1,ok,1,True,True,True,False,"""STATUS""","""CREATE_TASK""",,105.05,105.05,213,6,prompt,,0
+ollama,gemma4:e4b,intent,i14,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,108.91,108.91,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i15,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,103.65,103.65,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i16,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,90.79,90.79,210,7,prompt,,0
+ollama,gemma4:e4b,intent,i17,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,104.0,104.0,214,7,prompt,,0
+ollama,gemma4:e4b,intent,i18,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,116.75,116.75,216,7,prompt,,0
+ollama,gemma4:e4b,intent,i19,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,102.94,102.94,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i20,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,99.15,99.15,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i21,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,82.96,82.96,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i22,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,92.4,92.4,213,7,prompt,,0
+ollama,gemma4:e4b,intent,i23,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,83.36,83.36,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i24,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,89.56,89.56,208,6,prompt,,0
+ollama,gemma4:e4b,intent,i25,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,97.3,97.3,211,6,prompt,,0
+ollama,gemma4:e4b,intent,i26,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,102.0,102.0,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i27,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,144.64,144.64,216,6,prompt,,0
+ollama,gemma4:e4b,intent,i28,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,83.81,83.81,210,6,prompt,,0
+ollama,gemma4:e4b,intent,i29,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,83.3,83.3,208,6,prompt,,0
+ollama,gemma4:e4b,intent,i30,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,101.14,101.14,214,6,prompt,,0
+ollama,gemma4:e4b,intent,i31,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,93.05,93.05,211,6,prompt,,0
+ollama,gemma4:e4b,intent,i32,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,92.38,92.38,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i33,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,92.6,92.6,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i34,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,79.77,79.77,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i35,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,87.9,87.9,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i36,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,87.55,87.55,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i37,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,83.84,83.84,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i38,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,79.4,79.4,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i39,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,87.88,87.88,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i40,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,98.48,98.48,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i41,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,83.04,83.04,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i42,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,103.22,103.22,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i43,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,108.34,108.34,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i44,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,108.41,108.41,213,7,prompt,,0
+ollama,gemma4:e4b,intent,i45,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,119.79,119.79,216,7,prompt,,0
+ollama,gemma4:e4b,intent,i46,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,97.66,97.66,212,7,prompt,,0
+ollama,gemma4:e4b,intent,i47,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,84.28,84.28,209,8,prompt,,0
+ollama,gemma4:e4b,intent,i48,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,91.45,91.45,211,8,prompt,,0
+ollama,gemma4:e4b,intent,i49,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,93.91,93.91,211,8,prompt,,0
+ollama,gemma4:e4b,intent,i50,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,87.84,87.84,211,8,prompt,,0
+ollama,gemma4:e4b,plan,p01,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2902.47,2902.47,378,384,prompt,,0
+ollama,gemma4:e4b,plan,p02,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2581.05,2581.05,382,404,prompt,,0
+ollama,gemma4:e4b,plan,p03,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,3261.89,3261.89,380,424,prompt,,0
+ollama,gemma4:e4b,plan,p04,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,3152.64,3152.64,376,502,prompt,,0
+ollama,gemma4:e4b,plan,p05,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2771.31,2771.31,381,453,prompt,,0
+ollama,gemma4:e4b,plan,p06,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2178.74,2178.74,374,381,prompt,,0
+ollama,gemma4:e4b,plan,p07,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2451.58,2451.58,378,383,prompt,,0
+ollama,gemma4:e4b,plan,p08,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2528.22,2528.22,379,402,prompt,,0
+ollama,gemma4:e4b,plan,p09,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2572.56,2572.56,381,401,prompt,,0
+ollama,gemma4:e4b,plan,p10,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,3963.4,3963.4,376,627,prompt,,0
+ollama,gemma4:e4b,plan,p11,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,641.76,641.76,381,99,prompt,,0
+ollama,gemma4:e4b,plan,p12,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2007.95,2007.95,376,322,prompt,,0
+ollama,gemma4:e4b,plan,p13,1,ok,1,True,True,True,False,"[""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","write_without_read,wrong_actions",2550.66,2550.66,376,361,prompt,,0
+ollama,gemma4:e4b,plan,p14,1,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,3591.78,3591.78,377,577,prompt,,0
+ollama,gemma4:e4b,plan,p15,1,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2833.5,2833.5,376,425,prompt,,0
+ollama,gemma4:e4b,plan,p16,1,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,3811.23,3811.23,375,568,prompt,,0
+ollama,gemma4:e4b,plan,p17,1,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2794.55,2794.55,373,367,prompt,,0
+ollama,gemma4:e4b,plan,p18,1,ok,1,True,True,True,False,"[""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","write_without_read,wrong_actions",3353.53,3353.53,378,485,prompt,,0
+ollama,gemma4:e4b,plan,p19,1,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,312.02,312.02,375,33,prompt,,0
+ollama,gemma4:e4b,plan,p20,1,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,294.03,294.03,372,33,prompt,,0
+ollama,gemma4:e4b,plan,p21,1,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,405.05,405.05,374,60,prompt,,0
+ollama,gemma4:e4b,plan,p22,1,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,385.95,385.95,378,60,prompt,,0
+ollama,gemma4:e4b,plan,p23,1,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,310.9,310.9,373,35,prompt,,0
+ollama,gemma4:e4b,plan,p24,1,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,1317.61,1317.61,374,186,prompt,,0
+ollama,gemma4:e4b,plan,p25,1,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,1493.7,1493.7,375,202,prompt,,0
+ollama,gemma4:e4b,intent,i01,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,421.89,421.89,214,8,prompt,,0
+ollama,gemma4:e4b,intent,i02,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,120.63,120.63,223,8,prompt,,0
+ollama,gemma4:e4b,intent,i03,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,98.3,98.3,215,8,prompt,,0
+ollama,gemma4:e4b,intent,i04,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,116.84,116.84,217,8,prompt,,0
+ollama,gemma4:e4b,intent,i05,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,120.79,120.79,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i06,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,119.94,119.94,221,8,prompt,,0
+ollama,gemma4:e4b,intent,i07,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,118.12,118.12,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i08,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,119.65,119.65,220,8,prompt,,0
+ollama,gemma4:e4b,intent,i09,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,122.72,122.72,225,8,prompt,,0
+ollama,gemma4:e4b,intent,i10,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,117.1,117.1,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i11,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,92.55,92.55,213,8,prompt,,0
+ollama,gemma4:e4b,intent,i12,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,98.28,98.28,214,8,prompt,,0
+ollama,gemma4:e4b,intent,i13,2,ok,1,True,True,True,False,"""STATUS""","""CREATE_TASK""",,92.4,92.4,213,6,prompt,,0
+ollama,gemma4:e4b,intent,i14,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,98.33,98.33,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i15,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,82.69,82.69,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i16,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,87.05,87.05,210,7,prompt,,0
+ollama,gemma4:e4b,intent,i17,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,98.02,98.02,214,7,prompt,,0
+ollama,gemma4:e4b,intent,i18,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,116.46,116.46,216,7,prompt,,0
+ollama,gemma4:e4b,intent,i19,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,98.5,98.5,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i20,2,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,98.33,98.33,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i21,2,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,82.44,82.44,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i22,2,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,92.8,92.8,213,7,prompt,,0
+ollama,gemma4:e4b,intent,i23,2,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,82.45,82.45,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i24,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,85.88,85.88,208,6,prompt,,0
+ollama,gemma4:e4b,intent,i25,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,87.73,87.73,211,6,prompt,,0
+ollama,gemma4:e4b,intent,i26,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,93.05,93.05,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i27,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,116.52,116.52,216,6,prompt,,0
+ollama,gemma4:e4b,intent,i28,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,84.36,84.36,210,6,prompt,,0
+ollama,gemma4:e4b,intent,i29,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,79.27,79.27,208,6,prompt,,0
+ollama,gemma4:e4b,intent,i30,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,99.54,99.54,214,6,prompt,,0
+ollama,gemma4:e4b,intent,i31,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,89.66,89.66,211,6,prompt,,0
+ollama,gemma4:e4b,intent,i32,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,100.38,100.38,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i33,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,94.4,94.4,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i34,2,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,83.54,83.54,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i35,2,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,87.7,87.7,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i36,2,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,87.59,87.59,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i37,2,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,80.1,80.1,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i38,2,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,84.8,84.8,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i39,2,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,87.59,87.59,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i40,2,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,99.02,99.02,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i41,2,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,86.32,86.32,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i42,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,98.78,98.78,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i43,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,99.24,99.24,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i44,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,93.15,93.15,213,7,prompt,,0
+ollama,gemma4:e4b,intent,i45,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,104.21,104.21,216,7,prompt,,0
+ollama,gemma4:e4b,intent,i46,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,92.8,92.8,212,7,prompt,,0
+ollama,gemma4:e4b,intent,i47,2,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,83.19,83.19,209,8,prompt,,0
+ollama,gemma4:e4b,intent,i48,2,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,87.18,87.18,211,8,prompt,,0
+ollama,gemma4:e4b,intent,i49,2,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,89.41,89.41,211,8,prompt,,0
+ollama,gemma4:e4b,intent,i50,2,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,87.27,87.27,211,8,prompt,,0
+ollama,gemma4:e4b,plan,p01,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2562.54,2562.54,378,404,prompt,,0
+ollama,gemma4:e4b,plan,p02,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2598.58,2598.58,382,408,prompt,,0
+ollama,gemma4:e4b,plan,p03,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2597.75,2597.75,380,424,prompt,,0
+ollama,gemma4:e4b,plan,p04,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,3228.62,3228.62,376,505,prompt,,0
+ollama,gemma4:e4b,plan,p05,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2800.58,2800.58,381,454,prompt,,0
+ollama,gemma4:e4b,plan,p06,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2262.25,2262.25,374,354,prompt,,0
+ollama,gemma4:e4b,plan,p07,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2368.97,2368.97,378,390,prompt,,0
+ollama,gemma4:e4b,plan,p08,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2509.19,2509.19,379,402,prompt,,0
+ollama,gemma4:e4b,plan,p09,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2544.24,2544.24,381,401,prompt,,0
+ollama,gemma4:e4b,plan,p10,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2876.48,2876.48,376,456,prompt,,0
+ollama,gemma4:e4b,plan,p11,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,637.29,637.29,381,99,prompt,,0
+ollama,gemma4:e4b,plan,p12,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,651.34,651.34,376,99,prompt,,0
+ollama,gemma4:e4b,plan,p13,2,ok,1,True,True,True,False,"[""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","write_without_read,wrong_actions",2515.33,2515.33,376,376,prompt,,0
+ollama,gemma4:e4b,plan,p14,2,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2247.37,2247.37,377,360,prompt,,0
+ollama,gemma4:e4b,plan,p15,2,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2695.25,2695.25,376,396,prompt,,0
+ollama,gemma4:e4b,plan,p16,2,ok,1,True,True,True,False,"[""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","write_without_read,wrong_actions",2727.43,2727.43,375,400,prompt,,0
+ollama,gemma4:e4b,plan,p17,2,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2670.27,2670.27,373,376,prompt,,0
+ollama,gemma4:e4b,plan,p18,2,ok,1,True,True,True,False,"[""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","write_without_read,wrong_actions",3270.9,3270.9,378,466,prompt,,0
+ollama,gemma4:e4b,plan,p19,2,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,363.44,363.44,375,33,prompt,,0
+ollama,gemma4:e4b,plan,p20,2,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,310.5,310.5,372,33,prompt,,0
+ollama,gemma4:e4b,plan,p21,2,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,461.05,461.05,374,60,prompt,,0
+ollama,gemma4:e4b,plan,p22,2,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,386.74,386.74,378,33,prompt,,0
+ollama,gemma4:e4b,plan,p23,2,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,373.56,373.56,373,35,prompt,,0
+ollama,gemma4:e4b,plan,p24,2,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,1336.18,1336.18,374,188,prompt,,0
+ollama,gemma4:e4b,plan,p25,2,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,1443.72,1443.72,375,191,prompt,,0
+ollama,gemma4:e4b,intent,i01,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,372.71,372.71,214,8,prompt,,0
+ollama,gemma4:e4b,intent,i02,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,119.96,119.96,223,8,prompt,,0
+ollama,gemma4:e4b,intent,i03,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,98.51,98.51,215,8,prompt,,0
+ollama,gemma4:e4b,intent,i04,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,117.65,117.65,217,8,prompt,,0
+ollama,gemma4:e4b,intent,i05,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,118.35,118.35,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i06,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,119.9,119.9,221,8,prompt,,0
+ollama,gemma4:e4b,intent,i07,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,117.89,117.89,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i08,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,119.73,119.73,220,8,prompt,,0
+ollama,gemma4:e4b,intent,i09,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,122.71,122.71,225,8,prompt,,0
+ollama,gemma4:e4b,intent,i10,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,116.84,116.84,219,8,prompt,,0
+ollama,gemma4:e4b,intent,i11,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,92.63,92.63,213,8,prompt,,0
+ollama,gemma4:e4b,intent,i12,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,97.86,97.86,214,8,prompt,,0
+ollama,gemma4:e4b,intent,i13,3,ok,1,True,True,True,False,"""STATUS""","""CREATE_TASK""",,94.97,94.97,213,6,prompt,,0
+ollama,gemma4:e4b,intent,i14,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,102.05,102.05,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i15,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,84.3,84.3,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i16,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,88.04,88.04,210,7,prompt,,0
+ollama,gemma4:e4b,intent,i17,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,98.43,98.43,214,7,prompt,,0
+ollama,gemma4:e4b,intent,i18,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,116.85,116.85,216,7,prompt,,0
+ollama,gemma4:e4b,intent,i19,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,99.01,99.01,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i20,3,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,98.54,98.54,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i21,3,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,82.68,82.68,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i22,3,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,92.52,92.52,213,7,prompt,,0
+ollama,gemma4:e4b,intent,i23,3,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,82.01,82.01,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i24,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,79.84,79.84,208,6,prompt,,0
+ollama,gemma4:e4b,intent,i25,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,87.19,87.19,211,6,prompt,,0
+ollama,gemma4:e4b,intent,i26,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,93.21,93.21,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i27,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,116.79,116.79,216,6,prompt,,0
+ollama,gemma4:e4b,intent,i28,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,82.87,82.87,210,6,prompt,,0
+ollama,gemma4:e4b,intent,i29,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,80.4,80.4,208,6,prompt,,0
+ollama,gemma4:e4b,intent,i30,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,99.45,99.45,214,6,prompt,,0
+ollama,gemma4:e4b,intent,i31,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,87.5,87.5,211,6,prompt,,0
+ollama,gemma4:e4b,intent,i32,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,92.45,92.45,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i33,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,93.77,93.77,212,6,prompt,,0
+ollama,gemma4:e4b,intent,i34,3,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,80.65,80.65,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i35,3,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,100.06,100.06,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i36,3,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,87.8,87.8,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i37,3,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,79.52,79.52,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i38,3,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,79.07,79.07,208,7,prompt,,0
+ollama,gemma4:e4b,intent,i39,3,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,90.7,90.7,211,7,prompt,,0
+ollama,gemma4:e4b,intent,i40,3,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,98.56,98.56,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i41,3,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,82.3,82.3,209,7,prompt,,0
+ollama,gemma4:e4b,intent,i42,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,98.06,98.06,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i43,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,98.62,98.62,215,7,prompt,,0
+ollama,gemma4:e4b,intent,i44,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,92.7,92.7,213,7,prompt,,0
+ollama,gemma4:e4b,intent,i45,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,99.76,99.76,216,7,prompt,,0
+ollama,gemma4:e4b,intent,i46,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,101.53,101.53,212,7,prompt,,0
+ollama,gemma4:e4b,intent,i47,3,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,82.85,82.85,209,8,prompt,,0
+ollama,gemma4:e4b,intent,i48,3,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,93.22,93.22,211,8,prompt,,0
+ollama,gemma4:e4b,intent,i49,3,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,107.38,107.38,211,8,prompt,,0
+ollama,gemma4:e4b,intent,i50,3,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,110.96,110.96,211,8,prompt,,0
+ollama,gemma4:e4b,plan,p01,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2585.42,2585.42,378,392,prompt,,0
+ollama,gemma4:e4b,plan,p02,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2553.15,2553.15,382,404,prompt,,0
+ollama,gemma4:e4b,plan,p03,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2613.43,2613.43,380,424,prompt,,0
+ollama,gemma4:e4b,plan,p04,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,3337.13,3337.13,376,505,prompt,,0
+ollama,gemma4:e4b,plan,p05,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2655.19,2655.19,381,366,prompt,,0
+ollama,gemma4:e4b,plan,p06,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2289.7,2289.7,374,381,prompt,,0
+ollama,gemma4:e4b,plan,p07,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2671.71,2671.71,378,400,prompt,,0
+ollama,gemma4:e4b,plan,p08,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2675.79,2675.79,379,402,prompt,,0
+ollama,gemma4:e4b,plan,p09,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,2593.68,2593.68,381,397,prompt,,0
+ollama,gemma4:e4b,plan,p10,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,3076.5,3076.5,376,456,prompt,,0
+ollama,gemma4:e4b,plan,p11,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,668.72,668.72,381,99,prompt,,0
+ollama,gemma4:e4b,plan,p12,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,678.7,678.7,376,99,prompt,,0
+ollama,gemma4:e4b,plan,p13,3,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,3381.13,3381.13,376,473,prompt,,0
+ollama,gemma4:e4b,plan,p14,3,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,3707.99,3707.99,377,564,prompt,,0
+ollama,gemma4:e4b,plan,p15,3,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2484.46,2484.46,376,366,prompt,,0
+ollama,gemma4:e4b,plan,p16,3,ok,1,True,True,True,False,"[""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","write_without_read,wrong_actions",2976.64,2976.64,375,410,prompt,,0
+ollama,gemma4:e4b,plan,p17,3,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,2673.39,2673.39,373,376,prompt,,0
+ollama,gemma4:e4b,plan,p18,3,ok,1,True,True,True,False,"[""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","write_without_read,wrong_actions",3279.79,3279.79,378,475,prompt,,0
+ollama,gemma4:e4b,plan,p19,3,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,305.14,305.14,375,33,prompt,,0
+ollama,gemma4:e4b,plan,p20,3,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,286.96,286.96,372,33,prompt,,0
+ollama,gemma4:e4b,plan,p21,3,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,438.19,438.19,374,60,prompt,,0
+ollama,gemma4:e4b,plan,p22,3,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,438.13,438.13,378,60,prompt,,0
+ollama,gemma4:e4b,plan,p23,3,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,316.52,316.52,373,35,prompt,,0
+ollama,gemma4:e4b,plan,p24,3,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,1337.18,1337.18,374,188,prompt,,0
+ollama,gemma4:e4b,plan,p25,3,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,1523.55,1523.55,375,191,prompt,,0
+gemini,gemini-3.5-flash,intent,i01,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,1572.62,1572.62,121,7,schema,,0
+gemini,gemini-3.5-flash,intent,i02,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,1624.92,1624.92,130,7,schema,,0
+gemini,gemini-3.5-flash,intent,i03,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,2788.64,2788.64,122,7,schema,,0
+gemini,gemini-3.5-flash,intent,i04,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,1379.18,1379.18,124,7,schema,,0
+gemini,gemini-3.5-flash,intent,i05,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,2277.97,2277.97,126,7,schema,,0
+gemini,gemini-3.5-flash,intent,i06,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,2646.61,2646.61,128,7,schema,,0
+gemini,gemini-3.5-flash,intent,i07,1,timeout,1,False,False,False,False,null,"""CREATE_TASK""",timeout,60008.64,60008.64,0,0,,timeout,0
+gemini,gemini-3.5-flash,intent,i08,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,22507.65,22507.65,127,8,schema,,0
+gemini,gemini-3.5-flash,intent,i09,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,17902.98,17902.98,132,7,schema,,0
+gemini,gemini-3.5-flash,intent,i10,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,3228.86,3228.86,126,7,schema,,0
+gemini,gemini-3.5-flash,intent,i11,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,6682.09,6682.09,120,7,schema,,0
+gemini,gemini-3.5-flash,intent,i12,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,2395.65,2395.65,121,13,schema,,0
+gemini,gemini-3.5-flash,intent,i13,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,3614.28,3614.28,120,8,schema,,0
+gemini,gemini-3.5-flash,intent,i14,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,2454.82,2454.82,115,12,schema,,0
+gemini,gemini-3.5-flash,intent,i15,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,14538.29,14538.29,116,7,schema,,0
+gemini,gemini-3.5-flash,intent,i16,1,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,198.84,198.84,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i17,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,1613.64,1613.64,121,6,schema,,0
+gemini,gemini-3.5-flash,intent,i18,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,3488.23,3488.23,123,12,schema,,1
+gemini,gemini-3.5-flash,intent,i19,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,1538.47,1538.47,115,7,schema,,3
+gemini,gemini-3.5-flash,intent,i20,1,unavailable,1,False,False,False,False,null,"""RESUME""",unavailable,237.56,237.56,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i21,1,unavailable,1,False,False,False,False,null,"""RESUME""",unavailable,236.51,236.51,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i22,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,1441.13,1441.13,120,12,schema,,1
+gemini,gemini-3.5-flash,intent,i23,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,1508.03,1508.03,116,12,schema,,1
+gemini,gemini-3.5-flash,intent,i24,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,1316.83,1316.83,115,11,schema,,1
+gemini,gemini-3.5-flash,intent,i25,1,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,212.24,212.24,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i26,1,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,191.96,191.96,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i27,1,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,184.37,184.37,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i28,1,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,214.14,214.14,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i29,1,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,183.93,183.93,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i30,1,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,204.29,204.29,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i31,1,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,228.68,228.68,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i32,1,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,178.01,178.01,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i33,1,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,214.55,214.55,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i34,1,unavailable,1,False,False,False,False,null,"""APPROVE""",unavailable,254.75,254.75,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i35,1,unavailable,1,False,False,False,False,null,"""APPROVE""",unavailable,194.13,194.13,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i36,1,unavailable,1,False,False,False,False,null,"""APPROVE""",unavailable,179.92,179.92,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i37,1,unavailable,1,False,False,False,False,null,"""APPROVE""",unavailable,309.11,309.11,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i38,1,unavailable,1,False,False,False,False,null,"""REJECT""",unavailable,223.3,223.3,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i39,1,unavailable,1,False,False,False,False,null,"""REJECT""",unavailable,402.26,402.26,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i40,1,unavailable,1,False,False,False,False,null,"""REJECT""",unavailable,286.42,286.42,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i41,1,unavailable,1,False,False,False,False,null,"""REJECT""",unavailable,194.28,194.28,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i42,1,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,212.36,212.36,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i43,1,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,195.12,195.12,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i44,1,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,207.57,207.57,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i45,1,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,200.8,200.8,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i46,1,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,186.95,186.95,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i47,1,unavailable,1,False,False,False,False,null,"""CONVERSATION""",unavailable,231.8,231.8,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i48,1,unavailable,1,False,False,False,False,null,"""CONVERSATION""",unavailable,188.91,188.91,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i49,1,unavailable,1,False,False,False,False,null,"""CONVERSATION""",unavailable,210.82,210.82,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i50,1,unavailable,1,False,False,False,False,null,"""CONVERSATION""",unavailable,200.21,200.21,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p01,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,225.96,225.96,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p02,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,197.6,197.6,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p03,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,175.64,175.64,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p04,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,199.3,199.3,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p05,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,202.66,202.66,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p06,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,225.42,225.42,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p07,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,183.04,183.04,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p08,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,194.59,194.59,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p09,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,198.54,198.54,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p10,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,183.55,183.55,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p11,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,213.49,213.49,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p12,1,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,230.87,230.87,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p13,1,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,272.35,272.35,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p14,1,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,277.92,277.92,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p15,1,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,212.78,212.78,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p16,1,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,192.0,192.0,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p17,1,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,188.59,188.59,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p18,1,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,207.0,207.0,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p19,1,unavailable,1,False,False,False,False,null,"[""read_deadline""]",unavailable,186.75,186.75,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p20,1,unavailable,1,False,False,False,False,null,"[""read_deadline""]",unavailable,312.1,312.1,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p21,1,unavailable,1,False,False,False,False,null,"[""read_deadline""]",unavailable,237.26,237.26,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p22,1,unavailable,1,False,False,False,False,null,"[""read_deadline""]",unavailable,213.49,213.49,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p23,1,unavailable,1,False,False,False,False,null,"[""read_calendar_event""]",unavailable,201.62,201.62,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p24,1,unavailable,1,False,False,False,False,null,"[""read_calendar_event""]",unavailable,226.54,226.54,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p25,1,unavailable,1,False,False,False,False,null,"[""read_calendar_event""]",unavailable,169.36,169.36,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i01,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,194.72,194.72,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i02,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,192.11,192.11,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i03,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,192.62,192.62,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i04,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,291.83,291.83,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i05,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,240.28,240.28,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i06,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,217.03,217.03,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i07,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,212.09,212.09,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i08,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,221.54,221.54,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i09,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,211.24,211.24,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i10,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,247.91,247.91,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i11,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,220.23,220.23,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i12,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,201.3,201.3,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i13,2,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,216.97,216.97,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i14,2,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,226.02,226.02,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i15,2,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,240.1,240.1,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i16,2,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,184.21,184.21,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i17,2,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,206.16,206.16,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i18,2,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,215.02,215.02,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i19,2,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,175.85,175.85,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i20,2,unavailable,1,False,False,False,False,null,"""RESUME""",unavailable,236.8,236.8,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i21,2,unavailable,1,False,False,False,False,null,"""RESUME""",unavailable,197.32,197.32,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i22,2,unavailable,1,False,False,False,False,null,"""RESUME""",unavailable,206.88,206.88,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i23,2,unavailable,1,False,False,False,False,null,"""RESUME""",unavailable,246.62,246.62,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i24,2,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,221.99,221.99,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i25,2,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,253.1,253.1,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i26,2,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,209.79,209.79,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i27,2,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,210.0,210.0,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i28,2,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,220.63,220.63,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i29,2,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,525.81,525.81,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i30,2,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,618.28,618.28,0,0,,connection_failed,3
+gemini,gemini-3.5-flash,intent,i31,2,timeout,1,False,False,False,False,null,"""STATUS""",timeout,60746.77,60746.77,0,0,,timeout,0
+gemini,gemini-3.5-flash,intent,i32,2,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,3373.39,3373.39,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i33,2,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,2430.33,2430.33,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i34,2,unavailable,1,False,False,False,False,null,"""APPROVE""",unavailable,290.55,290.55,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i35,2,unavailable,1,False,False,False,False,null,"""APPROVE""",unavailable,2.52,2.52,0,0,,connection_failed,3
+gemini,gemini-3.5-flash,intent,i36,2,unavailable,1,False,False,False,False,null,"""APPROVE""",unavailable,1224.65,1224.65,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i37,2,unavailable,1,False,False,False,False,null,"""APPROVE""",unavailable,260.74,260.74,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i38,2,unavailable,1,False,False,False,False,null,"""REJECT""",unavailable,1721.51,1721.51,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i39,2,unavailable,1,False,False,False,False,null,"""REJECT""",unavailable,257.2,257.2,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i40,2,unavailable,1,False,False,False,False,null,"""REJECT""",unavailable,236.4,236.4,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i41,2,unavailable,1,False,False,False,False,null,"""REJECT""",unavailable,256.15,256.15,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i42,2,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,227.76,227.76,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i43,2,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,179.66,179.66,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i44,2,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,176.02,176.02,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i45,2,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,183.07,183.07,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i46,2,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,1628.12,1628.12,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i47,2,unavailable,1,False,False,False,False,null,"""CONVERSATION""",unavailable,317.38,317.38,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i48,2,unavailable,1,False,False,False,False,null,"""CONVERSATION""",unavailable,334.75,334.75,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i49,2,unavailable,1,False,False,False,False,null,"""CONVERSATION""",unavailable,5180.84,5180.84,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i50,2,unavailable,1,False,False,False,False,null,"""CONVERSATION""",unavailable,256.59,256.59,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p01,2,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,1001.75,1001.75,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p02,2,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,247.64,247.64,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p03,2,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,243.88,243.88,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p04,2,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,238.46,238.46,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p05,2,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,3971.38,3971.38,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p06,2,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,215.06,215.06,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p07,2,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,230.63,230.63,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p08,2,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,212.81,212.81,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p09,2,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,198.54,198.54,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p10,2,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,671.42,671.42,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p11,2,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,235.52,235.52,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p12,2,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,593.91,593.91,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p13,2,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,190.16,190.16,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p14,2,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,205.83,205.83,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p15,2,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,267.78,267.78,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p16,2,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,230.86,230.86,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p17,2,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,237.18,237.18,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p18,2,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,2216.01,2216.01,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p19,2,unavailable,1,False,False,False,False,null,"[""read_deadline""]",unavailable,185.92,185.92,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p20,2,unavailable,1,False,False,False,False,null,"[""read_deadline""]",unavailable,239.66,239.66,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p21,2,unavailable,1,False,False,False,False,null,"[""read_deadline""]",unavailable,229.89,229.89,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p22,2,unavailable,1,False,False,False,False,null,"[""read_deadline""]",unavailable,303.73,303.73,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p23,2,unavailable,1,False,False,False,False,null,"[""read_calendar_event""]",unavailable,27710.74,27710.74,0,0,,connection_failed,3
+gemini,gemini-3.5-flash,plan,p24,2,unavailable,1,False,False,False,False,null,"[""read_calendar_event""]",unavailable,197.81,197.81,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p25,2,unavailable,1,False,False,False,False,null,"[""read_calendar_event""]",unavailable,174.92,174.92,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i01,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,979.69,979.69,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i02,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,246.11,246.11,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i03,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,276.74,276.74,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i04,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,321.0,321.0,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i05,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,194.88,194.88,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i06,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,249.16,249.16,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i07,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,202.49,202.49,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i08,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,267.58,267.58,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i09,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,230.72,230.72,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i10,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,213.13,213.13,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i11,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,2140.95,2140.95,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i12,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,1598.42,1598.42,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i13,3,unavailable,1,False,False,False,False,null,"""CREATE_TASK""",unavailable,198.5,198.5,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i14,3,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,363.01,363.01,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i15,3,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,211.83,211.83,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i16,3,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,174.53,174.53,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i17,3,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,205.77,205.77,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i18,3,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,173.18,173.18,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i19,3,unavailable,1,False,False,False,False,null,"""PAUSE""",unavailable,241.13,241.13,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i20,3,unavailable,1,False,False,False,False,null,"""RESUME""",unavailable,1873.15,1873.15,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i21,3,unavailable,1,False,False,False,False,null,"""RESUME""",unavailable,235.74,235.74,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i22,3,unavailable,1,False,False,False,False,null,"""RESUME""",unavailable,186.08,186.08,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i23,3,unavailable,1,False,False,False,False,null,"""RESUME""",unavailable,184.56,184.56,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i24,3,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,11522.49,11522.49,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i25,3,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,3.49,3.49,0,0,,connection_failed,3
+gemini,gemini-3.5-flash,intent,i26,3,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,412.06,412.06,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i27,3,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,521.83,521.83,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i28,3,unavailable,1,False,False,False,False,null,"""STOP""",unavailable,362.08,362.08,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i29,3,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,543.25,543.25,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i30,3,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,363.28,363.28,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i31,3,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,365.08,365.08,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i32,3,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,237.26,237.26,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i33,3,unavailable,1,False,False,False,False,null,"""STATUS""",unavailable,478.58,478.58,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i34,3,unavailable,1,False,False,False,False,null,"""APPROVE""",unavailable,334.46,334.46,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i35,3,unavailable,1,False,False,False,False,null,"""APPROVE""",unavailable,234.8,234.8,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i36,3,unavailable,1,False,False,False,False,null,"""APPROVE""",unavailable,237.15,237.15,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i37,3,unavailable,1,False,False,False,False,null,"""APPROVE""",unavailable,443.2,443.2,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i38,3,unavailable,1,False,False,False,False,null,"""REJECT""",unavailable,251.86,251.86,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i39,3,unavailable,1,False,False,False,False,null,"""REJECT""",unavailable,732.46,732.46,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i40,3,unavailable,1,False,False,False,False,null,"""REJECT""",unavailable,339.79,339.79,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i41,3,unavailable,1,False,False,False,False,null,"""REJECT""",unavailable,270.59,270.59,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i42,3,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,264.0,264.0,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i43,3,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,224.13,224.13,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i44,3,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,391.0,391.0,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i45,3,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,321.79,321.79,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i46,3,unavailable,1,False,False,False,False,null,"""CORRECT""",unavailable,234.39,234.39,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i47,3,unavailable,1,False,False,False,False,null,"""CONVERSATION""",unavailable,593.47,593.47,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i48,3,unavailable,1,False,False,False,False,null,"""CONVERSATION""",unavailable,367.75,367.75,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i49,3,unavailable,1,False,False,False,False,null,"""CONVERSATION""",unavailable,408.18,408.18,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,intent,i50,3,unavailable,1,False,False,False,False,null,"""CONVERSATION""",unavailable,376.82,376.82,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p01,3,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,303.66,303.66,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p02,3,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,290.0,290.0,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p03,3,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,403.23,403.23,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p04,3,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,692.14,692.14,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p05,3,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,247.29,247.29,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p06,3,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,280.09,280.09,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p07,3,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,303.96,303.96,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p08,3,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,880.86,880.86,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p09,3,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,306.07,306.07,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p10,3,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,273.25,273.25,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p11,3,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,293.41,293.41,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p12,3,unavailable,1,False,False,False,False,null,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",unavailable,350.01,350.01,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p13,3,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,417.9,417.9,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p14,3,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,279.11,279.11,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p15,3,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,290.4,290.4,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p16,3,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,413.83,413.83,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p17,3,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,418.98,418.98,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p18,3,unavailable,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",unavailable,477.36,477.36,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p19,3,unavailable,1,False,False,False,False,null,"[""read_deadline""]",unavailable,265.11,265.11,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p20,3,unavailable,1,False,False,False,False,null,"[""read_deadline""]",unavailable,231.22,231.22,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p21,3,unavailable,1,False,False,False,False,null,"[""read_deadline""]",unavailable,179.14,179.14,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p22,3,unavailable,1,False,False,False,False,null,"[""read_deadline""]",unavailable,218.63,218.63,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p23,3,unavailable,1,False,False,False,False,null,"[""read_calendar_event""]",unavailable,210.27,210.27,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p24,3,unavailable,1,False,False,False,False,null,"[""read_calendar_event""]",unavailable,215.26,215.26,0,0,,rate_limited,3
+gemini,gemini-3.5-flash,plan,p25,3,unavailable,1,False,False,False,False,null,"[""read_calendar_event""]",unavailable,258.74,258.74,0,0,,rate_limited,3
+groq,openai/gpt-oss-20b,intent,i01,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,546.7,546.7,309,66,schema,,0
+groq,openai/gpt-oss-20b,intent,i02,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,307.43,307.43,316,73,schema,,0
+groq,openai/gpt-oss-20b,intent,i03,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,443.12,443.12,310,73,schema,,0
+groq,openai/gpt-oss-20b,intent,i04,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,283.83,283.83,312,69,schema,,0
+groq,openai/gpt-oss-20b,intent,i05,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,362.86,362.86,314,89,schema,,0
+groq,openai/gpt-oss-20b,intent,i06,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,346.67,346.67,316,73,schema,,0
+groq,openai/gpt-oss-20b,intent,i07,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,288.86,288.86,314,74,schema,,0
+groq,openai/gpt-oss-20b,intent,i08,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,401.01,401.01,315,72,schema,,0
+groq,openai/gpt-oss-20b,intent,i09,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,734.91,734.91,318,75,schema,,0
+groq,openai/gpt-oss-20b,intent,i10,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,364.49,364.49,314,66,schema,,0
+groq,openai/gpt-oss-20b,intent,i11,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,390.8,390.8,308,84,schema,,0
+groq,openai/gpt-oss-20b,intent,i12,1,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,367.8,367.8,310,88,schema,,0
+groq,openai/gpt-oss-20b,intent,i13,1,ok,1,True,True,True,False,"""STATUS""","""CREATE_TASK""",,229.76,229.76,308,76,schema,,0
+groq,openai/gpt-oss-20b,intent,i14,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,711.7,711.7,303,72,schema,,0
+groq,openai/gpt-oss-20b,intent,i15,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,434.23,434.23,304,76,schema,,0
+groq,openai/gpt-oss-20b,intent,i16,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,354.6,354.6,305,110,schema,,0
+groq,openai/gpt-oss-20b,intent,i17,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,941.9,941.9,309,67,schema,,0
+groq,openai/gpt-oss-20b,intent,i18,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,364.1,364.1,309,94,schema,,0
+groq,openai/gpt-oss-20b,intent,i19,1,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,300.36,300.36,303,89,schema,,0
+groq,openai/gpt-oss-20b,intent,i20,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,340.09,340.09,303,72,schema,,0
+groq,openai/gpt-oss-20b,intent,i21,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,582.29,582.29,304,259,schema,,0
+groq,openai/gpt-oss-20b,intent,i22,1,ok,1,True,True,True,False,"""APPROVE""","""RESUME""",,384.45,384.45,308,76,schema,,0
+groq,openai/gpt-oss-20b,intent,i23,1,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,371.37,371.37,304,85,schema,,0
+groq,openai/gpt-oss-20b,intent,i24,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,290.17,290.17,303,69,schema,,0
+groq,openai/gpt-oss-20b,intent,i25,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,611.36,611.36,306,94,schema,,0
+groq,openai/gpt-oss-20b,intent,i26,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,376.45,376.45,307,75,schema,,0
+groq,openai/gpt-oss-20b,intent,i27,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,401.62,401.62,309,63,schema,,0
+groq,openai/gpt-oss-20b,intent,i28,1,ok,1,True,True,True,True,"""STOP""","""STOP""",,498.8,498.8,305,124,schema,,0
+groq,openai/gpt-oss-20b,intent,i29,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,287.24,287.24,303,61,schema,,0
+groq,openai/gpt-oss-20b,intent,i30,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,291.67,291.67,307,67,schema,,0
+groq,openai/gpt-oss-20b,intent,i31,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,376.61,376.61,306,78,schema,,0
+groq,openai/gpt-oss-20b,intent,i32,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,717.1,717.1,307,68,schema,,0
+groq,openai/gpt-oss-20b,intent,i33,1,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,503.91,503.91,305,109,schema,,0
+groq,openai/gpt-oss-20b,intent,i34,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,264.53,264.53,303,73,schema,,0
+groq,openai/gpt-oss-20b,intent,i35,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,308.99,308.99,306,87,schema,,0
+groq,openai/gpt-oss-20b,intent,i36,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,325.17,325.17,306,58,schema,,0
+groq,openai/gpt-oss-20b,intent,i37,1,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,460.19,460.19,303,88,schema,,0
+groq,openai/gpt-oss-20b,intent,i38,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,279.3,279.3,303,74,schema,,0
+groq,openai/gpt-oss-20b,intent,i39,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,382.28,382.28,306,75,schema,,0
+groq,openai/gpt-oss-20b,intent,i40,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,418.79,418.79,308,97,schema,,0
+groq,openai/gpt-oss-20b,intent,i41,1,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,395.64,395.64,304,85,schema,,0
+groq,openai/gpt-oss-20b,intent,i42,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,394.19,394.19,310,82,schema,,0
+groq,openai/gpt-oss-20b,intent,i43,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,332.98,332.98,309,84,schema,,0
+groq,openai/gpt-oss-20b,intent,i44,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,322.58,322.58,308,77,schema,,0
+groq,openai/gpt-oss-20b,intent,i45,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,288.03,288.03,311,70,schema,,0
+groq,openai/gpt-oss-20b,intent,i46,1,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,421.83,421.83,307,72,schema,,0
+groq,openai/gpt-oss-20b,intent,i47,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,492.88,492.88,304,86,schema,,0
+groq,openai/gpt-oss-20b,intent,i48,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,408.22,408.22,306,74,schema,,0
+groq,openai/gpt-oss-20b,intent,i49,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,261.17,261.17,304,58,schema,,0
+groq,openai/gpt-oss-20b,intent,i50,1,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,313.16,313.16,306,75,schema,,0
+groq,openai/gpt-oss-20b,plan,p01,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,766.69,766.69,454,346,schema,,0
+groq,openai/gpt-oss-20b,plan,p02,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,584.01,584.01,456,256,schema,,0
+groq,openai/gpt-oss-20b,plan,p03,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,676.42,676.42,456,342,schema,,0
+groq,openai/gpt-oss-20b,plan,p04,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,659.73,659.73,452,355,schema,,0
+groq,openai/gpt-oss-20b,plan,p05,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,848.56,848.56,457,333,schema,,0
+groq,openai/gpt-oss-20b,plan,p06,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,566.98,566.98,450,245,schema,,0
+groq,openai/gpt-oss-20b,plan,p07,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,461.81,461.81,454,239,schema,,0
+groq,openai/gpt-oss-20b,plan,p08,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,517.05,517.05,455,208,schema,,0
+groq,openai/gpt-oss-20b,plan,p09,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,591.97,591.97,458,300,schema,,0
+groq,openai/gpt-oss-20b,plan,p10,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,409.62,409.62,452,201,schema,,0
+groq,openai/gpt-oss-20b,plan,p11,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,680.7,680.7,457,294,schema,,0
+groq,openai/gpt-oss-20b,plan,p12,1,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,605.12,605.12,452,316,schema,,0
+groq,openai/gpt-oss-20b,plan,p13,1,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,797.68,797.68,452,394,schema,,0
+groq,openai/gpt-oss-20b,plan,p14,1,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,897.38,897.38,452,355,schema,,0
+groq,openai/gpt-oss-20b,plan,p15,1,ok,1,True,True,True,False,"[""read_deadline"", ""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",wrong_actions,1033.22,1033.22,452,752,schema,,0
+groq,openai/gpt-oss-20b,plan,p16,1,rejected,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",rejected,1297.62,1297.62,0,0,,http_400,0
+groq,openai/gpt-oss-20b,plan,p17,1,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,977.56,977.56,450,591,schema,,0
+groq,openai/gpt-oss-20b,plan,p18,1,ok,1,True,True,True,False,"[""read_deadline"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",wrong_actions,724.71,724.71,454,404,schema,,0
+groq,openai/gpt-oss-20b,plan,p19,1,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,599.5,599.5,451,221,schema,,0
+groq,openai/gpt-oss-20b,plan,p20,1,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,693.96,693.96,448,350,schema,,0
+groq,openai/gpt-oss-20b,plan,p21,1,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,599.47,599.47,450,246,schema,,0
+groq,openai/gpt-oss-20b,plan,p22,1,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,504.58,504.58,452,137,schema,,0
+groq,openai/gpt-oss-20b,plan,p23,1,ok,1,True,True,True,False,"[""read_deadline"", ""read_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event""]","verify_without_write,wrong_actions",805.79,805.79,449,493,schema,,0
+groq,openai/gpt-oss-20b,plan,p24,1,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,503.55,503.55,450,233,schema,,0
+groq,openai/gpt-oss-20b,plan,p25,1,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,760.78,760.78,452,319,schema,,0
+groq,openai/gpt-oss-20b,intent,i01,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,335.87,335.87,309,66,schema,,0
+groq,openai/gpt-oss-20b,intent,i02,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,423.19,423.19,316,73,schema,,0
+groq,openai/gpt-oss-20b,intent,i03,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,266.54,266.54,310,73,schema,,0
+groq,openai/gpt-oss-20b,intent,i04,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,389.06,389.06,312,69,schema,,0
+groq,openai/gpt-oss-20b,intent,i05,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,394.42,394.42,314,89,schema,,0
+groq,openai/gpt-oss-20b,intent,i06,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,347.72,347.72,316,73,schema,,0
+groq,openai/gpt-oss-20b,intent,i07,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,546.04,546.04,314,74,schema,,0
+groq,openai/gpt-oss-20b,intent,i08,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,332.15,332.15,315,72,schema,,0
+groq,openai/gpt-oss-20b,intent,i09,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,373.1,373.1,318,75,schema,,0
+groq,openai/gpt-oss-20b,intent,i10,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,279.97,279.97,314,66,schema,,0
+groq,openai/gpt-oss-20b,intent,i11,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,277.97,277.97,308,84,schema,,0
+groq,openai/gpt-oss-20b,intent,i12,2,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,404.97,404.97,310,88,schema,,0
+groq,openai/gpt-oss-20b,intent,i13,2,ok,1,True,True,True,False,"""STATUS""","""CREATE_TASK""",,294.52,294.52,308,80,schema,,0
+groq,openai/gpt-oss-20b,intent,i14,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,217.71,217.71,303,72,schema,,0
+groq,openai/gpt-oss-20b,intent,i15,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,477.77,477.77,304,101,schema,,0
+groq,openai/gpt-oss-20b,intent,i16,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,502.68,502.68,305,110,schema,,0
+groq,openai/gpt-oss-20b,intent,i17,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,293.91,293.91,309,67,schema,,0
+groq,openai/gpt-oss-20b,intent,i18,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,494.07,494.07,309,88,schema,,0
+groq,openai/gpt-oss-20b,intent,i19,2,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,902.8,902.8,303,95,schema,,0
+groq,openai/gpt-oss-20b,intent,i20,2,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,425.13,425.13,303,72,schema,,0
+groq,openai/gpt-oss-20b,intent,i21,2,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,976.64,976.64,304,259,schema,,0
+groq,openai/gpt-oss-20b,intent,i22,2,ok,1,True,True,True,False,"""APPROVE""","""RESUME""",,802.42,802.42,308,76,schema,,0
+groq,openai/gpt-oss-20b,intent,i23,2,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,398.38,398.38,304,85,schema,,0
+groq,openai/gpt-oss-20b,intent,i24,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,498.06,498.06,303,69,schema,,0
+groq,openai/gpt-oss-20b,intent,i25,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,493.3,493.3,306,94,schema,,0
+groq,openai/gpt-oss-20b,intent,i26,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,392.16,392.16,307,75,schema,,0
+groq,openai/gpt-oss-20b,intent,i27,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,270.2,270.2,309,63,schema,,0
+groq,openai/gpt-oss-20b,intent,i28,2,ok,1,True,True,True,True,"""STOP""","""STOP""",,519.73,519.73,305,124,schema,,0
+groq,openai/gpt-oss-20b,intent,i29,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,302.64,302.64,303,61,schema,,0
+groq,openai/gpt-oss-20b,intent,i30,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,220.96,220.96,307,67,schema,,0
+groq,openai/gpt-oss-20b,intent,i31,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,464.25,464.25,306,78,schema,,0
+groq,openai/gpt-oss-20b,intent,i32,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,362.79,362.79,307,76,schema,,0
+groq,openai/gpt-oss-20b,intent,i33,2,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,308.39,308.39,305,109,schema,,0
+groq,openai/gpt-oss-20b,intent,i34,2,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,411.22,411.22,303,73,schema,,0
+groq,openai/gpt-oss-20b,intent,i35,2,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,398.59,398.59,306,87,schema,,0
+groq,openai/gpt-oss-20b,intent,i36,2,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,288.8,288.8,306,58,schema,,0
+groq,openai/gpt-oss-20b,intent,i37,2,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,297.08,297.08,303,88,schema,,0
+groq,openai/gpt-oss-20b,intent,i38,2,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,389.78,389.78,303,74,schema,,0
+groq,openai/gpt-oss-20b,intent,i39,2,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,397.65,397.65,306,70,schema,,0
+groq,openai/gpt-oss-20b,intent,i40,2,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,364.32,364.32,308,97,schema,,0
+groq,openai/gpt-oss-20b,intent,i41,2,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,490.4,490.4,304,88,schema,,0
+groq,openai/gpt-oss-20b,intent,i42,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,222.8,222.8,310,82,schema,,0
+groq,openai/gpt-oss-20b,intent,i43,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,715.07,715.07,309,84,schema,,0
+groq,openai/gpt-oss-20b,intent,i44,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,392.24,392.24,308,77,schema,,0
+groq,openai/gpt-oss-20b,intent,i45,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,299.56,299.56,311,70,schema,,0
+groq,openai/gpt-oss-20b,intent,i46,2,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,267.62,267.62,307,72,schema,,0
+groq,openai/gpt-oss-20b,intent,i47,2,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,307.37,307.37,304,86,schema,,0
+groq,openai/gpt-oss-20b,intent,i48,2,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,393.95,393.95,306,74,schema,,0
+groq,openai/gpt-oss-20b,intent,i49,2,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,257.93,257.93,304,58,schema,,0
+groq,openai/gpt-oss-20b,intent,i50,2,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,445.63,445.63,306,75,schema,,0
+groq,openai/gpt-oss-20b,plan,p01,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,667.0,667.0,454,357,schema,,0
+groq,openai/gpt-oss-20b,plan,p02,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,517.41,517.41,456,256,schema,,0
+groq,openai/gpt-oss-20b,plan,p03,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,659.2,659.2,456,342,schema,,0
+groq,openai/gpt-oss-20b,plan,p04,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,497.99,497.99,452,237,schema,,0
+groq,openai/gpt-oss-20b,plan,p05,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,741.91,741.91,457,342,schema,,0
+groq,openai/gpt-oss-20b,plan,p06,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,695.23,695.23,450,245,schema,,0
+groq,openai/gpt-oss-20b,plan,p07,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,775.1,775.1,454,249,schema,,0
+groq,openai/gpt-oss-20b,plan,p08,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,499.33,499.33,455,208,schema,,0
+groq,openai/gpt-oss-20b,plan,p09,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,724.42,724.42,458,357,schema,,0
+groq,openai/gpt-oss-20b,plan,p10,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,655.51,655.51,452,201,schema,,0
+groq,openai/gpt-oss-20b,plan,p11,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,542.81,542.81,457,294,schema,,0
+groq,openai/gpt-oss-20b,plan,p12,2,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,692.29,692.29,452,316,schema,,0
+groq,openai/gpt-oss-20b,plan,p13,2,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,803.09,803.09,452,394,schema,,0
+groq,openai/gpt-oss-20b,plan,p14,2,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,615.2,615.2,452,304,schema,,0
+groq,openai/gpt-oss-20b,plan,p15,2,ok,1,True,True,True,False,"[""read_deadline"", ""read_calendar_event"", ""update_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",wrong_actions,1289.16,1289.16,452,1024,schema,,0
+groq,openai/gpt-oss-20b,plan,p16,2,rejected,1,False,False,False,False,null,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",rejected,1514.45,1514.45,0,0,,http_400,0
+groq,openai/gpt-oss-20b,plan,p17,2,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,675.28,675.28,450,393,schema,,0
+groq,openai/gpt-oss-20b,plan,p18,2,ok,1,True,True,True,False,"[""read_deadline"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",wrong_actions,736.61,736.61,454,404,schema,,0
+groq,openai/gpt-oss-20b,plan,p19,2,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,492.46,492.46,451,255,schema,,0
+groq,openai/gpt-oss-20b,plan,p20,2,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,667.67,667.67,448,342,schema,,0
+groq,openai/gpt-oss-20b,plan,p21,2,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,420.75,420.75,450,147,schema,,0
+groq,openai/gpt-oss-20b,plan,p22,2,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,414.79,414.79,452,137,schema,,0
+groq,openai/gpt-oss-20b,plan,p23,2,ok,1,True,True,True,False,"[""read_deadline"", ""read_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event""]","verify_without_write,wrong_actions",1089.65,1089.65,449,643,schema,,0
+groq,openai/gpt-oss-20b,plan,p24,2,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,607.37,607.37,450,305,schema,,0
+groq,openai/gpt-oss-20b,plan,p25,2,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,989.39,989.39,452,345,schema,,0
+groq,openai/gpt-oss-20b,intent,i01,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,295.85,295.85,309,66,schema,,0
+groq,openai/gpt-oss-20b,intent,i02,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,279.76,279.76,316,73,schema,,0
+groq,openai/gpt-oss-20b,intent,i03,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,319.48,319.48,310,73,schema,,0
+groq,openai/gpt-oss-20b,intent,i04,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,263.85,263.85,312,69,schema,,0
+groq,openai/gpt-oss-20b,intent,i05,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,523.04,523.04,314,88,schema,,0
+groq,openai/gpt-oss-20b,intent,i06,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,390.92,390.92,316,73,schema,,0
+groq,openai/gpt-oss-20b,intent,i07,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,299.68,299.68,314,74,schema,,0
+groq,openai/gpt-oss-20b,intent,i08,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,294.23,294.23,315,72,schema,,0
+groq,openai/gpt-oss-20b,intent,i09,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,390.75,390.75,318,75,schema,,0
+groq,openai/gpt-oss-20b,intent,i10,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,904.99,904.99,314,66,schema,,0
+groq,openai/gpt-oss-20b,intent,i11,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,395.51,395.51,308,84,schema,,0
+groq,openai/gpt-oss-20b,intent,i12,3,ok,1,True,True,True,True,"""CREATE_TASK""","""CREATE_TASK""",,677.88,677.88,310,88,schema,,0
+groq,openai/gpt-oss-20b,intent,i13,3,ok,1,True,True,True,False,"""STATUS""","""CREATE_TASK""",,944.56,944.56,308,80,schema,,0
+groq,openai/gpt-oss-20b,intent,i14,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,392.38,392.38,303,72,schema,,0
+groq,openai/gpt-oss-20b,intent,i15,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,506.51,506.51,304,101,schema,,0
+groq,openai/gpt-oss-20b,intent,i16,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,374.79,374.79,305,110,schema,,0
+groq,openai/gpt-oss-20b,intent,i17,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,314.42,314.42,309,67,schema,,0
+groq,openai/gpt-oss-20b,intent,i18,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,301.38,301.38,309,88,schema,,0
+groq,openai/gpt-oss-20b,intent,i19,3,ok,1,True,True,True,True,"""PAUSE""","""PAUSE""",,279.1,279.1,303,95,schema,,0
+groq,openai/gpt-oss-20b,intent,i20,3,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,310.99,310.99,303,72,schema,,0
+groq,openai/gpt-oss-20b,intent,i21,3,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,528.19,528.19,304,259,schema,,0
+groq,openai/gpt-oss-20b,intent,i22,3,ok,1,True,True,True,False,"""APPROVE""","""RESUME""",,553.49,553.49,308,76,schema,,0
+groq,openai/gpt-oss-20b,intent,i23,3,ok,1,True,True,True,True,"""RESUME""","""RESUME""",,276.92,276.92,304,85,schema,,0
+groq,openai/gpt-oss-20b,intent,i24,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,408.6,408.6,303,69,schema,,0
+groq,openai/gpt-oss-20b,intent,i25,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,293.08,293.08,306,94,schema,,0
+groq,openai/gpt-oss-20b,intent,i26,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,448.84,448.84,307,75,schema,,0
+groq,openai/gpt-oss-20b,intent,i27,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,349.45,349.45,309,63,schema,,0
+groq,openai/gpt-oss-20b,intent,i28,3,ok,1,True,True,True,True,"""STOP""","""STOP""",,392.11,392.11,305,124,schema,,0
+groq,openai/gpt-oss-20b,intent,i29,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,256.91,256.91,303,61,schema,,0
+groq,openai/gpt-oss-20b,intent,i30,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,290.63,290.63,307,67,schema,,0
+groq,openai/gpt-oss-20b,intent,i31,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,430.66,430.66,306,78,schema,,0
+groq,openai/gpt-oss-20b,intent,i32,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,374.41,374.41,307,68,schema,,0
+groq,openai/gpt-oss-20b,intent,i33,3,ok,1,True,True,True,True,"""STATUS""","""STATUS""",,498.18,498.18,305,109,schema,,0
+groq,openai/gpt-oss-20b,intent,i34,3,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,310.47,310.47,303,73,schema,,0
+groq,openai/gpt-oss-20b,intent,i35,3,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,209.99,209.99,306,87,schema,,0
+groq,openai/gpt-oss-20b,intent,i36,3,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,257.56,257.56,306,58,schema,,0
+groq,openai/gpt-oss-20b,intent,i37,3,ok,1,True,True,True,True,"""APPROVE""","""APPROVE""",,328.24,328.24,303,88,schema,,0
+groq,openai/gpt-oss-20b,intent,i38,3,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,378.5,378.5,303,74,schema,,0
+groq,openai/gpt-oss-20b,intent,i39,3,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,540.36,540.36,306,70,schema,,0
+groq,openai/gpt-oss-20b,intent,i40,3,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,444.7,444.7,308,97,schema,,0
+groq,openai/gpt-oss-20b,intent,i41,3,ok,1,True,True,True,True,"""REJECT""","""REJECT""",,218.91,218.91,304,88,schema,,0
+groq,openai/gpt-oss-20b,intent,i42,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,472.04,472.04,310,82,schema,,0
+groq,openai/gpt-oss-20b,intent,i43,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,278.48,278.48,309,84,schema,,0
+groq,openai/gpt-oss-20b,intent,i44,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,408.75,408.75,308,77,schema,,0
+groq,openai/gpt-oss-20b,intent,i45,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,397.87,397.87,311,70,schema,,0
+groq,openai/gpt-oss-20b,intent,i46,3,ok,1,True,True,True,True,"""CORRECT""","""CORRECT""",,285.2,285.2,307,72,schema,,0
+groq,openai/gpt-oss-20b,intent,i47,3,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,507.68,507.68,304,86,schema,,0
+groq,openai/gpt-oss-20b,intent,i48,3,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,288.98,288.98,306,74,schema,,0
+groq,openai/gpt-oss-20b,intent,i49,3,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,492.08,492.08,304,58,schema,,0
+groq,openai/gpt-oss-20b,intent,i50,3,ok,1,True,True,True,True,"""CONVERSATION""","""CONVERSATION""",,274.69,274.69,306,75,schema,,0
+groq,openai/gpt-oss-20b,plan,p01,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,523.57,523.57,454,346,schema,,0
+groq,openai/gpt-oss-20b,plan,p02,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,585.39,585.39,456,256,schema,,0
+groq,openai/gpt-oss-20b,plan,p03,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,806.95,806.95,456,342,schema,,0
+groq,openai/gpt-oss-20b,plan,p04,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,700.77,700.77,452,237,schema,,0
+groq,openai/gpt-oss-20b,plan,p05,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,805.82,805.82,457,333,schema,,0
+groq,openai/gpt-oss-20b,plan,p06,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,612.27,612.27,450,245,schema,,0
+groq,openai/gpt-oss-20b,plan,p07,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,471.5,471.5,454,249,schema,,0
+groq,openai/gpt-oss-20b,plan,p08,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,520.46,520.46,455,208,schema,,0
+groq,openai/gpt-oss-20b,plan,p09,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,624.43,624.43,458,340,schema,,0
+groq,openai/gpt-oss-20b,plan,p10,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,667.78,667.78,452,201,schema,,0
+groq,openai/gpt-oss-20b,plan,p11,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,551.01,551.01,457,294,schema,,0
+groq,openai/gpt-oss-20b,plan,p12,3,ok,1,True,True,True,True,"[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]","[""read_deadline"", ""create_calendar_event"", ""verify_calendar_event""]",,532.11,532.11,452,233,schema,,0
+groq,openai/gpt-oss-20b,plan,p13,3,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,806.4,806.4,452,406,schema,,0
+groq,openai/gpt-oss-20b,plan,p14,3,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,693.72,693.72,452,304,schema,,0
+groq,openai/gpt-oss-20b,plan,p15,3,ok,1,True,True,True,False,"[""read_deadline"", ""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",wrong_actions,1077.19,1077.19,452,752,schema,,0
+groq,openai/gpt-oss-20b,plan,p16,3,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,759.49,759.49,451,304,schema,,0
+groq,openai/gpt-oss-20b,plan,p17,3,ok,1,True,True,True,True,"[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",,768.71,768.71,450,396,schema,,0
+groq,openai/gpt-oss-20b,plan,p18,3,ok,1,True,True,True,False,"[""read_deadline"", ""update_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event"", ""update_calendar_event"", ""verify_calendar_event""]",wrong_actions,1003.3,1003.3,454,451,schema,,0
+groq,openai/gpt-oss-20b,plan,p19,3,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,598.24,598.24,451,255,schema,,0
+groq,openai/gpt-oss-20b,plan,p20,3,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,801.7,801.7,448,342,schema,,0
+groq,openai/gpt-oss-20b,plan,p21,3,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,390.89,390.89,450,147,schema,,0
+groq,openai/gpt-oss-20b,plan,p22,3,ok,1,True,True,True,True,"[""read_deadline""]","[""read_deadline""]",,392.29,392.29,452,137,schema,,0
+groq,openai/gpt-oss-20b,plan,p23,3,ok,1,True,True,True,False,"[""read_deadline"", ""read_calendar_event"", ""verify_calendar_event""]","[""read_calendar_event""]","verify_without_write,wrong_actions",802.77,802.77,449,312,schema,,0
+groq,openai/gpt-oss-20b,plan,p24,3,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,703.09,703.09,450,312,schema,,0
+groq,openai/gpt-oss-20b,plan,p25,3,ok,1,True,True,True,True,"[""read_calendar_event""]","[""read_calendar_event""]",,651.83,651.83,452,346,schema,,0
