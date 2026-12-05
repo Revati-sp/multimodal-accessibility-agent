@@ -21,14 +21,14 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, Callable, Mapping
 
 from experiments.voice.interface import INTENTS, SAMPLE_RATE, Detection, check_slots
 
 DEFAULT_MODEL_ID = 'Qwen/Qwen2.5-Omni-3B'
 MODEL_LICENSE = 'qwen-research (Qwen2.5-Omni-3B model card)'
-E1_VERSION = 'e1-v1'
+E1_VERSION = 'e1-v2'  # v2: week date table, stricter slot rule, intent examples
 
 # Backend: (pcm16 mono bytes at 16 kHz, prompt text) -> raw model text.
 Backend = Callable[[bytes, str], str]
@@ -38,20 +38,24 @@ PROMPT_TEMPLATE = """You control a task assistant. Listen to the user's spoken a
 Context:
 - A task is currently running: {active_task}{phase}
 - Current date and time: {clock} ({weekday}){tz}
+- Dates of the next 7 days: {week}
 
 Intents (choose exactly one):
 - CREATE_TASK: a new request or question that needs work, e.g. adding a reminder or looking something up.
-- PAUSE / RESUME / STOP: pause, continue or cancel the CURRENT running task.
+- PAUSE: pause the CURRENT running task for now ("pause", "hold on", "wait a second").
+- RESUME: continue the CURRENT paused task ("continue", "keep going", "go on", "you can carry on").
+- STOP: cancel the CURRENT running task ("stop", "cancel it").
 - STATUS: asks how the CURRENT running task is going.
-- APPROVE / REJECT: answers yes or no to a pending confirmation.
+- APPROVE / REJECT: says yes or no to what the assistant is about to do ("yes", "go ahead", "do it" / "no", "don't").
 - CORRECT: changes a detail of the current or just-given request ("no, actually Thursday").
-- CONVERSATION: anything else, including back-channels like "uh huh", "okay", "mm-hmm".
+- CONVERSATION: anything else, including back-channels on their own ("uh huh", "mm-hmm", "okay", "right").
 
-Slots (include only those that were said; for a correction give the FINAL value):
-- "date": "YYYY-MM-DD", resolved against the current date above
+Slots: include a slot ONLY if the user actually said that detail. Never invent or default a value.
+If no detail was said, use "slots": {{}}. For a correction give the FINAL value.
+- "date": "YYYY-MM-DD"; resolve weekdays and "today"/"tomorrow" with the dates listed above
 - "time": "HH:MM" in 24-hour format
-- "person": the name as spoken
-- "remind_offset_minutes": a whole number of minutes
+- "person": a person's name as spoken
+- "remind_offset_minutes": minutes before the event, only if said ("15 minutes before")
 
 Answer with ONLY one JSON object and nothing else:
 {{"intent": "<INTENT>", "slots": {{}}, "heard": "<what the user said, numbers as digits>"}}"""
@@ -67,7 +71,10 @@ class E1OutputError(ValueError):
 def build_prompt(*, active_task: bool, reference_clock: str, timezone: str | None = None,
                  execution_phase: str | None = None) -> str:
     clock = datetime.fromisoformat(reference_clock)
+    week = ', '.join(f"{(clock + timedelta(days=i)).strftime('%A')} = {(clock + timedelta(days=i)).date().isoformat()}"
+                     for i in range(7))
     return PROMPT_TEMPLATE.format(
+        week=week,
         active_task='yes' if active_task else 'no',
         phase=f' (phase: {execution_phase})' if (active_task and execution_phase) else '',
         clock=reference_clock,
