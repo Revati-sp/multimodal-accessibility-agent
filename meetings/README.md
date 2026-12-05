@@ -1,8 +1,24 @@
 # Project meetings: AccessPilot AI (CMPE 295A)
 
-Notes follow `YYYY-MM-DD-team.md` and `YYYY-MM-DD-advisor.md`. Team meetings are on Google Meet (Tuesday and Thursday evenings). Advisor meetings are with Kaikai Liu, Ph.D., on Zoom.
+One note per meeting. Team notes are `YYYY-MM-DD-team.md`. Advisor notes are `YYYY-MM-DD-advisor.md`.
 
-## Meeting Log 2 (2026-09-28 to 2026-12-04): 10 team meetings and 1 advisor meeting
+Meeting Log 2 team meetings were on Google Meet. The 2026-12-01 advisor meeting was on Zoom with Kaikai Liu, Ph.D. Meeting Log 1 notes do not record a start time or location.
+
+This folder holds the notes from the start of the project through the week of 2026-12-04: 16 team meetings and 2 advisor meetings.
+
+## Meeting Log 1 (2026-08-21 to 2026-09-25)
+
+| Date | Type | Focus |
+|---|---|---|
+| [2026-08-21](2026-08-21-team.md) | Team | First meeting. Review existing research systems and commercial platforms. |
+| [2026-08-28](2026-08-28-team.md) | Team | Compare reviews. Possible features and the need for a literature review. |
+| [2026-09-04](2026-09-04-team.md) | Team | Literature findings, project abstract, and project summary. |
+| [2026-09-11](2026-09-11-team.md) | Team | Overlap with Siri, Gemini, and other assistants. Ask the advisor for direction. |
+| [2025-09-15](2025-09-15-advisor.md) | Advisor | Study interruption, full-duplex speech, and local models. Shift to an architecture and evaluation study. |
+| [2026-09-18](2026-09-18-team.md) | Team | NemotronLabs VoiceChat, interruption handling, and local-model limits. |
+| [2026-09-25](2026-09-25-team.md) | Team | Workbook 1 literature. Describe the project as an architecture and evaluation study. |
+
+## Meeting Log 2 (2026-09-28 to 2026-12-04)
 
 | Date | Type | Focus |
 |---|---|---|
