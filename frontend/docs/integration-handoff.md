@@ -15,7 +15,7 @@ All are called through `src/transport/httpTransport.ts`. Responses are validated
 | GET | `/api/v1/tasks/{id}/summary` | — | “What happened?” |
 | POST | `/api/v1/tasks/{id}/interrupt` | `{"kind":"PAUSE"\|"RESUME"\|"STOP"}` or `{"kind":"CORRECT","instruction":"…"}` | Controls |
 | POST | `/api/v1/tasks/{id}/confirmations/{step_id}` | `{"approved":true\|false,"plan_version":N,"confirmation_text":null}` | Approval dialog |
-| WS | `/ws/session` | `{"type":"auth","token":…}` then `{"type":"subscribe","task_id":…,"after_event_id"?}` | Only when `VITE_ENABLE_WEBSOCKET=true` (protocol from `feat/yukta-platform`) |
+| WS | `/ws/session` | `{"type":"auth","token":…}` then `{"type":"subscribe","task_id":…,"after_event_id"?}` | Only when `VITE_ENABLE_WEBSOCKET=true` (Yukta's protocol) |
 | POST | `/dev/token` | `{"user_id":…}` | Dev only, when `VITE_DEV_AUTH_USER` is set; same token used on HTTP (`Authorization: Bearer`) and the socket |
 
 **Error handling:**
@@ -35,7 +35,7 @@ All are called through `src/transport/httpTransport.ts`. Responses are validated
 - `curl`: create 201, pause 200, approval 501, stale approval 409, summary 200
 - Headless browser: create, polling label, pause confirmed, correction to plan v2
 
-## `/ws/session` (Yukta's protocol on `feat/yukta-platform`)
+## `/ws/session` (Yukta's protocol, on `main`)
 
 Implemented in `openTaskSocket` (`src/transport/httpTransport.ts`):
 
@@ -115,13 +115,61 @@ If the backend reports `AWAITING_APPROVAL` without saying which step, the UI say
 - `src/fixtures/mockEvents.ts`: the documented `step.uncertain` example, a duplicate event, an event for another task, an unsupported schema version, and an unknown kind.
 - `src/transport/mockTransport.ts`: deterministic scenarios (standard, timeout-after-save, stale-approval, network-error).
 
+## Gateway-mode browser tests (2026-12-04)
+
+`e2e-gateway/gateway-journey.spec.ts` runs the app against a **real gateway process**, not the
+demo backend. It is skipped unless `GATEWAY_E2E=1`, with that reason printed.
+
+**Run on 2026-12-04** (`main` at `52d0d83`, local machine, nothing external):
+
+- Gateway: `uvicorn services.gateway.main:app` with `APP_ENV=dev`, `AUTH_MODE=required`, a fixed
+  `DEV_AUTH_SECRET`, `EVENT_OUTBOX=postgres`.
+- Storage: real PostgreSQL 14 (throwaway local cluster, `alembic upgrade head`, Ramya's
+  `PostgresTaskStore`) and a real `redis-server` (not fakeredis). Planner and model: mock.
+
+```bash
+# frontend/, with the gateway above on 127.0.0.1:8000
+GATEWAY_E2E=1 GATEWAY_E2E_STORAGE=postgres npx playwright test -c playwright.gateway.config.ts
+```
+
+| Check | Result |
+|---|---|
+| Banner names the gateway, storage “postgres” and “no real external actions run” | passed |
+| Keyboard-only create: plan v1, 3 steps, status Created, 0 verified, nothing shown as done | passed |
+| Pause → Resume → Correct: each confirmed by the backend; plan v2 kept after reload | passed |
+| Stop: confirmed as Stopped; Pause and Resume disabled | passed |
+| Another user's task (created through the API as `e2e-bob`): “Not found”, nothing leaked | passed |
+| axe on the task page in gateway mode: no serious or critical violations | passed |
+| **Total** | **6 passed** (both with the unmodified gateway and with the local workaround below) |
+
+Also checked by hand: a task created and corrected through the API was still there (PAUSED,
+plan version 2, its journal) after the gateway process was restarted, read back from PostgreSQL.
+
+**Found for Yukta: `/ws/session` drops with 4503 against a real Redis.** `ws.py` reads with
+`READ_BLOCK_MS = 1000`, but `redis_from_env()` sets `socket_timeout_s=0.5`. When no event
+arrives within 0.5 s the blocking `XREAD` raises `TimeoutError` (log:
+`ws event read failed error=TimeoutError`, then `ws closed code=4503`). Reproduced directly:
+`RedisTaskEventSource.read(..., 1000)` → `TimeoutError`, `read(..., 300)` → OK. The gateway
+tests use fakeredis, which does not block, so they pass. Suggested fix: keep the block shorter
+than the socket timeout, or give the WebSocket reader its own client with a longer timeout. The
+frontend handles it as designed: it says so on screen and falls back to polling. With a
+**local, uncommitted** launcher setting `READ_BLOCK_MS = 300`, the socket stayed open for the
+whole run (“Receiving task updates”).
+
+**Found for Yukta / Ramya / Disha: no events reach the live channel.** Creating, pausing and
+correcting a task wrote PostgreSQL rows (`orchestrator.task`, `plan_version`, `journal`), but
+`platform.event_outbox` stayed empty and no Redis stream was written. Events are only published
+by the execution service, which the gateway does not call (`services/gateway/main.py`: “No live
+calendar action is wired in”). So the screen updates by re-reading the task after each control,
+and steps never run: no execution, verification, approval request or uncertain outcome can be
+shown in gateway mode yet.
+
 ## Backend capabilities still missing
 
 | Missing | Owner | Frontend impact today |
 |---|---|---|
-| Step execution and verification behind the gateway | Ramya / Disha | Progress only advances in demo mode |
-| Approval ledger on `main` (recording implemented on `feat/yukta-platform`) | Yukta / Ramya | Shows 501 honestly on `main`; on Yukta's branch it re-reads the task after a decision |
-| `/ws/session` on `main` (implemented on `feat/yukta-platform`; WebSocket library missing from requirements) | Yukta | Uses it when enabled; polling fallback |
+| Gateway does not hand steps to the execution service (no dispatch, no TaskEvents published) | Yukta / Ramya / Disha | Progress only advances in demo mode; in gateway mode tasks stay Created/Paused |
+| `/ws/session` read timeout with real Redis (see above) | Yukta | Closes with 4503; app falls back to polling and says so |
 | Typed event payloads (A1) and journal timestamps (A3) | All | Route and evidence show as “Not reported yet”; times as “Time not recorded” |
 | CORS or same-origin hosting | Yukta | Development only, via the Vite proxy |
 | ASR service | Ramya | Browser Web Speech API or simulated transcript, behind `SpeechInputAdapter` |

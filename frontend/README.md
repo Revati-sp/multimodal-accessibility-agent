@@ -22,6 +22,7 @@ Run all commands from `frontend/`.
 | Lint (ESLint + jsx-a11y strict) | `npm run lint` |
 | Unit/component tests | `npm test -- --run` |
 | Browser tests (Playwright + axe) | `npx playwright install chromium` once, then `npm run test:e2e` |
+| Gateway-mode browser tests | Gateway running, then `GATEWAY_E2E=1 npx playwright test -c playwright.gateway.config.ts` (skipped otherwise; see `docs/integration-handoff.md`) |
 | Production build | `npm run build` (output in `dist/`) |
 | Preview the build | `npm run preview` |
 
@@ -34,7 +35,7 @@ Copy `.env.example` to `.env.local` (git-ignored). Every `VITE_*` value is compi
 | `VITE_TRANSPORT_MODE` | `mock` | `mock` = demo backend in the browser. `http` = call the gateway. |
 | `VITE_API_BASE_URL` | empty | Empty = same-origin paths through the Vite dev proxy (recommended, because the gateway has no CORS yet). |
 | `VITE_PROXY_TARGET` | `http://127.0.0.1:8000` | Where the dev proxy sends `/api`, `/health` and `/ws`. |
-| `VITE_ENABLE_WEBSOCKET` | `false` | `true` = use the gateway's `/ws/session` (on `feat/yukta-platform`). Falls back to polling on close 4503 or repeated failures. |
+| `VITE_ENABLE_WEBSOCKET` | `false` | `true` = use the gateway's `/ws/session`. Falls back to polling on close 4503 or repeated failures. |
 | `VITE_DEV_AUTH_USER` | empty | **Dev only.** Fetches a token from the gateway's `POST /dev/token` (needs `APP_ENV=dev`) and sends it on HTTP and the WebSocket. Empty = no token (`AUTH_MODE=optional`). |
 | `VITE_POLL_INTERVAL_MS` | `3000` | Polling interval in gateway mode (minimum 1000). |
 | `VITE_MOCK_STEP_DELAY_MS` | `900` | Speed of the demo backend (the browser tests use 150). |
@@ -66,12 +67,12 @@ The banner reports what `/health/ready` says. Today that is `mode "mock", storag
 
 | Capability | Gateway today | Frontend behaviour |
 |---|---|---|
-| Create / get / journal / summary | Implemented (mock planner, in memory) | Used directly |
+| Create / get / journal / summary | Implemented (mock planner; PostgreSQL when `DATABASE_URL` is set, in memory otherwise) | Used directly |
 | Pause / resume / stop / correct / status | Implemented (mock) | Used directly; shows backend confirmation or 409/422 |
 | Step execution and verification | Not wired to the gateway (tasks stay `CREATED`) | Progress only moves in demo mode |
-| Approval `POST /confirmations/{step_id}` | `main`: always **501**. `feat/yukta-platform`: records the decision and returns the TaskView | 501 is shown honestly. On success the page re-reads the task and waits for the backend's next state |
-| `WS /ws/session` | `main`: not implemented. `feat/yukta-platform`: implemented (needs Redis and a WebSocket library) | Auth + subscribe protocol; 4401/4404/4400/4429/4503 handled; falls back to polling |
-| Auth | `feat/yukta-platform`: dev tokens, `AUTH_MODE=optional` by default | Optional dev token via `VITE_DEV_AUTH_USER`; 401 shown as “Sign-in needed” |
+| Approval `POST /confirmations/{step_id}` | Records the decision (bound to user, task, step, plan version, expiry) and returns the TaskView; does not execute | 501 is shown honestly. On success the page re-reads the task and waits for the backend's next state |
+| `WS /ws/session` | Implemented (needs Redis). With a real Redis it currently closes with 4503 after 0.5 s idle (read-timeout bug, reported to Yukta); no events are published yet | Auth + subscribe protocol; 4401/4404/4400/4429/4503 handled; falls back to polling |
+| Auth | Dev tokens (`APP_ENV=dev`), `AUTH_MODE=optional` by default | Optional dev token via `VITE_DEV_AUTH_USER`; 401 shown as “Sign-in needed” |
 | Task listing | No endpoint | History shows only tasks from this browser tab |
 | CORS | None | Vite dev proxy; production must be served same-origin or CORS added |
 
@@ -121,7 +122,7 @@ docs/               accessibility-test-report.md, integration-handoff.md, contra
 
 - Every step-progress, verification, approval-success and uncertainty experience is **simulated** until the backend implements it.
 - Manual screen-reader testing has **not** been performed yet (see `docs/accessibility-test-report.md`).
-- The WebSocket client (`openTaskSocket`) has been tested against Yukta's `/ws/session` on `feat/yukta-platform` running on fakeredis (see `docs/integration-handoff.md`). It has not been tested against a real Redis server or the Compose deployment.
+- The WebSocket client (`openTaskSocket`) was tested on fakeredis (2026-11-29) and against a real gateway with real PostgreSQL and Redis (2026-12-04, 6 gateway-mode browser tests passed). No TaskEvents flow yet because the gateway does not dispatch steps, and it has not been run in the Compose deployment (see `docs/integration-handoff.md`).
 - Route, evidence and approval step come from event or journal payload keys that are **proposed**, not frozen (see `docs/contract-amendment-proposal.md`).
 - Approval expiry is shown only if a backend sends it; the frozen contract has no such field.
 - Browser speech recognition may send audio to the browser vendor's service. AccessPilot never records or stores audio.
