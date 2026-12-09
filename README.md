@@ -109,7 +109,7 @@ Voice runs need `faster-whisper` and `webrtcvad-wheels`; see [`experiments/voice
 - **Results:** [`testbed-results`](docs/testbed-results.md) · [`model-routing-evaluation`](docs/model-routing-evaluation.md) · [`model-selection-log`](docs/model-selection-log.md)
 - **Process:** [`integration-checklist`](docs/integration-checklist.md) · [`test-plan`](docs/test-plan.md) · [`feature-backlog`](docs/feature-backlog.md) · [`meetings/`](meetings/README.md)
 
-## Limits (do not claim)
+## Current Limitations
 
 - No live end-to-end agent yet: the gateway does not trigger execution.
 - All experiments use a mock portal and calendar, or synthetic text and audio.
