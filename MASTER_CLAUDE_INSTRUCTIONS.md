@@ -2,7 +2,7 @@
 
 **Version:** 1.0 | **Date:** 15 November 2026 | **Repository:** Existing GitHub repository (structure unknown)
 
-**Purpose:** One self-contained instruction file for Claude Code. It consolidates the exact instructions, architecture, shared API/event rules, and four team-specific briefs from the provided AccessPilot Claude Code Starter Pack. It is a *development directive*, not evidence of completed integrations.
+**Purpose:** One self-contained instruction file for Claude Code. It consolidates the exact instructions, architecture, shared API/event rules, and four team-specific briefs from the original AccessPilot project setup. It is a *development directive*, not evidence of completed integrations.
 
 ## How to use this file
 
@@ -86,9 +86,9 @@ On Windows, use the platform-appropriate virtual environment activation command.
 
 ---
 
-# Part II — Starter README and current implementation boundary
+# Part II — Original README and implementation boundary (November 2026)
 
-# AccessPilot AI — Claude Code Starter Pack
+# AccessPilot AI: original project setup
 
 **Status: contract-first, mock-only runnable starter.** This is NOT the finished AccessPilot application. Its backend starts and its 9 initial tests pass locally. The live model, persistent database integration, real browser workflow, live Calendar API, voice pipeline, Redis event bus and production frontend are assigned follow-up work.
 
