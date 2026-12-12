@@ -1,4 +1,4 @@
-"""Orchestrator task tables: snapshot of services/orchestrator/schema.sql (definitions owned by Ramya).
+"""Orchestrator task tables: snapshot of services/orchestrator/schema.sql (definitions from the Planning and Orchestration Layer).
 
 Revision ID: 0002_orchestrator_tasks
 Revises: 0001_platform_events
@@ -6,7 +6,7 @@ Create Date: 2026-11-29
 
 The DDL below is a COPY of schema.sql at sha256 c6cd375cf56323ee, applied unchanged in the
 ``orchestrator`` schema (the schema PostgresTaskStore uses). Applied migrations are never edited:
-a later change to Ramya's tables needs a NEW migration (Ramya defines it, Yukta reviews/runs it).
+a later change to these tables needs a NEW migration (defined by the Planning and Orchestration Layer, run by the Gateway and Platform Layer).
 PostgresTaskStore also runs CREATE TABLE IF NOT EXISTS on startup; on a migrated database that is a no-op.
 """
 from alembic import op

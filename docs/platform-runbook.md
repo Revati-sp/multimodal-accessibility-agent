@@ -1,6 +1,6 @@
 # Platform runbook: gateway, events, database, model router, Compose
 
-Owner: Yukta (`services/gateway/`, `services/model_router/`, `infra/`). Branch `feat/yukta-platform`.
+Component: Gateway and Platform Layer (`services/gateway/`, `services/model_router/`, `infra/`). Branch `feat/yukta-platform`.
 
 **Status (2026-11-29):** implemented and tested locally. Tasks themselves still live in the
 in-memory mock store (`services/orchestrator/core.py`) until the durable orchestrator is wired in,
@@ -42,7 +42,7 @@ Without these variables the tests are **skipped with a recorded reason**, never 
 | `postgres` | PostgreSQL 16 | `127.0.0.1:55432` |
 | `redis` | Redis 7 (append-only) | `127.0.0.1:56379` |
 | `migrate` | `alembic upgrade head`, then exits 0 | none |
-| `testbed` | Disha's MOCK student portal + calendar (seeded faults); watch it at `/calendar` | `127.0.0.1:8800` |
+| `testbed` | MOCK student portal + calendar (seeded faults); watch it at `/calendar` | `127.0.0.1:8800` |
 | `gateway` | FastAPI on uvicorn; starts only after `migrate` succeeded and `testbed` is up | `127.0.0.1:8000` |
 
 All ports are loopback-only (a test enforces this). Settings: see `.env.example`; copy it to
@@ -69,8 +69,8 @@ reachable **and** the model is installed. Hosted providers are only checked for 
 
 ### Execution service (built at startup; dispatched only with `AUTO_DISPATCH=1`)
 
-When `ACCESSPILOT_TESTBED_URL` is set (Compose sets `http://testbed:8800`), the gateway builds Disha's
-`ExecutionService` **once** at startup with `build_service_from_env(sink=platform.event_sink)`: Ramya's
+When `ACCESSPILOT_TESTBED_URL` is set (Compose sets `http://testbed:8800`), the gateway builds the
+`ExecutionService` **once** at startup with `build_service_from_env(sink=platform.event_sink)`: the Planning and Orchestration Layer's
 durable write journal + approval ledger (needs `DATABASE_URL`; otherwise startup fails, unless
 `ACCESSPILOT_ALLOW_IN_MEMORY=1` for dev) and the Redis sink. `/health/ready` gains
 `components.execution` (testbed reachable by TCP only; an HTTP probe would disturb its fault scenarios).
@@ -132,7 +132,7 @@ curl -s -H "Authorization: Bearer <token>" http://127.0.0.1:8000/api/v1/tasks/<t
 
 Tokens are HMAC-SHA256 signed (`v1.<claims>.<signature>`), expire after 8 h, and are never logged.
 Every task route checks ownership; another user's task returns **404** (not 403, so existence is
-not revealed). Ownership is in memory for now and moves to Ramya's `task.user_id` when it exists.
+not revealed). Ownership is in memory for now and moves to the task store's `task.user_id` when it exists.
 Verified in Docker: alice GET → 200, bob GET → 404.
 
 ## 5. WebSocket `/ws/session`
@@ -172,7 +172,7 @@ socket holds one Redis connection while blocked, fine for development but not tu
 | `ap:events:dead` | `EventConsumer` | humans: invalid or unsupported-version events |
 
 - **Publish** is at-least-once. If Redis is unavailable (0.5 s timeout), the event is queued in the
-  outbox and `PublishDeferred` is raised, so Disha's `ExecutionService` counts it in
+  outbox and `PublishDeferred` is raised, so the `ExecutionService` counts it in
   `publish_failures`. The gateway re-sends queued events every 2 s, **in order**.
 - **Consume**: dedupe per consumer group by `event_id`; acknowledge only after the handler
   succeeded; a handler error leaves the event pending for redelivery; a restarted consumer re-processes
@@ -182,7 +182,7 @@ socket holds one Redis connection while blocked, fine for development but not tu
 - Per-task order holds within a stream; run one consumer per group (or partition by task) if the
   handler depends on order.
 
-Plugging into the execution service (Disha):
+Plugging into the execution service (Execution and Verification Layer):
 
 ```python
 from services.gateway.events import RedisStreamSink, redis_from_env
@@ -194,7 +194,7 @@ service = ExecutionService(routers, RedisStreamSink(redis_from_env()))
 - Pool: `services/gateway/db.py` (psycopg 3 pool). Passwords are masked in logs (`accesspilot:***@`).
 - Migrations: Alembic in `infra/migrations/`, plain SQL. Compose runs them via the `migrate` service.
 - `0001_platform_events`: `platform.processed_event` (dedupe ledger), `platform.event_outbox`.
-- Ramya's task tables (`services/orchestrator/schema.sql`) are **not yet migrated**: waiting for
+- The Planning and Orchestration Layer's task tables (`services/orchestrator/schema.sql`) are **not yet migrated**: waiting for
   `user_id` on `task`. The approval table already matches `ApprovalChecker`. See `infra/migrations/README.md`.
 
 Manual commands (from repo root, on the host):
@@ -238,8 +238,8 @@ sent to the cloud.
 
 ## 11. Open items / handoff
 
-- **Ramya:** add `user_id` to `task`; then migration `0002` applies `schema.sql` unchanged. Gateway task
+- **Planning and Orchestration Layer:** add `user_id` to `task`; then migration `0002` applies `schema.sql` unchanged. Gateway task
   routes will then call the durable orchestrator instead of `MemoryTaskStore`.
-- **Revati:** in `openReconnectingSocket` `onopen`, send `auth` then `subscribe`; handle close codes above.
-- **Disha:** pass `RedisStreamSink(redis_from_env())` as the `EventSink`.
-- **All four:** review the `/health/ready` `components` addition and the shared `Dockerfile` changes.
+- **Accessible Client Layer:** in `openReconnectingSocket` `onopen`, send `auth` then `subscribe`; handle close codes above.
+- **Execution and Verification Layer:** pass `RedisStreamSink(redis_from_env())` as the `EventSink`.
+- **All layers:** review the `/health/ready` `components` addition and the shared `Dockerfile` changes.

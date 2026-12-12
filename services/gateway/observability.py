@@ -1,4 +1,4 @@
-"""Request IDs and log-safe access logging for the gateway (owner: Yukta).
+"""Request IDs and log-safe access logging for the gateway (Gateway and Platform Layer).
 
 Every request gets a correlation id: the caller's ``X-Request-ID`` if it is a short safe token,
 otherwise a new UUID. It is returned in the response header and available to code via

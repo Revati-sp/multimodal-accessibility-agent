@@ -1,6 +1,6 @@
 # Model routing: rules, providers and evaluation plan
 
-Owner: Yukta (`services/model_router/`). Code: `providers.py`, `router.py`. Tests:
+Component: Gateway and Platform Layer (`services/model_router/`). Code: `providers.py`, `router.py`. Tests:
 `tests/platform/test_model_router.py` (offline), `test_model_router_live.py` (opt-in).
 
 **No provider or model has been selected.** Section 5 is a single smoke request, not a result.
@@ -69,7 +69,7 @@ Exact model IDs, API versions and prices are recorded **on the day of the run**.
 prompts to improve the provider's products (Google's pricing page says so for Gemini's free tier,
 as read 2026-11-29), so the corpus must contain **synthetic data only**.
 
-**Corpus** (agree with Ramya; her intent/planner schemas are the targets):
+**Corpus** (agreed with the Planning and Orchestration Layer; its intent/planner schemas are the targets):
 
 1. Intent: ~50 short synthetic user utterances with gold labels (create/update reminder, pause, stop,
    correct, status, out-of-scope), including ambiguous and adversarial ones.
@@ -118,7 +118,7 @@ on the free tier, with 616 rate-limit waits; this is a service outage, not a mod
 
 **Errors (item level):**
 - Intent: Gemma and GPT-OSS both missed `i13`; GPT-OSS also missed `i22`. `i13` should be re-checked
-  against its gold label (corpus labels are still pending Ramya's review).
+  against its gold label (corpus labels are still pending review by the Planning and Orchestration Layer).
 - Plan, Gemma: `p13`, `p16`, `p18`. Every Gemma plan error included a **write without a prior read**, which the
   deterministic safety check rejects, so none of these plans would execute. `p13` and `p16` were correct in
   one of three repetitions, so repetitions were **not** fully identical at temperature 0 (23/25 items consistent).
@@ -152,3 +152,28 @@ object using its own field names, which validation would reject. One request eac
 | Local A | 2026-12-01 | `gemma4:e4b` (Ollama 0.40.19, prompt-only schema) | 22/25 plan items (3 rejected by safety check) | 49/50 intent items | 98 ms intent; 2.5 s plan | local resources | proposed default for private/local routing |
 | Cloud B | 2026-12-01 | `openai/gpt-oss-20b` (Groq, schema) | 21/25 plan items | 48/50 intent items | 377 ms intent; 0.67 s plan | free tier | proposed fallback for public content |
 | Cloud A | 2026-12-01 | `gemini-3.5-flash` | not measured (HTTP 503) | not measured | – | free tier | commercial baseline only |
+
+## 8. Planner integration (branch `feature/revati/llm-planner`; pending review by the Gateway and Platform Layer and the Planning and Orchestration Layer)
+
+With `MODEL_MODE=live`, `POST /api/v1/tasks` asks the router for a plan:
+`services/orchestrator/llm_planner.py` (`RouterPlannerModel`) calls
+`router.infer(role='planner', prompt, PLANNER_SCHEMA, privacy=PLANNER_PRIVACY, timeout_s=PLANNER_TIMEOUT_S)`.
+It is a thin adapter onto the planner's existing `ModelClient` interface, not a new client.
+
+- **Schema:** strict (all fields required, no extra properties). Steps use only the frozen action and
+  application enums. The only argument a model may send is `arguments.course` (string or null).
+- **Privacy:** `PLANNER_PRIVACY=private` (default) sends the instruction to local models only;
+  `public` lets the router try the hosted provider first.
+- **After the router**, `planner.generate` applies every deterministic rule: step limit, retries,
+  risk tiers, acyclic graph, known dependencies, and every write depending on a read, being at least
+  T1 and having a verify step (whose idempotency key is bound by the planner, never by the model).
+  A model `course` must be the course named in the instruction. Two named courses are refused
+  before any model is asked.
+- **Failure:** timeout, unavailable provider, refused routing, off-schema output or an unsafe plan
+  raise `PlannerError`. The gateway answers 422 with a reason code only (no model output), and no
+  task is stored, so nothing can be dispatched.
+- **Mock mode:** `MODEL_MODE=mock` keeps the deterministic planner, and no model is called.
+
+The system prompt is `PLANNER_SYSTEM` in `llm_planner.py`. It extends the evaluated `PLAN_SYSTEM`
+template with the `course` argument and has **not** been re-measured on the corpus (section 4).
+

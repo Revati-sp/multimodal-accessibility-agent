@@ -2,7 +2,7 @@
 
 Contract: ``executor.execute(ExecutionRequest)`` (docs/api-contracts.md). The router returns
 the last ``ExecutionResult`` plus the ``VerificationResult`` that decided it. It never sets a
-task COMPLETED; ``suggested_step_status`` is advisory for the orchestrator (Ramya).
+task COMPLETED; ``suggested_step_status`` is advisory for the orchestrator.
 
 Write algorithm (verify_writes=True, the default and only production mode):
   1. authorize (T0-T3 gate)                       -> NOT_AUTHORIZED, nothing journaled/sent

@@ -1,16 +1,16 @@
 # Database migrations (Alembic)
 
-Owner of tooling and execution: **Yukta**. Owner of task-domain table definitions: **Ramya**.
+Migration tooling and execution: **Gateway and Platform Layer**. Task-domain table definitions: **Planning and Orchestration Layer**.
 
-| Revision | Tables | Owner of meaning |
+| Revision | Tables | Defined by |
 |---|---|---|
-| `0001_platform_events` | `platform.processed_event`, `platform.event_outbox` | Yukta |
-| next (pending) | Ramya's task tables from `services/orchestrator/schema.sql` | Ramya |
+| `0001_platform_events` | `platform.processed_event`, `platform.event_outbox` | Gateway and Platform Layer |
+| next (pending) | task tables from `services/orchestrator/schema.sql` | Planning and Orchestration Layer |
 
-Ramya's tables are **not** migrated yet. One open item: `task` needs an owner `user_id` (for
-WebSocket scoping). Her `approval_grant` table (approval_id, arguments_digest, used_by_key) already
-matches `ApprovalChecker`. When `user_id` lands, Yukta adds a migration that applies her DDL
-unchanged; Ramya reviews it. Compose runs all migrations via the `migrate` service.
+The task tables are **not** migrated yet. One open item: `task` needs an owner `user_id` (for
+WebSocket scoping). Its `approval_grant` table (approval_id, arguments_digest, used_by_key) already
+matches `ApprovalChecker`. When `user_id` lands, the Gateway and Platform Layer adds a migration that applies that DDL
+unchanged, and the Planning and Orchestration Layer reviews it. Compose runs all migrations via the `migrate` service.
 
 ## Commands (repo root)
 

@@ -1,4 +1,4 @@
-"""Platform schema: event dedupe ledger and event outbox (owner: Yukta).
+"""Platform schema: event dedupe ledger and event outbox (Gateway and Platform Layer).
 
 Revision ID: 0001_platform_events
 Revises:

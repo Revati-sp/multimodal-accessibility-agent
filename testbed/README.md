@@ -1,4 +1,4 @@
-# Disha's controlled testbed (MOCK ONLY)
+# Controlled testbed (MOCK ONLY)
 
 A mock student portal and a mock calendar (REST API + HTML UI) that share **one authoritative
 state** (`testbed/state.py`), with seeded fault injection for scenarios S1–S8. Nothing here

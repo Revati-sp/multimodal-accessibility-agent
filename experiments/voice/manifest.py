@@ -43,7 +43,7 @@ CATEGORIES = (
 EXECUTION_PHASES = ('planning', 'executing', 'waiting_on_tool', 'speaking', 'verifying')
 TIMINGS = ('labelled', 'estimated')  # 'estimated' = computed (e.g. from energy), reported apart
 
-# Ramya's date resolver needs an IANA zone, which the plan's manifest example does not carry.
+# The date resolver (services/speech_intent/dates.py) needs an IANA zone, which the plan's manifest example does not carry.
 # A clip may give `timezone`; otherwise this default is used, recorded as such, and the
 # reference clock's UTC offset must match it on that date.
 DEFAULT_TIMEZONE = 'America/Los_Angeles'

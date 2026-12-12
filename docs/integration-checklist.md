@@ -15,7 +15,7 @@
 - `feat/disha-execution`: API/DOM adapters, verification, safety, recovery and testbed.
 - `feat/revati-accessibility`: accessible client, microphone, speech output and controls.
 
-Every person should implement against `shared/schemas.py` and mocked opposite-side components. No one independently designs new endpoint shapes or status names.
+Each layer implements against `shared/schemas.py` and mocked opposite-side components. No one independently designs new endpoint shapes or status names.
 
 ## Integration sequence
 

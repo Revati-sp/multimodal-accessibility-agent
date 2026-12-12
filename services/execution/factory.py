@@ -1,15 +1,15 @@
 """Builds a ready-to-use ``ExecutionService`` from its parts. MOCK TESTBED or Google TEST calendar only.
 
-The orchestrator (Ramya) and gateway (Yukta) call one of these instead of assembling routers,
+The orchestrator and the gateway call one of these instead of assembling routers,
 adapters and verifiers themselves:
 
     service = build_mock_service('http://127.0.0.1:8800', journal=..., approvals=..., sink=...)
     service = build_service_from_env(sink=platform.event_sink)
 
 Parts are injected, never invented:
-  journal   -> ``WriteIntentJournal``  (Ramya: ``services.orchestrator.write_journal.PostgresWriteJournal``)
-  approvals -> ``ApprovalChecker``     (Ramya: ``services.orchestrator.approvals.PostgresApprovalLedger``)
-  sink      -> ``EventSink``           (Yukta: ``services.gateway.events.RedisStreamSink``)
+  journal   -> ``WriteIntentJournal``  (orchestrator: ``services.orchestrator.write_journal.PostgresWriteJournal``)
+  approvals -> ``ApprovalChecker``     (orchestrator: ``services.orchestrator.approvals.PostgresApprovalLedger``)
+  sink      -> ``EventSink``           (gateway: ``services.gateway.events.RedisStreamSink``)
 
 Environment (``build_service_from_env``):
   ACCESSPILOT_TESTBED_URL          base URL of the mock portal + calendar testbed (required)

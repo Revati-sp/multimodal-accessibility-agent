@@ -408,7 +408,7 @@ def _undo_adapter(router: ExecutionRouter, step: TaskStep) -> ActionAdapter | No
 def orchestrator_reconcile_callback(service: ExecutionService,
                                     key_for: Callable[[str, TaskStep], str] | None = None
                                     ) -> Callable[[str, TaskStep, int], ReconcileReport]:
-    """The ``reconcile`` callback for the orchestrator's ``interrupt`` (Ramya).
+    """The ``reconcile`` callback for the orchestrator's ``interrupt``.
 
     Called as ``reconcile(task_id, step, plan_version)`` with the step as it was dispatched:
       * a VERIFIED write that a correction invalidated -> ``undo_obsolete_write`` (scoped undo)

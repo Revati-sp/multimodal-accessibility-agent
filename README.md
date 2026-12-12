@@ -62,17 +62,17 @@ Redis events · PostgreSQL · Docker
 
 Details: [`docs/architecture.md`](docs/architecture.md), [`docs/state-and-safety.md`](docs/state-and-safety.md).
 
-## Repository layout and owners
+## Repository layout
 
-| Path | Owner | What |
+| Path | Component | What |
 |---|---|---|
-| `frontend/` | Revati | React accessible client |
-| `services/gateway`, `services/model_router`, `infra/` | Yukta | Gateway, model router, Docker, migrations |
-| `services/speech_intent`, `services/orchestrator` | Ramya | Parsing, planner, task manager, correction |
-| `services/execution`, `services/verifier`, `services/recovery`, `testbed/` | Disha | Routes, verifier, mock portal + calendar |
-| `experiments/voice/` | Disha (harness), Ramya (M1), Yukta (E1), Revati (clips) | Voice evaluation |
-| `shared/` | **All four approve** | Frozen v1 contract |
-| `docs/`, `meetings/`, `research-docs/` | Team review | Design, runbooks, notes |
+| `frontend/` | Accessible Client Layer | React accessible client: voice input, keyboard input, screen-reader UI |
+| `services/gateway`, `services/model_router`, `infra/` | Gateway and Platform Layer | Authentication, HTTP API, WebSocket, database, Redis, model-router startup, Docker, migrations |
+| `services/speech_intent`, `services/orchestrator` | Planning and Orchestration Layer | Intent parsing, LLM planner, task state, plan validation, approvals, corrections, dispatch |
+| `services/execution`, `services/verifier`, `services/recovery` | Execution and Verification Layer | Execution adapters, API/DOM/GUI routing, write journal, recovery, independent verification |
+| `testbed/`, `experiments/` | Evaluation and Research Layer | Mock portal + calendar with seeded faults, experiments, metrics, model comparisons, user study |
+| `shared/` | Shared Contracts | Frozen v1 schemas; API and event contracts in `docs/` |
+| `docs/`, `meetings/`, `research-docs/` | Documentation | Design, runbooks, notes |
 
 ## Quick start
 
@@ -118,4 +118,4 @@ Voice runs need `faster-whisper` and `webrtcvad-wheels`; see [`experiments/voice
 
 ## Working in this repo
 
-Read [`CLAUDE.md`](CLAUDE.md) and your `team/<name>/CLAUDE.md` first. Work only in your owned folders. `shared/schemas.py`, `docs/api-contracts.md` and `docs/event-contracts.md` are frozen and need all four owners to approve a change. Never commit credentials, recordings or real user data.
+Read [`CLAUDE.md`](CLAUDE.md) and the `team/<layer>/CLAUDE.md` brief for the layer you are changing. Keep a change inside that layer's folders. `shared/schemas.py`, `docs/api-contracts.md` and `docs/event-contracts.md` are frozen Shared Contracts; a change needs review by every layer. Never commit credentials, recordings or real user data.

@@ -1,4 +1,4 @@
-# Event contract — Redis Streams and `/ws/session` (amendment A1, pending all-four review)
+# Event contract — Redis Streams and `/ws/session` (amendment A1, pending review by every layer)
 
 Typed schema: `TaskEvent` (`shared/schemas.py`). Mandatory fields: `schema_version`, `event_id`, `task_id`, `plan_version`, `kind`, `created_at`, `payload`.
 
@@ -16,7 +16,7 @@ Consumer rules: per-event deduplication by `event_id`; reject unsupported schema
 
 Publishing is at-least-once (a failed publish is queued and re-sent in order), so **every consumer must dedupe by `event_id`**. Consumers acknowledge only after successful processing.
 
-Payload conventions from the execution service (owner Disha, see `docs/execution-service.md`), listed here because the UI depends on them: only the event with `payload.final: true` decides a step's status; attempt events (`final: false`) and events with `handback: true` are progress/history notes only; `retry_safe: true` is the only signal that a retry may be offered.
+Payload conventions from the execution service (Execution and Verification Layer, see `docs/execution-service.md`), listed here because the UI depends on them: only the event with `payload.final: true` decides a step's status; attempt events (`final: false`) and events with `handback: true` are progress/history notes only; `retry_safe: true` is the only signal that a retry may be offered.
 
 ## `/ws/session` protocol (A1)
 

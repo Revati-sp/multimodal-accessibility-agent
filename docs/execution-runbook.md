@@ -1,11 +1,11 @@
-# Execution, verification and recovery runbook (Disha)
+# Execution, verification and recovery runbook (Execution and Verification Layer)
 
 **Status:** mock testbed + real-browser (Playwright) route are implemented and tested offline.
 A Google Calendar **test-account** adapter exists and is tested against an offline fake of the API;
 **it has not yet been run against real Google** (live test is opt-in and pending account setup:
 [google-calendar-setup.md](google-calendar-setup.md)). No real GUI-model execution exists.
 
-Status log and teammate handoffs: [execution-status.md](execution-status.md).
+Status log and handoffs to other layers: [execution-status.md](execution-status.md).
 
 ## Modules
 
@@ -24,7 +24,7 @@ Status log and teammate handoffs: [execution-status.md](execution-status.md).
 | `services/execution/router.py` | `ExecutionRouter`: authorize → journal → dispatch once → reconcile → maybe switch route |
 | `services/execution/service.py` | `ExecutionService`: entry point for the orchestrator; runs one step, handles `verify_calendar_event`, emits events ([execution-service.md](execution-service.md)) |
 | `services/execution/events.py` | `TaskEvent` mapping, `EventSink` interface, in-memory sink |
-| `services/execution/factory.py` | Builds the service from Ramya's journal/ledger, Yukta's sink and the adapters (`build_service_from_env`) |
+| `services/execution/factory.py` | Builds the service from the Planning and Orchestration Layer's journal/ledger, the Gateway and Platform Layer's event sink and the adapters (`build_service_from_env`) |
 | `services/execution/locks.py` | Per-key lock for the whole step: in-process, or PostgreSQL advisory lock across processes |
 | `testbed/form_post_adapter.py` | **Simulated** DOM route (HTTP form post, no browser); kept for fast offline tests |
 | `services/execution/adapters/dom_playwright.py` | Real-browser DOM route (Playwright/Chromium) for the mock calendar + portal, and a browser reader |
@@ -142,13 +142,13 @@ reconciliation use the browser reader; portal deadline read under S1/S3/S5.
 5. **Reconciliation**: VERIFIED → continue; ABSENT → resend with the same key or switch route;
    UNKNOWN → escalate, no resend, no route switch.
 
-## Interfaces needed from other owners
+## Interfaces needed from other layers
 
-- **Ramya (orchestrator):** a durable `WriteIntentJournal` (PostgreSQL) and an `ApprovalChecker`
+- **Planning and Orchestration Layer (orchestrator):** a durable `WriteIntentJournal` (PostgreSQL) and an `ApprovalChecker`
   backed by the real approval ledger. Until then, in-memory versions are used in tests only.
 - **Orchestrator** decides task status; this layer never sets a task `COMPLETED`.
 
-## Proposed contract amendments (not applied; need all-four review)
+## Proposed contract amendments (not applied; need review by every layer)
 
 1. `ExecutionRequest.approved: bool` cannot carry a bound approval. Proposal: add
    `approval_id: str | None` so the executor can look up the exact grant.

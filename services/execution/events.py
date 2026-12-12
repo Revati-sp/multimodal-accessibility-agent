@@ -59,7 +59,7 @@ FINAL_KIND = {
 
 
 class EventSink(Protocol):
-    """Where events go. Yukta's Redis Streams publisher implements this later."""
+    """Where events go. The gateway's Redis Streams publisher implements this."""
 
     def publish(self, event: TaskEvent) -> None: ...
 

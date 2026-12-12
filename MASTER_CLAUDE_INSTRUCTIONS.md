@@ -2,37 +2,37 @@
 
 **Version:** 1.0 | **Date:** 15 November 2026 | **Repository:** Existing GitHub repository (structure unknown)
 
-**Purpose:** One self-contained instruction file for Claude Code. It consolidates the exact instructions, architecture, shared API/event rules, and four team-specific briefs from the original AccessPilot project setup. It is a *development directive*, not evidence of completed integrations.
+**Purpose:** One self-contained instruction file for Claude Code. It consolidates the exact instructions, architecture, shared API/event rules, and four component briefs from the original AccessPilot project setup. It is a *development directive*, not evidence of completed integrations.
 
 ## How to use this file
 
 1. Download `AccessPilot_Claude_Code_Starter_Pack.zip` and extract it. Do not give Claude only this file without the repository: the starter's executable code and `shared/schemas.py` are needed.
 2. In the existing GitHub repository, first inspect current files and create an isolated `accesspilot/` folder or plan a reviewed non-destructive merge. **Never overwrite existing work without a diff and approval.**
-3. Place this file at the starter root as `MASTER_CLAUDE_INSTRUCTIONS.md`. Keep the original `CLAUDE.md` and the individual `team/<member>/CLAUDE.md` files.
-4. Give the **Coordinator Setup Prompt** below to Claude Code once, to audit/freeze contracts; then create four separate branches from the common contract commit. Each teammate gives their **Individual Launch Prompt** to their own Claude Code session.
+3. Place this file at the starter root as `MASTER_CLAUDE_INSTRUCTIONS.md`. Keep the original `CLAUDE.md` and the component `team/<layer>/CLAUDE.md` briefs.
+4. Give the **Coordinator Setup Prompt** below to Claude Code once, to audit/freeze contracts; then create one branch per layer from the common contract commit. Each layer's work starts its own Claude Code session with that layer's **Launch Prompt**.
 5. The sections copied below are the authoritative starting guidance **as packaged**, but if repo files have been intentionally revised by the team, stop and flag conflicts rather than silently overriding the current code.
 
 ## Coordinator Setup Prompt (run once, before parallel work)
 
-> You are the integration coordinator for AccessPilot AI. Inspect the entire repository and the existing AccessPilot starter. Read MASTER_CLAUDE_INSTRUCTIONS.md, CLAUDE.md, README.md, docs/architecture.md, docs/api-contracts.md, docs/event-contracts.md, docs/state-and-safety.md, docs/integration-checklist.md and shared/schemas.py. Do not immediately rewrite code. First report: existing repository topology, collisions with the starter, missing dependencies, the precise current test status, and discrepancies between prose contracts and actual Pydantic code. Propose a non-destructive merge plan and a schema freeze checklist. Identify exactly which files all four owners must approve. Only after approval, initialize or integrate the starter, run its tests, save the agreed contract as version 1.0.0, and generate four feature branch names. Do not claim live features are working merely because mocks pass. Never commit secrets or production account information.
+> You are the integration coordinator for AccessPilot AI. Inspect the entire repository and the existing AccessPilot starter. Read MASTER_CLAUDE_INSTRUCTIONS.md, CLAUDE.md, README.md, docs/architecture.md, docs/api-contracts.md, docs/event-contracts.md, docs/state-and-safety.md, docs/integration-checklist.md and shared/schemas.py. Do not immediately rewrite code. First report: existing repository topology, collisions with the starter, missing dependencies, the precise current test status, and discrepancies between prose contracts and actual Pydantic code. Propose a non-destructive merge plan and a schema freeze checklist. Identify exactly which Shared Contracts files need review by every layer. Only after approval, initialize or integrate the starter, run its tests, save the agreed contract as version 1.0.0, and generate four feature branch names. Do not claim live features are working merely because mocks pass. Never commit secrets or production account information.
 
-## Individual Launch Prompts (one per teammate)
+## Launch Prompts (one per layer)
 
-### Yukta
+### Gateway and Platform Layer
 
-> I am Yukta on the AccessPilot team. Read `MASTER_CLAUDE_INSTRUCTIONS.md`, root `CLAUDE.md`, `README.md`, the frozen `shared/schemas.py` and `docs/` contracts, and `team/yukta/CLAUDE.md`. Follow **only** the Yukta ownership instructions embedded below. Inventory the repository and identify the exact files you will change; outline interfaces, acceptance tests, and implementation stages before changing anything. Implement iteratively against mocks where peer modules are missing. Do not change frozen contracts or other owners' modules without a reviewed proposal. Run the relevant tests and report exact outputs, commits, open questions, and integration handoff. Never claim an integration that was only mocked.
+> I am working on the AccessPilot Gateway and Platform Layer. Read `MASTER_CLAUDE_INSTRUCTIONS.md`, root `CLAUDE.md`, `README.md`, the frozen `shared/schemas.py` and `docs/` contracts, and `team/gateway-platform/CLAUDE.md`. Follow **only** the Gateway and Platform Layer instructions embedded below. Inventory the repository and identify the exact files you will change; outline interfaces, acceptance tests, and implementation stages before changing anything. Implement iteratively against mocks where peer modules are missing. Do not change frozen contracts or other layers' modules without a reviewed proposal. Run the relevant tests and report exact outputs, commits, open questions, and integration handoff. Never claim an integration that was only mocked.
 
-### Ramya
+### Planning and Orchestration Layer
 
-> I am Ramya on the AccessPilot team. Read `MASTER_CLAUDE_INSTRUCTIONS.md`, root `CLAUDE.md`, `README.md`, the frozen `shared/schemas.py` and `docs/` contracts, and `team/ramya/CLAUDE.md`. Follow **only** the Ramya ownership instructions embedded below. Inventory the repository and identify the exact files you will change; outline interfaces, acceptance tests, and implementation stages before changing anything. Implement iteratively against mocks where peer modules are missing. Do not change frozen contracts or other owners' modules without a reviewed proposal. Run the relevant tests and report exact outputs, commits, open questions, and integration handoff. Never claim an integration that was only mocked.
+> I am working on the AccessPilot Planning and Orchestration Layer. Read `MASTER_CLAUDE_INSTRUCTIONS.md`, root `CLAUDE.md`, `README.md`, the frozen `shared/schemas.py` and `docs/` contracts, and `team/planning-orchestration/CLAUDE.md`. Follow **only** the Planning and Orchestration Layer instructions embedded below. Inventory the repository and identify the exact files you will change; outline interfaces, acceptance tests, and implementation stages before changing anything. Implement iteratively against mocks where peer modules are missing. Do not change frozen contracts or other layers' modules without a reviewed proposal. Run the relevant tests and report exact outputs, commits, open questions, and integration handoff. Never claim an integration that was only mocked.
 
-### Disha
+### Execution and Verification Layer
 
-> I am Disha on the AccessPilot team. Read `MASTER_CLAUDE_INSTRUCTIONS.md`, root `CLAUDE.md`, `README.md`, the frozen `shared/schemas.py` and `docs/` contracts, and `team/disha/CLAUDE.md`. Follow **only** the Disha ownership instructions embedded below. Inventory the repository and identify the exact files you will change; outline interfaces, acceptance tests, and implementation stages before changing anything. Implement iteratively against mocks where peer modules are missing. Do not change frozen contracts or other owners' modules without a reviewed proposal. Run the relevant tests and report exact outputs, commits, open questions, and integration handoff. Never claim an integration that was only mocked.
+> I am working on the AccessPilot Execution and Verification Layer. Read `MASTER_CLAUDE_INSTRUCTIONS.md`, root `CLAUDE.md`, `README.md`, the frozen `shared/schemas.py` and `docs/` contracts, and `team/execution-verification/CLAUDE.md`. Follow **only** the Execution and Verification Layer instructions embedded below. Inventory the repository and identify the exact files you will change; outline interfaces, acceptance tests, and implementation stages before changing anything. Implement iteratively against mocks where peer modules are missing. Do not change frozen contracts or other layers' modules without a reviewed proposal. Run the relevant tests and report exact outputs, commits, open questions, and integration handoff. Never claim an integration that was only mocked.
 
-### Revati
+### Accessible Client Layer
 
-> I am Revati on the AccessPilot team. Read `MASTER_CLAUDE_INSTRUCTIONS.md`, root `CLAUDE.md`, `README.md`, the frozen `shared/schemas.py` and `docs/` contracts, and `team/revati/CLAUDE.md`. Follow **only** the Revati ownership instructions embedded below. Inventory the repository and identify the exact files you will change; outline interfaces, acceptance tests, and implementation stages before changing anything. Implement iteratively against mocks where peer modules are missing. Do not change frozen contracts or other owners' modules without a reviewed proposal. Run the relevant tests and report exact outputs, commits, open questions, and integration handoff. Never claim an integration that was only mocked.
+> I am working on the AccessPilot Accessible Client Layer. Read `MASTER_CLAUDE_INSTRUCTIONS.md`, root `CLAUDE.md`, `README.md`, the frozen `shared/schemas.py` and `docs/` contracts, and `team/accessible-client/CLAUDE.md`. Follow **only** the Accessible Client Layer instructions embedded below. Inventory the repository and identify the exact files you will change; outline interfaces, acceptance tests, and implementation stages before changing anything. Implement iteratively against mocks where peer modules are missing. Do not change frozen contracts or other layers' modules without a reviewed proposal. Run the relevant tests and report exact outputs, commits, open questions, and integration handoff. Never claim an integration that was only mocked.
 
 ## First milestone and definition of done
 
@@ -42,15 +42,15 @@
 
 **Status distinction:** The original starter has an in-memory mock API, sample plan, mock execution adapter, static HTML preview, and 9 tests. Docker includes PostgreSQL and Redis services, but they are not yet wired to the domain logic. It has no working live cloud model, Google OAuth/Calendar integration, production browser agent, full speech stack, or React client. Treat all of these as work items, never as completed features.
 
-## File ownership and review
+## Components and review
 
-| Owner | Owned paths | Responsibilities |
+| Component | Paths | Responsibilities |
 |---|---|---|
-| Yukta | `services/gateway/`, `services/model_router/`, `infra/`, platform docs/tests | API gateway, event transport, model routing, Docker and auth infrastructure |
-| Ramya | `services/speech_intent/`, `services/orchestrator/`, associated docs/tests | STT/intent, structured planning, durable task state, correction/replanning |
-| Disha | `services/execution/`, `services/verifier/`, `services/recovery/`, `testbed/`, associated docs/tests | API/DOM/GUI adapters, verification, safe fallback, fault injection |
-| Revati | `frontend/` and frontend docs/tests | Accessible UI, mic/transcript, progress, confirmation, voice status |
-| All four | `shared/`, frozen API and event contracts | Changes by reviewed PR only |
+| Gateway and Platform Layer | `services/gateway/`, `services/model_router/`, `infra/`, platform docs/tests | API gateway, event transport, model routing, Docker and auth infrastructure |
+| Planning and Orchestration Layer | `services/speech_intent/`, `services/orchestrator/`, associated docs/tests | STT/intent, structured planning, durable task state, correction/replanning |
+| Execution and Verification Layer | `services/execution/`, `services/verifier/`, `services/recovery/`, `testbed/`, associated docs/tests | API/DOM/GUI adapters, verification, safe fallback, fault injection |
+| Accessible Client Layer | `frontend/` and frontend docs/tests | Accessible UI, mic/transcript, progress, confirmation, voice status |
+| Shared Contracts | `shared/`, frozen API and event contracts | Changes by reviewed PR only, reviewed by every layer |
 
 ## Build/test baseline
 
@@ -73,15 +73,15 @@ On Windows, use the platform-appropriate virtual environment activation command.
 
 # AccessPilot coding-agent rules (read first)
 
-1. Read `README.md`, `docs/architecture.md`, `docs/api-contracts.md`, `docs/state-and-safety.md`, `shared/schemas.py` and your assigned `team/<name>/CLAUDE.md` **before coding**.
-2. Stay within the assigned folders. `shared/schemas.py`, `docs/api-contracts.md`, and `docs/event-contracts.md` are frozen and require review by all four owners; raise a proposed change, do not silently edit.
-3. Use mock adapters and contract tests to develop without waiting for another team. Never invent a working downstream dependency.
+1. Read `README.md`, `docs/architecture.md`, `docs/api-contracts.md`, `docs/state-and-safety.md`, `shared/schemas.py` and the `team/<layer>/CLAUDE.md` brief for the layer you are changing **before coding**.
+2. Stay within the folders of the layer you are changing. `shared/schemas.py`, `docs/api-contracts.md`, and `docs/event-contracts.md` are frozen Shared Contracts and require review by every layer; raise a proposed change, do not silently edit.
+3. Use mock adapters and contract tests to develop without waiting for another layer. Never invent a working downstream dependency.
 4. Preserve safe behavior: API/DOM writes must have a journaled idempotency key, confirmation must be tied to task/step/plan-version, and unknown external effects cannot be blindly retried.
 5. Separate LLM suggestion from deterministic authorization, dispatch, verification and state transitions.
 6. Unit tests must run without cloud credentials. Add reproducible integration tests separately, skipped only when the reason is recorded.
 7. Do not commit credentials, real user data, recordings, screenshots, tokens or external-service cookies. Test with mock data and isolated test accounts.
 8. Start every session with: (a) code inventory; (b) exact files you plan to modify; (c) interfaces consumed/provided; (d) tests. Finish with test output, known gaps, and handoff details.
-9. No broad reformatting, moving files across owners, or edits to other teammates' modules.
+9. No broad reformatting, moving files across layers, or unreviewed edits to another layer's modules.
 10. Never label a mock demonstration as an end-to-end live agent.
 
 ---
@@ -98,8 +98,8 @@ On Windows, use the platform-appropriate virtual environment activation command.
 2. Back up or review your existing files. Copy the contents of this pack into a **new `accesspilot/` subdirectory** initially, or merge files carefully after comparing paths. **Do not blindly overwrite an existing README, app, compose file or CI configuration.** The exact existing repo layout was not supplied.
 3. Run `python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt && PYTHONPATH=. pytest -q` from the pack root.
 4. To start with Docker: `docker compose -f infra/compose.yaml up --build` from the pack root. Open `http://127.0.0.1:8000/docs`. Docker services PostgreSQL and Redis are provisioned but the API still uses in-memory mock state.
-5. Commit the shared contracts as version **1.0.0**. Four teammates then create branches from that commit and work **only in owned directories**. See `docs/integration-checklist.md`.
-6. Read `CLAUDE.md` (root) and the matching `team/<name>/CLAUDE.md` before asking a coding agent to edit files.
+5. Commit the shared contracts as version **1.0.0**. Each layer then branches from that commit and changes **only its own directories**. See `docs/integration-checklist.md`.
+6. Read `CLAUDE.md` (root) and the matching `team/<layer>/CLAUDE.md` before asking a coding agent to edit files.
 
 ## Local smoke test
 
@@ -110,15 +110,15 @@ curl -s -X POST http://127.0.0.1:8000/api/v1/tasks -H 'Content-Type: application
 
 The returned task is **not executed**. `task.created` means a MOCK task plan was generated. All task plans currently use the same deterministic sample three-step flow. The mock calendar can be exercised in unit tests; it is not wired to the HTTP gateway.
 
-## Folder ownership
+## Folders by component
 
-| Area | Owner | Initial status |
+| Area | Component | Initial status |
 |---|---|---|
-| `services/gateway`, `services/model_router`, `infra` | Yukta | Mock FastAPI gateway + Compose; live providers pending |
-| `services/speech_intent`, `services/orchestrator` | Ramya | Basic parsing + in-memory mock plan; ASR and persistence pending |
-| `services/execution`, `services/verifier`, `services/recovery`, `testbed` | Disha | Mock calendar + safe retry policy; live adapters pending |
-| `frontend` | Revati | Static mock accessibility UI; React production client pending |
-| `shared` | **All four approve** | Frozen v1 Pydantic models |
+| `services/gateway`, `services/model_router`, `infra` | Gateway and Platform Layer | Mock FastAPI gateway + Compose; live providers pending |
+| `services/speech_intent`, `services/orchestrator` | Planning and Orchestration Layer | Basic parsing + in-memory mock plan; ASR and persistence pending |
+| `services/execution`, `services/verifier`, `services/recovery`, `testbed` | Execution and Verification Layer | Mock calendar + safe retry policy; live adapters pending |
+| `frontend` | Accessible Client Layer | Static mock accessibility UI; React production client pending |
+| `shared` | **Shared Contracts: every layer approves** | Frozen v1 Pydantic models |
 | `docs` | Change by team review | Design contracts and decisions |
 
 ## Model selection (provisional)
@@ -144,20 +144,20 @@ Use a deterministic mock first. For bounded local intent, evaluate a small Qwen 
 First product is an accessible desktop web client handling a **controlled student portal → test Google Calendar** workflow. A user asks for an assignment reminder; the system reads a deadline, plans dependent steps, executes an authorized write, independently verifies the saved result, and can pause, correct or reconcile uncertain outcomes.
 
 ```text
-Voice/text client [Revati]
+Voice/text client [Accessible Client]
    | POST task, control commands / task event stream
-Gateway + model-provider facade [Yukta]
+Gateway + model-provider facade [Gateway and Platform]
    | validated TaskCreate / provider call
-Speech & intent + planner [Ramya]
+Speech & intent + planner [Planning and Orchestration]
    | Plan (DAG) / plan versions
-Durable task orchestrator + journal [Ramya]
+Durable task orchestrator + journal [Planning and Orchestration]
    | approved ExecutionRequest
-Execution router: API / Playwright DOM / optional GUI [Disha]
+Execution router: API / Playwright DOM / optional GUI [Execution and Verification]
    | ExecutionResult (not proof of completion)
-Verifier: read back external state [Disha]
+Verifier: read back external state [Execution and Verification]
    | VerificationResult
-Recovery reconciliation [Disha] --> state update [Ramya]
-   | only verified completion to UI [Revati]
+Recovery reconciliation [Execution and Verification] --> state update [Planning and Orchestration]
+   | only verified completion to UI [Accessible Client]
 ```
 
 **Manager/specialist design:** central orchestrator owns task lifetime and chooses which bounded specialist/tool to call. The planner is an LLM-backed specialist, not a permission authority. DOM execution is primarily deterministic Playwright, with optional model assistance only behind constrained actions. Verification and safety are deterministic where possible. The model router selects inference provider separately from the execution router choosing API/DOM/GUI.
@@ -219,7 +219,7 @@ Example controls:
 
 ## Internal typed operations
 
-`planner.generate(instruction, context) -> Plan` (Ramya); `executor.execute(ExecutionRequest) -> ExecutionResult` (Disha); `verifier.verify(ExecutionResult, expected_state) -> VerificationResult` (Disha); `orchestrator.apply_event(TaskEvent) -> TaskView` (Ramya); `model_router.infer(role,prompt,json_schema,privacy_policy) -> parsed_result` (Yukta, future extension).
+`planner.generate(instruction, context) -> Plan` (Planning and Orchestration Layer); `executor.execute(ExecutionRequest) -> ExecutionResult` (Execution and Verification Layer); `verifier.verify(ExecutionResult, expected_state) -> VerificationResult` (Execution and Verification Layer); `orchestrator.apply_event(TaskEvent) -> TaskView` (Planning and Orchestration Layer); `model_router.infer(role,prompt,json_schema,privacy_policy) -> parsed_result` (Gateway and Platform Layer, future extension).
 
 ## Data contract hard rules
 
@@ -285,25 +285,25 @@ Generate plan version n+1; compute changed constraints; preserve unaffected `VER
 
 # Part III — Feature Backlog (`docs/feature-backlog.md`)
 
-# Feature backlog and ownership
+# Feature backlog by component
 
-| Feature group | Priority | Owner | Acceptance outcome |
+| Feature group | Priority | Component | Acceptance outcome |
 |---|---|---|---|
-| Text+voice, accessible input/status | P0 | Revati (UI), Ramya (ASR) | transcribed/typed task matches intent; no-mouse navigation |
-| Intent, structured DAG planning | P0 | Ramya | valid plan/action allowlist, no dependency cycles |
-| Durable task state, audit journal | P0 | Ramya (+ Yukta DB infrastructure) | survives restart; plan versions maintained |
-| Gateway, auth, service/event infrastructure | P0 | Yukta | accessible APIs, contracts, authenticated event channel |
-| Portal DOM + Calendar API | P0 | Disha | read and write on controlled mock/test systems |
-| Verification and uncertain-write policy | P0 | Disha | no false done or blind duplicate write |
-| Pause/resume and approval | P0 | Ramya/Disha/Revati by interface | paused dispatch; scoped authorization |
-| Spoken mid-task correction and selective replan | P1 | Ramya + Revati | preserve unrelated verified steps |
-| API→DOM fallback + compensation | P1 | Disha | no duplicate writes under S4 and S7 |
-| Local/cloud model routing | P1 | Yukta | empirical quality/cost/latency trade-off |
-| Visual GUI real model | P2 | Disha | grounded supported-page benchmark |
-| Full duplex and mobile app | P2 | Ramya/Revati | separately evaluated after MVP |
-| Kubernetes/production observability | P2 | Yukta | only after measurable need |
+| Text+voice, accessible input/status | P0 | Accessible Client Layer (UI), Planning and Orchestration Layer (ASR) | transcribed/typed task matches intent; no-mouse navigation |
+| Intent, structured DAG planning | P0 | Planning and Orchestration Layer | valid plan/action allowlist, no dependency cycles |
+| Durable task state, audit journal | P0 | Planning and Orchestration Layer (+ Gateway and Platform Layer DB infrastructure) | survives restart; plan versions maintained |
+| Gateway, auth, service/event infrastructure | P0 | Gateway and Platform Layer | accessible APIs, contracts, authenticated event channel |
+| Portal DOM + Calendar API | P0 | Execution and Verification Layer | read and write on controlled mock/test systems |
+| Verification and uncertain-write policy | P0 | Execution and Verification Layer | no false done or blind duplicate write |
+| Pause/resume and approval | P0 | Planning and Orchestration Layer, Execution and Verification Layer and Accessible Client Layer, each through its interface | paused dispatch; scoped authorization |
+| Spoken mid-task correction and selective replan | P1 | Planning and Orchestration Layer + Accessible Client Layer | preserve unrelated verified steps |
+| API→DOM fallback + compensation | P1 | Execution and Verification Layer | no duplicate writes under S4 and S7 |
+| Local/cloud model routing | P1 | Gateway and Platform Layer | empirical quality/cost/latency trade-off |
+| Visual GUI real model | P2 | Execution and Verification Layer | grounded supported-page benchmark |
+| Full duplex and mobile app | P2 | Planning and Orchestration Layer / Accessible Client Layer | separately evaluated after MVP |
+| Kubernetes/production observability | P2 | Gateway and Platform Layer | only after measurable need |
 
-Definitions: P0 means minimal integrated demo; P1 research differentiators; P2 stretch. This is the **proposed** final split for team approval, not evidence of work already completed.
+Definitions: P0 means minimal integrated demo; P1 research differentiators; P2 stretch. This is the **proposed** split by component, not evidence of work already completed.
 
 ---
 
@@ -345,7 +345,7 @@ Candidates: local bounded intent via Qwen/Gemma in Ollama; cloud planner via two
 - `feat/disha-execution`: API/DOM adapters, verification, safety, recovery and testbed.
 - `feat/revati-accessibility`: accessible client, microphone, speech output and controls.
 
-Every person should implement against `shared/schemas.py` and mocked opposite-side components. No one independently designs new endpoint shapes or status names.
+Each layer implements against `shared/schemas.py` and mocked opposite-side components. No one independently designs new endpoint shapes or status names.
 
 ## Integration sequence
 
@@ -397,18 +397,18 @@ Current starter includes nine Python tests for contracts, gateway mock endpoints
 
 ---
 
-# Part IV — Yukta Claude Code Instructions (`team/yukta/CLAUDE.md`)
+# Part IV — Gateway and Platform Layer Claude Code Instructions (`team/gateway-platform/CLAUDE.md`)
 
-# Yukta — Platform, Gateway, Deployment, Model Router
+# Gateway and Platform Layer — Platform, Gateway, Deployment, Model Router
 
-You own: `services/gateway/`, `services/model_router/`, `infra/`, Docker root files with coordinated review, and platform-oriented tests. **Do not implement other owners' business logic.**
+This layer covers `services/gateway/`, `services/model_router/`, `infra/`, Docker root files with coordinated review, and platform-oriented tests. **Do not implement other layers' business logic.**
 
 ## Goal
 Build the stable communication and deployment layer for AccessPilot: FastAPI public gateway, PostgreSQL persistence infrastructure, Redis Streams event transport, provider-neutral inference, development-safe auth, service metrics and Docker Compose orchestration. Start with the existing mock gateway and upgrade incrementally. **The current Compose starts Postgres/Redis but nothing uses them yet**; fixing that with tests is part of your work.
 
 ## Exact deliverables
 
-1. Add DB connection pooling, Alembic migration tooling and table access abstractions with a documented owner boundary. Ramya owns task domain tables/models; you own DB infra and migration execution, not task state semantics.
+1. Add DB connection pooling, Alembic migration tooling and table access abstractions with a documented boundary. The Planning and Orchestration Layer defines task-domain tables/models; this layer provides DB infrastructure and migration execution, not task state semantics.
 2. Add Redis Streams `publish(event: TaskEvent)` and idempotent `consume(...)` adapters. Ensure event ID dedup and at-least-once delivery semantics; consumers must acknowledge only after successful processing.
 3. Implement FastAPI proxy/delegation for TaskCreate, TaskView, interrupts, approval decisions and journal; do not put planning/execution inside gateway. Include authenticated user scope and correlation IDs.
 4. Implement WebSocket `/ws/session` with authenticated subscriptions scoped to the right task/user, reconnection behavior and event-schema validation. Never leak other users' events.
@@ -419,7 +419,7 @@ Build the stable communication and deployment layer for AccessPilot: FastAPI pub
 
 ## Integration contracts
 
-Consume and return Pydantic v1.0.0 frozen schemas, not ad hoc dicts. Gateway HTTP endpoints are listed in `docs/api-contracts.md`. `TaskEvent` in `shared/schemas.py` is the only event envelope. Auth decisions cannot come from arbitrary frontend `user_id` fields. Integrate with Ramya's durable task service and Disha's execution service only through their reviewed interfaces.
+Consume and return Pydantic v1.0.0 frozen schemas, not ad hoc dicts. Gateway HTTP endpoints are listed in `docs/api-contracts.md`. `TaskEvent` in `shared/schemas.py` is the only event envelope. Auth decisions cannot come from arbitrary frontend `user_id` fields. Integrate with the Planning and Orchestration Layer's durable task service and the Execution and Verification Layer's execution service only through their reviewed interfaces.
 
 ## Tests and acceptance
 
@@ -439,19 +439,19 @@ Compare two current cloud structured-output models on **the same** task corpus, 
 
 1. Inspect existing repository; read root `CLAUDE.md`, `docs/architecture.md`, `docs/api-contracts.md`, `docs/event-contracts.md`, `docs/state-and-safety.md`, `shared/schemas.py`, and your team instructions.
 2. Produce a concise inventory, a file-level implementation plan, API assumptions, and proposed tests BEFORE modifying files.
-3. Never modify `shared/` contracts or another teammate's ownership folder directly. Make a change proposal if the frozen schema is insufficient.
+3. Never modify `shared/` contracts or another layer's folders directly. Make a change proposal if the frozen schema is insufficient.
 4. Implement against mock other services first, then swap to the real service under the exact same contract.
 5. Never report a mock output as a live integration result. Keep external credentials out of Git and CI.
-6. Run `PYTHONPATH=. pytest -q` and any owner-specific tests, then report exact results, unimplemented items, files changed, and integration needs.
-7. Commit incremental changes on your own branch, open a PR, and request the relevant cross-team reviewer.
+6. Run `PYTHONPATH=. pytest -q` and the layer's own tests, then report exact results, unimplemented items, files changed, and integration needs.
+7. Commit incremental changes on a feature branch, open a PR, and request review from every layer the change touches.
 
 ---
 
-# Part IV — Ramya Claude Code Instructions (`team/ramya/CLAUDE.md`)
+# Part IV — Planning and Orchestration Layer Claude Code Instructions (`team/planning-orchestration/CLAUDE.md`)
 
-# Ramya — Speech/Intent, Planning, Durable Task Orchestration
+# Planning and Orchestration Layer — Speech/Intent, Planning, Durable Task Orchestration
 
-You own: `services/speech_intent/`, `services/orchestrator/` and their tests/docs. You may propose but must not modify frozen shared schemas, gateway routes, frontend, or Disha's execution modules.
+This layer covers `services/speech_intent/`, `services/orchestrator/` and their tests/docs. Propose, but do not make, changes to frozen shared schemas, gateway routes, the frontend, or the Execution and Verification Layer's modules.
 
 ## Goal
 Build the dependable control layer: turn text or speech into an allowable dependency plan, save durable state, dispatch only safe eligible steps, and support pause/stop/resume and corrected instructions with selective replanning.
@@ -460,16 +460,16 @@ Build the dependable control layer: turn text or speech into an allowable depend
 
 1. Implement text intent classification for CREATE_TASK, PAUSE, RESUME, STOP, STATUS, CORRECT, APPROVE and REJECT. Distinguish an utterance for conversational speech from control of an existing task. ASR adapter: local faster-whisper or configurable backend, with mock transcript input for tests.
 2. Extract and normalize dates/times/timezones, remind offsets, source application and ambiguity. Never assume relative dates without an explicit reference clock and timezone.
-3. Implement a planner agent using Yukta's model-provider interface. Require `Plan` schema validation, restricted action names, argument validation, dependency cycle checks, sensible limits on step count and retry count. Mock planner must be deterministic.
-4. Convert in-memory sample store to durable PostgreSQL-backed task, plan-version, step, step-dependency and journal storage, coordinating migration boundaries with Yukta. State changes and journal append must be atomic.
+3. Implement a planner agent using the model router's provider interface. Require `Plan` schema validation, restricted action names, argument validation, dependency cycle checks, sensible limits on step count and retry count. Mock planner must be deterministic.
+4. Convert in-memory sample store to durable PostgreSQL-backed task, plan-version, step, step-dependency and journal storage, coordinating migration boundaries with the Gateway and Platform Layer. State changes and journal append must be atomic.
 5. Implement dispatch scheduler that fires only when dependencies are VERIFIED, approvals are bound, user has not paused/cancelled, and no stale plan version can execute. Reconcile in-flight writes on pause/cancel.
-6. Implement CORRECT flow: build plan version N+1; compute constraint delta; preserve unrelated verified steps; invalidate only affected descendants; delegate already-issued side effects to Disha's reconciliation/compensation interface before modifying.
+6. Implement CORRECT flow: build plan version N+1; compute constraint delta; preserve unrelated verified steps; invalidate only affected descendants; delegate already-issued side effects to the Execution and Verification Layer's reconciliation/compensation interface before modifying.
 7. Implement `STATUS` summary grounded in task state and evidence, never an LLM-generated claim of completion. Expose an accessible concise summary to gateway and frontend.
 8. Provide exact state-transition chart and failure semantics in `docs/orchestrator-runbook.md`.
 
 ## Integration contracts
 
-`POST /api/v1/tasks` and `/interrupt` are gateway-facing, but orchestration domain logic is yours. An execution request is `ExecutionRequest`; results are `ExecutionResult` plus `VerificationResult`. Model inference must go via Yukta's facade; do not hardwire a provider. Do not directly call a calendar or browser from the planner.
+`POST /api/v1/tasks` and `/interrupt` are gateway-facing, but orchestration domain logic belongs to this layer. An execution request is `ExecutionRequest`; results are `ExecutionResult` plus `VerificationResult`. Model inference must go through the model router; do not hardwire a provider. Do not directly call a calendar or browser from the planner.
 
 ## Tests and acceptance
 
@@ -489,19 +489,19 @@ Compare naive restart-on-correction with dependency-aware selective replanning u
 
 1. Inspect existing repository; read root `CLAUDE.md`, `docs/architecture.md`, `docs/api-contracts.md`, `docs/event-contracts.md`, `docs/state-and-safety.md`, `shared/schemas.py`, and your team instructions.
 2. Produce a concise inventory, a file-level implementation plan, API assumptions, and proposed tests BEFORE modifying files.
-3. Never modify `shared/` contracts or another teammate's ownership folder directly. Make a change proposal if the frozen schema is insufficient.
+3. Never modify `shared/` contracts or another layer's folders directly. Make a change proposal if the frozen schema is insufficient.
 4. Implement against mock other services first, then swap to the real service under the exact same contract.
 5. Never report a mock output as a live integration result. Keep external credentials out of Git and CI.
-6. Run `PYTHONPATH=. pytest -q` and any owner-specific tests, then report exact results, unimplemented items, files changed, and integration needs.
-7. Commit incremental changes on your own branch, open a PR, and request the relevant cross-team reviewer.
+6. Run `PYTHONPATH=. pytest -q` and the layer's own tests, then report exact results, unimplemented items, files changed, and integration needs.
+7. Commit incremental changes on a feature branch, open a PR, and request review from every layer the change touches.
 
 ---
 
-# Part IV — Disha Claude Code Instructions (`team/disha/CLAUDE.md`)
+# Part IV — Execution and Verification Layer Claude Code Instructions (`team/execution-verification/CLAUDE.md`)
 
-# Disha — Execution Router, Verifier, Recovery, Fault Testbed
+# Execution and Verification Layer — Execution Router, Verifier, Recovery, Fault Testbed
 
-You own: `services/execution/`, `services/verifier/`, `services/recovery/`, `testbed/` and relevant tests/docs. You must not edit the orchestrator, frontend, gateway or frozen schemas.
+This layer covers `services/execution/`, `services/verifier/`, `services/recovery/` and relevant tests/docs, and builds the fault `testbed/` used by the Evaluation and Research Layer. Do not edit the orchestrator, frontend, gateway or frozen schemas.
 
 ## Goal
 Implement bounded authorized API and browser actions, verify actual outcomes separately, and reconcile uncertain writes before any retry or fallback. Fix the partial-side-effect problem identified in the earlier S4 mock evaluation.
@@ -521,7 +521,7 @@ Implement bounded authorized API and browser actions, verify actual outcomes sep
 
 ## Integration contracts
 
-Only accept `ExecutionRequest` validated against shared schemas and authenticated/authorized orchestration state. Return `ExecutionResult` and `VerificationResult`; mark UNVERIFIED external effects UNCERTAIN. Disha's service does not set the entire task COMPLETED; Ramya orchestrator owns that state.
+Only accept `ExecutionRequest` validated against shared schemas and authenticated/authorized orchestration state. Return `ExecutionResult` and `VerificationResult`; mark UNVERIFIED external effects UNCERTAIN. The execution service does not set the entire task COMPLETED; that state belongs to the Planning and Orchestration Layer.
 
 ## Tests and acceptance
 
@@ -540,19 +540,19 @@ Assess whether the additional independent verifier reduces false success and dup
 
 1. Inspect existing repository; read root `CLAUDE.md`, `docs/architecture.md`, `docs/api-contracts.md`, `docs/event-contracts.md`, `docs/state-and-safety.md`, `shared/schemas.py`, and your team instructions.
 2. Produce a concise inventory, a file-level implementation plan, API assumptions, and proposed tests BEFORE modifying files.
-3. Never modify `shared/` contracts or another teammate's ownership folder directly. Make a change proposal if the frozen schema is insufficient.
+3. Never modify `shared/` contracts or another layer's folders directly. Make a change proposal if the frozen schema is insufficient.
 4. Implement against mock other services first, then swap to the real service under the exact same contract.
 5. Never report a mock output as a live integration result. Keep external credentials out of Git and CI.
-6. Run `PYTHONPATH=. pytest -q` and any owner-specific tests, then report exact results, unimplemented items, files changed, and integration needs.
-7. Commit incremental changes on your own branch, open a PR, and request the relevant cross-team reviewer.
+6. Run `PYTHONPATH=. pytest -q` and the layer's own tests, then report exact results, unimplemented items, files changed, and integration needs.
+7. Commit incremental changes on a feature branch, open a PR, and request review from every layer the change touches.
 
 ---
 
-# Part IV — Revati Claude Code Instructions (`team/revati/CLAUDE.md`)
+# Part IV — Accessible Client Layer Claude Code Instructions (`team/accessible-client/CLAUDE.md`)
 
-# Revati — Accessible Frontend, Voice Experience, Approval UX
+# Accessible Client Layer — Frontend, Voice Experience, Approval UX
 
-You own: `frontend/` and frontend-specific docs/tests. Do not edit backend modules or frozen schemas.
+This layer covers `frontend/` and frontend-specific docs/tests. Do not edit backend modules or frozen schemas.
 
 ## Goal
 Make AccessPilot usable through keyboard, speech, and screen readers; show truthful task state, interruptions, approval choices, uncertainty and audit history. Current `frontend/index.html` is deliberately a disconnected static design mock; replace it with a real accessible React + TypeScript application.
@@ -591,11 +591,11 @@ Design an accessible test protocol measuring independent task completion, interv
 
 1. Inspect existing repository; read root `CLAUDE.md`, `docs/architecture.md`, `docs/api-contracts.md`, `docs/event-contracts.md`, `docs/state-and-safety.md`, `shared/schemas.py`, and your team instructions.
 2. Produce a concise inventory, a file-level implementation plan, API assumptions, and proposed tests BEFORE modifying files.
-3. Never modify `shared/` contracts or another teammate's ownership folder directly. Make a change proposal if the frozen schema is insufficient.
+3. Never modify `shared/` contracts or another layer's folders directly. Make a change proposal if the frozen schema is insufficient.
 4. Implement against mock other services first, then swap to the real service under the exact same contract.
 5. Never report a mock output as a live integration result. Keep external credentials out of Git and CI.
-6. Run `PYTHONPATH=. pytest -q` and any owner-specific tests, then report exact results, unimplemented items, files changed, and integration needs.
-7. Commit incremental changes on your own branch, open a PR, and request the relevant cross-team reviewer.
+6. Run `PYTHONPATH=. pytest -q` and the layer's own tests, then report exact results, unimplemented items, files changed, and integration needs.
+7. Commit incremental changes on a feature branch, open a PR, and request review from every layer the change touches.
 
 ---
 

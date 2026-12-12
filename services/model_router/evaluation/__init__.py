@@ -1,1 +1,1 @@
-"""Model-selection experiment (owner: Yukta). Synthetic corpus only; see README.md."""
+"""Model-selection experiment (Gateway and Platform Layer). Synthetic corpus only; see README.md."""

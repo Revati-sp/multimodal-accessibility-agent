@@ -1,7 +1,7 @@
 """Write-intent journal: persist intent + stable idempotency key BEFORE any external write.
 
 Uncertain-write protocol step 1 (docs/state-and-safety.md). The durable PostgreSQL journal
-is owned by the orchestrator (Ramya) on Yukta's DB infrastructure; this module defines the
+belongs to the orchestrator and runs on the gateway's DB infrastructure; this module defines the
 ``WriteIntentJournal`` interface the executor needs and an in-memory implementation for
 tests and offline development. The in-memory version does NOT survive restart.
 """

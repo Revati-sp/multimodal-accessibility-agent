@@ -1,4 +1,4 @@
-"""Check that a teammate's system plugs into the evaluator, on a few clips, before the real run.
+"""Check that a voice system plugs into the evaluator, on a few clips, before the real run.
 
     PYTHONPATH=. python -m experiments.voice.eval.check_system M1 \\
         --manifest experiments/voice/manifests/pilot.jsonl --limit 5

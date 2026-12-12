@@ -1,1 +1,1 @@
-"""Independent verification of external effects. Owner: Disha."""
+"""Independent verification of external effects (Execution and Verification Layer)."""

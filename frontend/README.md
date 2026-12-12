@@ -1,4 +1,4 @@
-# AccessPilot frontend (Revati)
+# AccessPilot frontend (Accessible Client Layer)
 
 Accessible React + TypeScript client for AccessPilot. It mirrors the **frozen v1 contracts, schema `1.0.0`** (`shared/schemas.py`, `docs/api-contracts.md`, `docs/event-contracts.md`). The backend is the authority for task state, approval, execution, verification and completion. The client never marks anything done by itself.
 
@@ -71,7 +71,7 @@ The banner reports what `/health/ready` says. Today that is `mode "mock", storag
 | Pause / resume / stop / correct / status | Implemented (mock) | Used directly; shows backend confirmation or 409/422 |
 | Step execution and verification | Not wired to the gateway (tasks stay `CREATED`) | Progress only moves in demo mode |
 | Approval `POST /confirmations/{step_id}` | Records the decision (bound to user, task, step, plan version, expiry) and returns the TaskView; does not execute | 501 is shown honestly. On success the page re-reads the task and waits for the backend's next state |
-| `WS /ws/session` | Implemented (needs Redis). With a real Redis it currently closes with 4503 after 0.5 s idle (read-timeout bug, reported to Yukta); no events are published yet | Auth + subscribe protocol; 4401/4404/4400/4429/4503 handled; falls back to polling |
+| `WS /ws/session` | Implemented (needs Redis). With a real Redis it currently closes with 4503 after 0.5 s idle (read-timeout bug, reported to the Gateway and Platform Layer); no events are published yet | Auth + subscribe protocol; 4401/4404/4400/4429/4503 handled; falls back to polling |
 | Auth | Dev tokens (`APP_ENV=dev`), `AUTH_MODE=optional` by default | Optional dev token via `VITE_DEV_AUTH_USER`; 401 shown as “Sign-in needed” |
 | Task listing | No endpoint | History shows only tasks from this browser tab |
 | CORS | None | Vite dev proxy; production must be served same-origin or CORS added |
@@ -88,7 +88,7 @@ The banner reports what `/health/ready` says. Today that is `mode "mock", storag
 - The approval dialog focuses its heading. Escape closes it, and focus returns to the opener.
 - Visible 3px focus ring, 44px minimum targets, AA-contrast tokens, dark mode, `prefers-reduced-motion`, forced colours and a layout that works at phone width.
 - Voice input is progressive. It explains the microphone permission before asking. The transcript always goes into an editable field and is never auto-submitted. Typing always works.
-- **Voice or typed commands while a task runs** (Task Progress → Controls). The phrases match Ramya's `services/speech_intent/intent.py`.
+- **Voice or typed commands while a task runs** (Task Progress → Controls). The phrases match `services/speech_intent/intent.py`.
   - Pause, stop, resume and “what happened” act immediately; speech output stops first.
   - Approve and reject only open the approval review. A correction (“actually …”) opens the correction form pre-filled for checking. Nothing that needs review is acted on blind.
 - **Human takeover** for risk-tier T3 steps (passwords, CAPTCHA): the page explains what to do, has no password field, and resumes only through the backend. AccessPilot never enters credentials or bypasses a CAPTCHA.
@@ -129,8 +129,8 @@ docs/               accessibility-test-report.md, integration-handoff.md, contra
 
 ## Integration expectations
 
-- **Yukta (gateway/platform):** CORS or same-origin serving; add a WebSocket library (`websockets` or `uvicorn[standard]`) to the gateway requirements so `/ws/session` works outside TestClient; optionally a task-listing endpoint.
-- **Ramya (orchestrator/ASR):** keep `src/speech/voiceCommands.ts` in step with `intent.py` (same phrase table); emit the events in `docs/integration-handoff.md` with the proposed payload keys, and journal entries with `created_at`/`plan_version`/`step_id`. Replace `createBrowserSpeechAdapter` with an ASR adapter implementing `SpeechInputAdapter`. Do not reset `UNCERTAIN` steps to `PENDING` on correction.
-- **Disha (execution/verification):** report `route`, `outcome`, `evidence` and `verification` per step, and `reason` for uncertain results.
+- **Gateway and Platform Layer:** CORS or same-origin serving; add a WebSocket library (`websockets` or `uvicorn[standard]`) to the gateway requirements so `/ws/session` works outside TestClient; optionally a task-listing endpoint.
+- **Planning and Orchestration Layer (orchestrator/ASR):** keep `src/speech/voiceCommands.ts` in step with `intent.py` (same phrase table); emit the events in `docs/integration-handoff.md` with the proposed payload keys, and journal entries with `created_at`/`plan_version`/`step_id`. Replace `createBrowserSpeechAdapter` with an ASR adapter implementing `SpeechInputAdapter`. Do not reset `UNCERTAIN` steps to `PENDING` on correction.
+- **Execution and Verification Layer:** report `route`, `outcome`, `evidence` and `verification` per step, and `reason` for uncertain results.
 
 Details: [`docs/integration-handoff.md`](docs/integration-handoff.md).

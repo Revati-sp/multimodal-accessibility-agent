@@ -2,7 +2,7 @@
 
 Scope: `services/execution/`, `services/verifier/`, `services/recovery/`, `testbed/` and their
 tests/docs. Branch `feat/disha-execution`. Newest entry first. Each entry says what is **done**,
-what is **mock vs real**, and what **teammates need to do** to plug in.
+what is **mock vs real**, and what **other layers need to do** to plug in.
 
 Everything below runs against the mock testbed or offline fakes. **Nothing here is a live
 end-to-end agent**, and nothing has been run against real Google Calendar yet.
@@ -20,17 +20,17 @@ Test command: `PYTHONPATH=. pytest -q -rs`. Last run (2026-11-30, merged `main` 
   router no longer raises; it sends nothing, reads back once and returns VERIFIED or ESCALATED.
   Any unexpected error inside execution is returned as ESCALATED with a final event, never raised.
 - **Duplicate send across processes fixed:** two processes running the same write at once both
-  sent it with Ramya's `PostgresWriteJournal` (reproduced on a local database: 2 events). The
+  sent it with the orchestrator's `PostgresWriteJournal` (reproduced on a local database: 2 events). The
   service now holds a per-key lock for the whole step; across processes a PostgreSQL advisory
   lock (`locks.py`). Race test: 1 send, passed 20/20 runs.
-- **Wiring:** `factory.build_service_from_env(sink=...)` builds the service from Ramya's
-  PostgreSQL journal and ledger, Yukta's sink and the testbed adapters (refuses to start without
+- **Wiring:** `factory.build_service_from_env(sink=...)` builds the service from the orchestrator's
+  PostgreSQL journal and ledger, the gateway's event sink and the testbed adapters (refuses to start without
   a durable journal unless dev in-memory mode is set).
-- **Hand-back for pause/stop/correction:** `orchestrator_reconcile_callback(service)` for Ramya's
+- **Hand-back for pause/stop/correction:** `orchestrator_reconcile_callback(service)` for the orchestrator's
   `interrupt`. Running writes are only checked (never undone); verified writes made obsolete by a
   correction are undone and the undo confirmed by read-back.
-- **Tested together:** Ramya's journal (4 scenarios, restart, race, undo), Yukta's
-  `RedisStreamSink` on fakeredis (events in order), Ramya's orchestrator end to end (pause →
+- **Tested together:** the orchestrator's journal (4 scenarios, restart, race, undo), the gateway's
+  `RedisStreamSink` on fakeredis (events in order), the orchestrator end to end (pause →
   date correction → obsolete event undone).
 - Stage 5 results re-checked: all 400 trial outcomes unchanged.
 
@@ -66,24 +66,24 @@ Details: [execution-runbook.md](execution-runbook.md).
 
 ---
 
-## What teammates need to do (updated 2026-11-30)
+## What other layers need to do (updated 2026-11-30)
 
-### Ramya (orchestrator)
+### Planning and Orchestration Layer
 1. Pass `orchestrator_reconcile_callback(service)` as `reconcile` to `interrupt` (PAUSE, STOP, CORRECT).
 2. Done already: calling the service, stable keys, verify-step key, durable journal and ledger.
 
-### Yukta (platform)
+### Gateway and Platform Layer
 1. Build the service once at startup with `build_service_from_env(sink=platform.event_sink)` and
    give it to the orchestrator's dispatch. Nothing calls the service from the gateway yet.
 2. Set `ACCESSPILOT_TESTBED_URL` (and `DATABASE_URL`) in Compose; run the testbed as a service.
 3. Done already: Redis sink (tested with the service), `/ws/session`, migrations.
 
-### Revati (frontend)
+### Accessible Client Layer
 1. Ignore events with `payload.handback: true` for step status (they are `final: false` notes
    that a write was checked or undone after a pause/correction); optionally show them in history.
 2. Everything else unchanged: decide a step only from its final event.
 
-### All four (contract review; not applied)
+### All layers (Shared Contracts review; not applied)
 1. Add `approval_id` to `ExecutionRequest` (a bool cannot carry a bound approval).
 2. No `delete_calendar_event` in the allowlist (compensation stays internal to recovery).
 3. Add `step.failed` and `step.blocked` event kinds (today: `step.executed` / `task.updated` with

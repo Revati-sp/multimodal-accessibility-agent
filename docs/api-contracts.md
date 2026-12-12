@@ -1,4 +1,4 @@
-# HTTP API and service contracts — frozen v1 (amendment A1, pending all-four review)
+# HTTP API and service contracts — frozen v1 (amendment A1, pending review by every layer)
 
 All paths are relative to the gateway; all payloads are JSON and validated with `shared/schemas.py`. HTTP responses use standard errors with `{ "detail": "..." }`. Internal service communications may use HTTP or typed in-process adapters as long as they preserve these schemas. Tasks still run against the MOCK testbed / mock plans only; no live calendar write is wired.
 
@@ -44,7 +44,7 @@ Example controls:
 
 ## Internal typed operations
 
-`planner.generate(instruction, context) -> Plan` (Ramya); `executor.execute(ExecutionRequest) -> ExecutionResult` (Disha); `verifier.verify(ExecutionResult, expected_state) -> VerificationResult` (Disha); `orchestrator.apply_event(TaskEvent) -> TaskView` (Ramya); `model_router.infer(role,prompt,json_schema,privacy) -> parsed_result` (Yukta; implemented, privacy defaults to `private` = local only, fail closed).
+`planner.generate(instruction, context) -> Plan` (Planning and Orchestration Layer); `executor.execute(ExecutionRequest) -> ExecutionResult` (Execution and Verification Layer); `verifier.verify(ExecutionResult, expected_state) -> VerificationResult` (Execution and Verification Layer); `orchestrator.apply_event(TaskEvent) -> TaskView` (Planning and Orchestration Layer); `model_router.infer(role,prompt,json_schema,privacy) -> parsed_result` (Gateway and Platform Layer; implemented, privacy defaults to `private` = local only, fail closed).
 
 ## Data contract hard rules
 
@@ -52,7 +52,7 @@ Example controls:
 
 ## Open items — NOT decided by this amendment
 
-To agree in the contract review (all four):
+To agree in the Shared Contracts review (all layers):
 
 1. **Dispatch trigger.** Nothing calls `dispatch()` yet, so steps never run and tasks never reach `AWAITING_APPROVAL` on their own. Options: gateway background dispatch after create / RESUME / approval (behind `AUTO_DISPATCH=1`, no API change); a separate worker; or a new `POST /tasks/{id}/dispatch` endpoint (API change).
 2. `approval_id` on `ExecutionRequest` (schema change → `SCHEMA_VERSION` bump).

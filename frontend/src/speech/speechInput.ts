@@ -1,6 +1,6 @@
 /**
  * Speech-input adapters. The UI depends only on `SpeechInputAdapter`, so the team's future ASR
- * service (speech_intent, owned by Ramya) can replace the browser adapter without UI changes.
+ * service (speech_intent, Planning and Orchestration Layer) can replace the browser adapter without UI changes.
  *
  * Neither adapter records or stores audio in AccessPilot. The browser adapter uses the browser's
  * own Web Speech API, which in some browsers sends audio to the browser vendor's cloud service.

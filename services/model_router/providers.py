@@ -1,4 +1,4 @@
-"""Provider-neutral inference adapters (owner: Yukta).
+"""Provider-neutral inference adapters (Gateway and Platform Layer).
 
 Every provider takes one ``ProviderCall`` (prompt + JSON schema + timeout) and returns raw text
 plus usage. Providers do NOT validate or route; ``router.ModelRouter`` does that.

@@ -1,7 +1,7 @@
 # Execution service: how to call it and what it emits
 
-**Status:** implemented and tested against the mock testbed, with Ramya's PostgreSQL journal on a
-local test database and Yukta's Redis sink on fakeredis (`tests/execution/test_service.py`,
+**Status:** implemented and tested against the mock testbed, with the Planning and Orchestration Layer's PostgreSQL journal on a
+local test database and the Gateway and Platform Layer's Redis sink on fakeredis (`tests/execution/test_service.py`,
 `test_integration.py`, `test_postgres_journal.py`). The gateway does not call it yet. Not a live
 end-to-end agent.
 
@@ -12,13 +12,13 @@ Code: `services/execution/service.py` (entry point), `events.py` (events), `fact
 
 ```python
 from services.execution.factory import build_service_from_env
-service = build_service_from_env(sink=platform.event_sink)   # Yukta's RedisStreamSink
+service = build_service_from_env(sink=platform.event_sink)   # the gateway's RedisStreamSink
 ```
 
 | Variable | Meaning |
 |---|---|
 | `ACCESSPILOT_TESTBED_URL` | mock portal + calendar base URL (required) |
-| `DATABASE_URL` | PostgreSQL: Ramya's `PostgresWriteJournal` + `PostgresApprovalLedger`, and a cross-process key lock |
+| `DATABASE_URL` | PostgreSQL: the orchestrator's `PostgresWriteJournal` + `PostgresApprovalLedger`, and a cross-process key lock |
 | `ACCESSPILOT_ALLOW_IN_MEMORY=1` | dev only: in-memory journal/ledger when `DATABASE_URL` is unset (otherwise it refuses to start) |
 | `ACCESSPILOT_ALLOW_T1_WRITES` | `1` (default) auto-allows reversible T1 test writes; `0` requires a grant |
 | `ACCESSPILOT_LIVE_GOOGLE=1` | also route `google_calendar` steps to the Google **test** calendar |
@@ -26,7 +26,7 @@ service = build_service_from_env(sink=platform.event_sink)   # Yukta's RedisStre
 Or build it from parts: `build_mock_service(base_url, journal=..., approvals=..., sink=..., key_lock=...)`.
 Routes are API → DOM → GUI (GUI is the mock adapter; `include_mock_gui=False` leaves it out).
 
-## For the orchestrator (Ramya): calling it
+## For the orchestrator (Planning and Orchestration Layer): calling it
 
 ```python
 from services.execution.service import ExecutionService
@@ -128,7 +128,7 @@ second caller with an older snapshot could send again after the first has moved 
 the service sends nothing, reads back once, and returns `VERIFIED` or `ESCALATED`. Any unexpected
 error inside execution (e.g. the database drops mid-step) is returned as `ESCALATED`, never raised.
 
-## For the event stream (Yukta) and the UI (Revati)
+## For the event stream (Gateway and Platform Layer) and the UI (Accessible Client Layer)
 
 Events are frozen `TaskEvent` v1.0.0 objects. Implement `EventSink.publish(event)` (e.g. Redis
 Streams). Per step execution, in order:
@@ -166,9 +166,9 @@ Suggested UI wording: show "done" **only** for a final `step.verified`. `step.un
 
 ## Not done / known gaps
 
-- The gateway does not build the service or call dispatch with it yet (Yukta/Ramya).
+- The gateway does not build the service or call dispatch with it yet (Gateway and Platform Layer / Planning and Orchestration Layer).
 - Live Google route is wired but never run against real Google (no shared test account yet).
 - Events from one call are published in order, but the service does not order events across tasks.
-- Proposed contract additions (need all-four review, not applied): a `step.failed` / `step.blocked`
+- Proposed contract additions (need review by every layer, not applied): a `step.failed` / `step.blocked`
   event kind, so failures and refusals need not use `step.executed` / `task.updated`; and
   `approval_id` on `ExecutionRequest` (see the runbook).

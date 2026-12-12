@@ -3,7 +3,7 @@
 No torch or transformers here, so unit tests run anywhere. ``e1.py`` adds the real model.
 E1 is an audio-native open-weight model (Qwen2.5-Omni-3B) behind the shared VoiceSystem interface.
 
-Owner: Yukta. The model hears the raw clip (no separate speech recognizer) and answers with one
+Component: Evaluation and Research Layer. The model hears the raw clip (no separate speech recognizer) and answers with one
 JSON object: intent, normalized slots and what it heard. It is a whole-utterance system: ``feed``
 only buffers, ``finish`` runs the model once, and the runner scores it on real wall time.
 
