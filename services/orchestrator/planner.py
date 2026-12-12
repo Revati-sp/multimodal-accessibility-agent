@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any, Protocol
 import json
+import re
 
 from pydantic import ValidationError
 
@@ -29,6 +30,11 @@ _ACTIONS = {
 _APPLICATIONS = {"student_portal", "google_calendar", "mock_calendar"}
 _WRITE_ACTIONS = {"create_calendar_event", "update_calendar_event"}
 _PLAN_SCHEMA = {"type": "object", "required": ["steps"]}
+
+# A course code such as "CS 601", "cs601" or "HCI-520": 2-4 letters, then 3 digits. Short words that
+# precede a number in ordinary speech ("at 530", "by 900") are not course codes.
+_COURSE_CODE = re.compile(r"\b([A-Za-z]{2,4})[\s-]?(\d{3})\b")
+_NOT_A_COURSE = frozenset({"at", "by", "on", "in", "to", "for", "and", "the", "due", "from", "my", "of", "am", "pm"})
 
 _MOCK_PLAN = {
     "steps": [
@@ -95,7 +101,7 @@ def generate(instruction: str, context: dict[str, Any], *, model: ModelClient | 
         json_schema=_PLAN_SCHEMA,
     )
     payload = _parse_payload(raw)
-    steps = _steps(payload, version, resolution)
+    steps = _steps(payload, version, resolution, assignment_selector(instruction))
     bind_verify_keys(task_id, steps)
     try:
         return Plan(task_id=task_id, goal=instruction.strip(), version=version, steps=steps)
@@ -123,7 +129,28 @@ def _parse_payload(raw: str) -> dict[str, Any]:
     return payload
 
 
-def _steps(payload: dict[str, Any], version: int, resolution: DateResolution) -> list[TaskStep]:
+def assignment_selector(instruction: str) -> dict[str, str]:
+    """Which assignment the user named, for the ``read_deadline`` step. Deterministic; no model.
+
+    One course code in the instruction -> ``{"course": "CS 601"}``; the portal then must find exactly one
+    assignment for it, or the read fails (it never guesses). No course code -> ``{}`` (the read succeeds only
+    if the portal has a single assignment). Two different course codes -> ``PlannerError``: the request is
+    ambiguous and nothing is planned.
+    """
+    courses = []
+    for letters, digits in _COURSE_CODE.findall(instruction):
+        if letters.lower() in _NOT_A_COURSE:
+            continue
+        code = f"{letters.upper()} {digits}"
+        if code not in courses:
+            courses.append(code)
+    if len(courses) > 1:
+        raise PlannerError("cannot build a plan", ("ambiguous assignment: more than one course named",))
+    return {"course": courses[0]} if courses else {}
+
+
+def _steps(payload: dict[str, Any], version: int, resolution: DateResolution,
+           selector: dict[str, str] | None = None) -> list[TaskStep]:
     raw_steps = payload["steps"]
     if not raw_steps:
         raise PlannerError("empty plan")
@@ -154,6 +181,8 @@ def _steps(payload: dict[str, Any], version: int, resolution: DateResolution) ->
         if not isinstance(retries, int) or retries < 0 or retries > MAX_RETRIES:
             raise PlannerError("retry limit exceeded")
         arguments = dict(raw.get("arguments") or {})
+        if action == "read_deadline" and selector:
+            arguments.update(selector)  # the user's words choose the assignment, not the model
         if action in _WRITE_ACTIONS:
             arguments.update(_schedule_arguments(resolution))
         steps.append(

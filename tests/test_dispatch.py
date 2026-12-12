@@ -175,20 +175,34 @@ def test_stale_plan_version_does_not_execute():
     assert ("read-deadline", "stale") in report.skipped
 
 
-def test_reversible_write_waits_for_explicit_policy():
+def test_reversible_write_without_policy_waits_for_a_bound_approval():
+    """T1 not auto-allowed: the write asks for approval (it no longer stalls silently in READY)."""
     store, view = _store()
-    report = store.dispatch(
+    run = lambda: store.dispatch(
         view.task_id,
         executor=lambda request: _result(request),
         user_id=_USER,
         verifier=_verifier("VERIFIED"),
+        now=_NOW,
     )
+    report = run()
     assert report.dispatched == ("read-deadline",)
-    assert ("create-event", "policy") in report.skipped
+    assert ("create-event", "approval") in report.skipped
     assert view.plan.steps[0].status == StepStatus.VERIFIED
     assert view.plan.steps[1].status == StepStatus.PENDING
     assert view.plan.steps[2].status == StepStatus.PENDING
-    assert view.status == TaskStatus.READY
+    assert view.status == TaskStatus.AWAITING_APPROVAL
+    assert store.awaiting[view.task_id] == "create-event"
+    assert [e["kind"] for e in view.journal].count("approval.requested") == 1
+
+    store.decide(view.task_id, "create-event", approved=True, user_id="someone-else",
+                 plan_version=view.plan.version, expires_at=_EXP, now=_NOW)
+    assert run().dispatched == ()                      # another user's approval does not count
+    store.decide(view.task_id, "create-event", approved=True, user_id=_USER,
+                 plan_version=view.plan.version, expires_at=_EXP, now=_NOW)
+    report = run()
+    assert report.dispatched == ("create-event", "verify-event")
+    assert view.status == TaskStatus.COMPLETED
 
 
 def test_approval_is_bound_to_the_user_step_plan_and_arguments():
