@@ -1,8 +1,8 @@
 """Corpus loading, output schemas, fixed prompt templates and scoring for the model experiment.
 
 Two tasks, both using the team's real vocabulary:
-  intent  label one utterance with Ramya's intent kinds (services/speech_intent/intent.py)
-  plan    produce the step list Ramya's planner expects (services/orchestrator/planner.py) using
+  intent  label one utterance with the intent kinds (services/speech_intent/intent.py)
+  plan    produce the step list the planner expects (services/orchestrator/planner.py) using
           only the frozen action allowlist (shared/schemas.py TaskStep.action)
 
 Schemas are written to satisfy strict structured-output rules (all properties required,

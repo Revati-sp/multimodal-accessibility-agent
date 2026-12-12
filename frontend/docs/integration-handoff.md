@@ -1,6 +1,6 @@
 # Frontend integration handoff
 
-For Yukta, Ramya and Disha. Contract version: **schema 1.0.0** (frozen). Branch: `feat/revati-accessibility`.
+For the Gateway and Platform Layer, the Planning and Orchestration Layer and the Execution and Verification Layer. Contract version: **schema 1.0.0** (frozen). Branch: `feat/revati-accessibility`.
 
 ## Endpoints consumed
 
@@ -15,7 +15,7 @@ All are called through `src/transport/httpTransport.ts`. Responses are validated
 | GET | `/api/v1/tasks/{id}/summary` | — | “What happened?” |
 | POST | `/api/v1/tasks/{id}/interrupt` | `{"kind":"PAUSE"\|"RESUME"\|"STOP"}` or `{"kind":"CORRECT","instruction":"…"}` | Controls |
 | POST | `/api/v1/tasks/{id}/confirmations/{step_id}` | `{"approved":true\|false,"plan_version":N,"confirmation_text":null}` | Approval dialog |
-| WS | `/ws/session` | `{"type":"auth","token":…}` then `{"type":"subscribe","task_id":…,"after_event_id"?}` | Only when `VITE_ENABLE_WEBSOCKET=true` (Yukta's protocol) |
+| WS | `/ws/session` | `{"type":"auth","token":…}` then `{"type":"subscribe","task_id":…,"after_event_id"?}` | Only when `VITE_ENABLE_WEBSOCKET=true` (gateway protocol) |
 | POST | `/dev/token` | `{"user_id":…}` | Dev only, when `VITE_DEV_AUTH_USER` is set; same token used on HTTP (`Authorization: Bearer`) and the socket |
 
 **Error handling:**
@@ -35,7 +35,7 @@ All are called through `src/transport/httpTransport.ts`. Responses are validated
 - `curl`: create 201, pause 200, approval 501, stale approval 409, summary 200
 - Headless browser: create, polling label, pause confirmed, correction to plan v2
 
-## `/ws/session` (Yukta's protocol, on `main`)
+## `/ws/session` (gateway protocol, on `main`)
 
 Implemented in `openTaskSocket` (`src/transport/httpTransport.ts`):
 
@@ -44,7 +44,7 @@ Implemented in `openTaskSocket` (`src/transport/httpTransport.ts`):
 - Close codes 4401 (auth), 4404 (unknown task or not yours), 4400 (bad message) and 4429 (too many subscriptions) stop the stream without reconnecting. 4503 (no Redis) does the same. In every one of these cases the client falls back to polling and says why on screen.
 - Any other close reconnects with capped exponential backoff, and gives up after 6 attempts, after which it polls.
 
-**Live check on 2026-11-29** against Yukta's real gateway and `ws.py`. Redis was fakeredis, and a local test-only route published TaskEvents in place of the execution service. The harness was not committed.
+**Live check on 2026-11-29** against the real gateway and `ws.py`. Redis was fakeredis, and a local test-only route published TaskEvents in place of the execution service. The harness was not committed.
 
 | Check | Result |
 |---|---|
@@ -54,7 +54,7 @@ Implemented in `openTaskSocket` (`src/transport/httpTransport.ts`):
 | Task owned by `bob` | HTTP 404, then socket closed with 4404. Page shows “Not found”; nothing leaked |
 | Gateway without Redis | Socket closed with 4503. Page shows “The live update stream is unavailable … Checking the backend every 3 seconds instead”. Pause still worked |
 
-**Found for Yukta:** neither `requirements*.txt` nor the Dockerfile installs a WebSocket library for uvicorn. A real gateway process therefore answers `/ws/session` with 404 (“No supported WebSocket library detected”). TestClient-based tests don't catch this. Adding `websockets` (or `uvicorn[standard]`) fixes it; I installed it locally only, to run the check above.
+**Found for the Gateway and Platform Layer:** neither `requirements*.txt` nor the Dockerfile installs a WebSocket library for uvicorn. A real gateway process therefore answers `/ws/session` with 404 (“No supported WebSocket library detected”). TestClient-based tests don't catch this. Adding `websockets` (or `uvicorn[standard]`) fixes it; I installed it locally only, to run the check above.
 
 ## Events consumed
 
@@ -87,11 +87,11 @@ The takeover screen appears when the current not-yet-verified step has `risk_tie
 
 ## Voice and typed commands
 
-`src/speech/voiceCommands.ts` is a TypeScript port of Ramya's `intent.py` phrase rules, and is checked against the Python classifier on 24 phrases.
+`src/speech/voiceCommands.ts` is a TypeScript port of the `intent.py` phrase rules, and is checked against the Python classifier on 24 phrases.
 
 - **Act immediately:** PAUSE, RESUME and STOP send the interrupt. STATUS calls the summary.
 - **Open review only, never act blind:** APPROVE and REJECT open the approval review; CORRECT opens the correction form pre-filled.
-- **Ramya:** if you change the phrase table, please tell me so both stay in step.
+- **Planning and Orchestration Layer:** a change to the phrase table must be mirrored in `voiceCommands.ts` so both stay in step.
 
 ## Approval data required
 
@@ -124,7 +124,7 @@ demo backend. It is skipped unless `GATEWAY_E2E=1`, with that reason printed.
 
 - Gateway: `uvicorn services.gateway.main:app` with `APP_ENV=dev`, `AUTH_MODE=required`, a fixed
   `DEV_AUTH_SECRET`, `EVENT_OUTBOX=postgres`.
-- Storage: real PostgreSQL 14 (throwaway local cluster, `alembic upgrade head`, Ramya's
+- Storage: real PostgreSQL 14 (throwaway local cluster, `alembic upgrade head`, the orchestrator's
   `PostgresTaskStore`) and a real `redis-server` (not fakeredis). Planner and model: mock.
 
 ```bash
@@ -145,7 +145,7 @@ GATEWAY_E2E=1 GATEWAY_E2E_STORAGE=postgres npx playwright test -c playwright.gat
 Also checked by hand: a task created and corrected through the API was still there (PAUSED,
 plan version 2, its journal) after the gateway process was restarted, read back from PostgreSQL.
 
-**Found for Yukta: `/ws/session` drops with 4503 against a real Redis.** `ws.py` reads with
+**Found for the Gateway and Platform Layer: `/ws/session` drops with 4503 against a real Redis.** `ws.py` reads with
 `READ_BLOCK_MS = 1000`, but `redis_from_env()` sets `socket_timeout_s=0.5`. When no event
 arrives within 0.5 s the blocking `XREAD` raises `TimeoutError` (log:
 `ws event read failed error=TimeoutError`, then `ws closed code=4503`). Reproduced directly:
@@ -156,7 +156,7 @@ frontend handles it as designed: it says so on screen and falls back to polling.
 **local, uncommitted** launcher setting `READ_BLOCK_MS = 300`, the socket stayed open for the
 whole run (“Receiving task updates”).
 
-**Found for Yukta / Ramya / Disha: no events reach the live channel.** Creating, pausing and
+**Found for the Gateway and Platform Layer, Planning and Orchestration Layer and Execution and Verification Layer: no events reach the live channel.** Creating, pausing and
 correcting a task wrote PostgreSQL rows (`orchestrator.task`, `plan_version`, `journal`), but
 `platform.event_outbox` stayed empty and no Redis stream was written. Events are only published
 by the execution service, which the gateway does not call (`services/gateway/main.py`: “No live
@@ -166,13 +166,13 @@ shown in gateway mode yet.
 
 ## Backend capabilities still missing
 
-| Missing | Owner | Frontend impact today |
+| Missing | Component | Frontend impact today |
 |---|---|---|
-| Gateway does not hand steps to the execution service (no dispatch, no TaskEvents published) | Yukta / Ramya / Disha | Progress only advances in demo mode; in gateway mode tasks stay Created/Paused |
-| `/ws/session` read timeout with real Redis (see above) | Yukta | Closes with 4503; app falls back to polling and says so |
+| Gateway does not hand steps to the execution service (no dispatch, no TaskEvents published) | Gateway and Platform Layer / Planning and Orchestration Layer / Execution and Verification Layer | Progress only advances in demo mode; in gateway mode tasks stay Created/Paused |
+| `/ws/session` read timeout with real Redis (see above) | Gateway and Platform Layer | Closes with 4503; app falls back to polling and says so |
 | Typed event payloads (A1) and journal timestamps (A3) | All | Route and evidence show as “Not reported yet”; times as “Time not recorded” |
-| CORS or same-origin hosting | Yukta | Development only, via the Vite proxy |
-| ASR service | Ramya | Browser Web Speech API or simulated transcript, behind `SpeechInputAdapter` |
-| Keep UNCERTAIN on correction | Ramya | See the safety note in `contract-amendment-proposal.md` |
+| CORS or same-origin hosting | Gateway and Platform Layer | Development only, via the Vite proxy |
+| ASR service | Planning and Orchestration Layer | Browser Web Speech API or simulated transcript, behind `SpeechInputAdapter` |
+| Keep UNCERTAIN on correction | Planning and Orchestration Layer | See the safety note in `contract-amendment-proposal.md` |
 
 Proposed contract changes (not applied): [`contract-amendment-proposal.md`](contract-amendment-proposal.md).

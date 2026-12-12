@@ -1,6 +1,6 @@
 /**
- * GATEWAY-MODE integration tests: the app runs against a REAL gateway process (Yukta's
- * services/gateway, with Ramya's task store behind it), not the in-browser demo backend.
+ * GATEWAY-MODE integration tests: the app runs against a REAL gateway process
+ * (services/gateway, with the orchestrator's task store behind it), not the in-browser demo backend.
  *
  * Skipped unless GATEWAY_E2E=1 (they need that gateway running; see
  * docs/integration-handoff.md, "Gateway-mode browser tests"). What they prove: the frontend's

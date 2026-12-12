@@ -7,7 +7,7 @@ Provider configuration (from the environment or --env-file; values are never pri
   ollama  LOCAL_MODEL (e.g. gemma4:e4b), optional OLLAMA_BASE_URL, OLLAMA_THINK
   gemini  GEMINI_API_KEY, GEMINI_MODEL (copy the exact id from AI Studio), optional GEMINI_BASE_URL
   groq    GROQ_API_KEY, GROQ_MODEL (copy the exact id from the Groq console), optional GROQ_BASE_URL
-  rules   no configuration: Ramya's deterministic intent rules (intent task only, 1 repetition)
+  rules   no configuration: the deterministic intent rules (intent task only, 1 repetition)
 
 The corpus is SYNTHETIC and sent with privacy='public' on purpose. Never add real user data to it.
 """
@@ -86,7 +86,7 @@ def build_provider(name: str) -> Any:
 
 
 class RulesProvider:
-    """Baseline: Ramya's keyword rules, scored on the same intent items. Not a model."""
+    """Baseline: the keyword intent rules (services/speech_intent), scored on the same intent items. Not a model."""
 
     name, location, model_id = 'rules', 'local', 'speech_intent.parse_text'
 
@@ -265,7 +265,7 @@ def metadata(providers: dict[str, Any], trials: list[dict[str, Any]], reps: int,
         'providers': {name: {'location': p.location, 'configured_model': p.model_id,
                              'reported_model_ids': sorted(reported.get(name, set())),
                              'base_url_host': _host(getattr(p, 'base_url', None))} for name, p in providers.items()},
-        'note': 'Synthetic corpus v1 (draft; gold labels pending Ramya review). Not a production benchmark.',
+        'note': 'Synthetic corpus v1 (draft; gold labels pending review by the Planning and Orchestration Layer). Not a production benchmark.',
     }
 
 

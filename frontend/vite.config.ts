@@ -2,7 +2,7 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// The gateway has no CORS middleware (owned by the platform team), so in development the
+// The gateway has no CORS middleware, so in development the
 // browser calls same-origin `/api` and `/health` paths and Vite proxies them to the gateway.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');

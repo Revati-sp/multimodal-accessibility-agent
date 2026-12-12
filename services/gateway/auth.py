@@ -1,4 +1,4 @@
-"""Development-only authentication and task ownership for the gateway (owner: Yukta).
+"""Development-only authentication and task ownership for the gateway (Gateway and Platform Layer).
 
 NOT a production identity system. It exists so every gateway decision is tied to an
 authenticated user instead of a client-supplied ``user_id`` field.

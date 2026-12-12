@@ -1,6 +1,6 @@
 # Accessible evaluation protocol — AccessPilot frontend
 
-**Owner:** Revati · **Status:** designed, **not yet run**. No participant data exists. Before running it, get approval from the course or university ethics process (IRB or equivalent) and adjust this protocol to what is approved.
+**Component:** Evaluation and Research Layer · **Status:** designed, **not yet run**. No participant data exists. Before running it, get approval from the course or university ethics process (IRB or equivalent) and adjust this protocol to what is approved.
 
 ## 1. Purpose
 

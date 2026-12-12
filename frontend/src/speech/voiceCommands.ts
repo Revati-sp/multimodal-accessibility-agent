@@ -1,7 +1,7 @@
 /**
  * Spoken or typed task-control commands for the Task Progress screen.
  *
- * The phrase rules are a faithful TypeScript port of Ramya's classifier
+ * The phrase rules are a faithful TypeScript port of the intent classifier
  * (services/speech_intent/intent.py: _EXACT, _PREFIXES, _POLITE, _normalize), so the same words
  * mean the same thing in the browser and on the backend. If that file changes, update this one
  * and tests/voiceCommands.test.ts together.

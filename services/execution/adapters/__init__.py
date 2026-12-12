@@ -1,1 +1,1 @@
-"""Execution route adapters (API / DOM / GUI). Owner: Disha."""
+"""Execution route adapters (API / DOM / GUI), Execution and Verification Layer."""

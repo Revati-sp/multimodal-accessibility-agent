@@ -5,7 +5,7 @@ Every system (modular, audio-native, fake) is driven the same way by the evaluat
 a controlled real-time cadence, then ``finish``. A system that needs the whole clip buffers inside
 ``feed`` and answers in ``finish``; it is still scored on real wall time.
 
-Owner: Disha (evaluation). Changing this file changes every system: agree it with all four first.
+Component: Evaluation and Research Layer. Changing this file changes every system: agree it with every layer first.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ FRAME_MS = 20
 FRAME_SAMPLES = SAMPLE_RATE * FRAME_MS // 1000  # 320
 FRAME_BYTES = FRAME_SAMPLES * SAMPLE_WIDTH  # 640
 
-# Frozen intent enum: Ramya's kinds (services/speech_intent/intent.py). tests/test_interface.py
+# Frozen intent enum: the intent kinds of services/speech_intent/intent.py. tests/test_interface.py
 # checks that every kind her classifier can return is listed here.
 INTENTS = (
     'CREATE_TASK', 'PAUSE', 'RESUME', 'STOP', 'STATUS', 'CORRECT', 'APPROVE', 'REJECT', 'CONVERSATION',

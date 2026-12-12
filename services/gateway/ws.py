@@ -1,4 +1,4 @@
-"""WebSocket /ws/session: authenticated, per-task event stream (owner: Yukta).
+"""WebSocket /ws/session: authenticated, per-task event stream (Gateway and Platform Layer).
 
 Protocol (client -> server, JSON text frames, each <= 4 KiB):
   1. {"type": "auth", "token": "<dev token>"}         FIRST message, within 5 s.

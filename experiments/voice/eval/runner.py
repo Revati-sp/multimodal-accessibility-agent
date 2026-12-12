@@ -151,7 +151,7 @@ def run(manifest: Manifest, system_names: Sequence[str], *, mode: str = 'realtim
     if issues and not allow_label_issues:
         listed = '; '.join(f'{i.clip_id}: {i.message}' for i in issues[:5])
         raise RunRefused(f'{len(issues)} label issue(s) ({listed}). Fix them, or pass '
-                         '--allow-label-issues after a teammate has confirmed the labels.')
+                         '--allow-label-issues after a second reviewer has confirmed the labels.')
     clips = manifest.clips[:limit] if limit else manifest.clips
     trials: list[TrialResult] = []
     systems: dict[str, dict[str, Any]] = {}

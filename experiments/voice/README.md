@@ -2,9 +2,9 @@
 
 **Status (2026-12-04):** the evaluation pipeline is built and tested with fake systems: shared
 contract, label audit, audio reader and converter, real-time runner, scorer, result files, table
-generator, public smoke-test importer and a system check for teammates. M1/M1-F (Ramya) are on
-`main`; E1 (Yukta) is on `feat/yukta-e1`, not yet merged. **No real model has been run through
-this runner and there are no results yet**, and the pilot clips (Revati) are not recorded.
+generator, public smoke-test importer and a per-system readiness check. M1/M1-F (modular) are on
+`main`; E1 (audio-native) is on `feat/yukta-e1`, not yet merged. **No real model has been run through
+this runner and there are no results yet**, and the pilot clips are not recorded.
 Nothing here is a live end-to-end agent.
 
 ## Friday run, step by step
@@ -12,7 +12,7 @@ Nothing here is a live end-to-end agent.
 ```bash
 # 1. labels agree with transcripts and clock (fix or confirm every CHECK line)
 PYTHONPATH=. python -m experiments.voice.manifest audit experiments/voice/manifests/pilot.jsonl
-# 2. each owner checks their system on 5 clips (exit 0 = ready, 2 = would be NOT_RUN)
+# 2. check each system on 5 clips (exit 0 = ready, 2 = would be NOT_RUN)
 PYTHONPATH=. python -m experiments.voice.eval.check_system M1 --manifest experiments/voice/manifests/pilot.jsonl
 # 3. the pilot, real-time replay, ORACLE kept as a sanity row (it must score 100%)
 PYTHONPATH=. python -m experiments.voice.eval.runner --manifest experiments/voice/manifests/pilot.jsonl \
@@ -35,16 +35,16 @@ Team plan: *AccessPilot — Corrected Voice Research and December 4 Submission P
 - **RQ3:** how often do misrecognized or revised instructions cause wrong calendar changes,
   duplicates or false "done" messages?
 
-## Folders and owners
+## Folders
 
-| Path | Owner | What |
+| Path | Part | What |
 |---|---|---|
-| `interface.py`, `manifest.py`, `systems.py` | Disha; change only with all four | shared contract and system registry |
-| `eval/` | Disha | runner, scorer, tables, fake systems, audio reader and converter |
-| `modular/`, `demo.py` | Ramya | M1, M1-F, later M4 |
-| `end_to_end/` | Yukta | E1, later M2 text-LLM stage |
-| `tts/` | Revati | speech output (optional for Friday) |
-| `manifests/` | Revati (own clips), Disha (public smoke tests) | `pilot.jsonl` etc.; audio is not in git |
+| `interface.py`, `manifest.py`, `systems.py` | Shared experiment contract; change only with review by every layer | shared contract and system registry |
+| `eval/` | Evaluation harness | runner, scorer, tables, fake systems, audio reader and converter |
+| `modular/`, `demo.py` | Modular pipeline (ASR + intent rules) | M1, M1-F, later M4 |
+| `end_to_end/` | Audio-native model | E1, later M2 text-LLM stage |
+| `tts/` | Speech output | speech output (optional for Friday) |
+| `manifests/` | Clip manifests (pilot clips, public smoke tests) | `pilot.jsonl` etc.; audio is not in git |
 | `results/<run_id>/` | generated | `trials.csv`, `detections.jsonl`, `summary.csv`, `metadata.json`, `tables.md` |
 
 Audio is git-ignored (`.gitignore` here). Consented recordings live in the shared drive, never in
@@ -72,7 +72,7 @@ a model.**
 | `gold_slots` | frozen schema: `date` `YYYY-MM-DD`, `time` `HH:MM` (24 h), `person`, `remind_offset_minutes`; for a correction, the **final** value |
 | `command_onset_ms`, `command_offset_ms` | start/end of the spoken command; **required for PAUSE/STOP** |
 | `noise_condition` | `clean` (default) or what was mixed in |
-| `timezone` *(optional, proposed addition)* | IANA zone. Ramya's date resolver needs one; the plan's example has none. If absent, `America/Los_Angeles` is used, recorded as defaulted, and the clock's offset must match it |
+| `timezone` *(optional, proposed addition)* | IANA zone. The date resolver (`services/speech_intent/dates.py`) needs one; the plan's example has none. If absent, `America/Los_Angeles` is used, recorded as defaulted, and the clock's offset must match it |
 | `timing`, `notes` *(optional)* | `labelled` (default) or `estimated` (computed timings, reported apart) |
 
 `load_manifest()` names the line for: unknown or misspelled fields, missing fields, duplicate ids,
@@ -90,7 +90,7 @@ Checks each label against its transcript and reference clock: the weekday and da
 gold date, "today"/"tomorrow", the gold time, a gold date before the reference date, and dates or
 times that were said but not labelled. In corrections ("no", "actually", "instead") the **last**
 value said must match. Exit code 0 = labels OK, 1 = issues to fix or confirm, 2 = invalid manifest.
-A second teammate still reviews the pilot labels by ear; the audit only catches inconsistencies.
+A second reviewer still checks the pilot labels by ear; the audit only catches inconsistencies.
 
 ## 2. System interface (`interface.py`, plan section 5.2)
 
@@ -207,7 +207,7 @@ energy), unambiguous non-command words → CONVERSATION. SLURP: `calendar_set` �
 weather/music/news/cooking/transport/general → CONVERSATION with an active task; intent only, no
 slots. These mappings are ours and lossy. SLURP audio is FLAC, so it needs ffmpeg.
 
-## 9. Teammate check (`eval/check_system.py`)
+## 9. System check (`eval/check_system.py`)
 
 `python -m experiments.voice.eval.check_system NAME --manifest ... --limit 5` loads the system,
 checks the interface and `describe()` (version, model, weights, license, `local`/`hosted`,

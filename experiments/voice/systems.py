@@ -1,7 +1,7 @@
 """Name -> system class, so the runner can be told ``--systems ORACLE,M1,E1``.
 
-Each owner adds one line for their own system and keeps the code in their own folder
-(``modular/`` Ramya, ``end_to_end/`` Yukta, ``tts/`` Revati). Imports happen only when a system is
+Each system adds one line here and keeps its code in its own folder
+(``modular/``, ``end_to_end/``, ``tts/``). Imports happen only when a system is
 asked for, so a missing model library makes that one system unavailable (with the reason
 recorded), never the whole run.
 """
@@ -13,14 +13,14 @@ from typing import Any
 from experiments.voice.interface import VoiceSystem
 
 REGISTRY: dict[str, str] = {
-    # Test doubles (Disha). Not results.
+    # Test doubles (evaluation harness). Not results.
     'ORACLE': 'experiments.voice.eval.fake_systems:OracleSystem',
     'ALWAYS_STOP': 'experiments.voice.eval.fake_systems:AlwaysStopSystem',
     'SILENT': 'experiments.voice.eval.fake_systems:SilentSystem',
-    # Real systems: the owners fill these in.
-    'M1': 'experiments.voice.modular.m1:M1System',              # Ramya: VAD-split + faster-whisper small + rules
-    'M1-F': 'experiments.voice.modular.m1:M1FullUtterance',     # Ramya: same weights/rules, full utterance
-    'E1': 'experiments.voice.end_to_end.e1:E1System',           # Yukta: Qwen2.5-Omni-3B (audio-native)
+    # Real systems: filled in as each system is built.
+    'M1': 'experiments.voice.modular.m1:M1System',              # modular: VAD-split + faster-whisper small + rules
+    'M1-F': 'experiments.voice.modular.m1:M1FullUtterance',     # modular: same weights/rules, full utterance
+    'E1': 'experiments.voice.end_to_end.e1:E1System',           # end-to-end: Qwen2.5-Omni-3B (audio-native)
 }
 
 

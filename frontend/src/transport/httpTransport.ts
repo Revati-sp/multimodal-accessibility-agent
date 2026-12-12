@@ -1,6 +1,6 @@
 /**
  * Gateway transport using only the documented endpoints in docs/api-contracts.md, plus the
- * /ws/session protocol implemented on feat/yukta-platform (services/gateway/ws.py).
+ * /ws/session protocol implemented in the gateway (services/gateway/ws.py).
  * This transport never fabricates success.
  */
 import { JsonClient, type TokenProvider } from '../api/client';

@@ -1,6 +1,6 @@
-# Disha — Execution Router, Verifier, Recovery, Fault Testbed
+# Execution and Verification Layer — Execution Router, Verifier, Recovery, Fault Testbed
 
-You own: `services/execution/`, `services/verifier/`, `services/recovery/`, `testbed/` and relevant tests/docs. You must not edit the orchestrator, frontend, gateway or frozen schemas.
+This layer covers `services/execution/`, `services/verifier/`, `services/recovery/` and relevant tests/docs, and builds the fault `testbed/` used by the Evaluation and Research Layer. Do not edit the orchestrator, frontend, gateway or frozen schemas.
 
 ## Goal
 Implement bounded authorized API and browser actions, verify actual outcomes separately, and reconcile uncertain writes before any retry or fallback. Fix the partial-side-effect problem identified in the earlier S4 mock evaluation.
@@ -20,7 +20,7 @@ Implement bounded authorized API and browser actions, verify actual outcomes sep
 
 ## Integration contracts
 
-Only accept `ExecutionRequest` validated against shared schemas and authenticated/authorized orchestration state. Return `ExecutionResult` and `VerificationResult`; mark UNVERIFIED external effects UNCERTAIN. Disha's service does not set the entire task COMPLETED; Ramya orchestrator owns that state.
+Only accept `ExecutionRequest` validated against shared schemas and authenticated/authorized orchestration state. Return `ExecutionResult` and `VerificationResult`; mark UNVERIFIED external effects UNCERTAIN. The execution service does not set the entire task COMPLETED; that state belongs to the Planning and Orchestration Layer.
 
 ## Tests and acceptance
 
@@ -39,8 +39,8 @@ Assess whether the additional independent verifier reduces false success and dup
 
 1. Inspect existing repository; read root `CLAUDE.md`, `docs/architecture.md`, `docs/api-contracts.md`, `docs/event-contracts.md`, `docs/state-and-safety.md`, `shared/schemas.py`, and your team instructions.
 2. Produce a concise inventory, a file-level implementation plan, API assumptions, and proposed tests BEFORE modifying files.
-3. Never modify `shared/` contracts or another teammate's ownership folder directly. Make a change proposal if the frozen schema is insufficient.
+3. Never modify `shared/` contracts or another layer's folders directly. Make a change proposal if the frozen schema is insufficient.
 4. Implement against mock other services first, then swap to the real service under the exact same contract.
 5. Never report a mock output as a live integration result. Keep external credentials out of Git and CI.
-6. Run `PYTHONPATH=. pytest -q` and any owner-specific tests, then report exact results, unimplemented items, files changed, and integration needs.
-7. Commit incremental changes on your own branch, open a PR, and request the relevant cross-team reviewer.
+6. Run `PYTHONPATH=. pytest -q` and the layer's own tests, then report exact results, unimplemented items, files changed, and integration needs.
+7. Commit incremental changes on a feature branch, open a PR, and request review from every layer the change touches.

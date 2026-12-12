@@ -29,6 +29,7 @@ _ACTIONS = {
 }
 _APPLICATIONS = {"student_portal", "google_calendar", "mock_calendar"}
 _WRITE_ACTIONS = {"create_calendar_event", "update_calendar_event"}
+_READ_ACTIONS = {"read_deadline", "read_calendar_event"}
 _PLAN_SCHEMA = {"type": "object", "required": ["steps"]}
 
 # A course code such as "CS 601", "cs601" or "HCI-520": 2-4 letters, then 3 digits. Short words that
@@ -94,6 +95,7 @@ def generate(instruction: str, context: dict[str, Any], *, model: ModelClient | 
     resolution = resolve_when(instruction, clock=context.get("clock"), timezone=context.get("timezone"))
     if not resolution.ok:
         raise PlannerError("cannot build a plan", resolution.errors)
+    selector = assignment_selector(instruction)  # ambiguous course: refuse before any model is asked
     client = model if model is not None else _mock_client()
     raw = client.complete(
         role="planner",
@@ -101,7 +103,8 @@ def generate(instruction: str, context: dict[str, Any], *, model: ModelClient | 
         json_schema=_PLAN_SCHEMA,
     )
     payload = _parse_payload(raw)
-    steps = _steps(payload, version, resolution, assignment_selector(instruction))
+    steps = _steps(payload, version, resolution, selector)
+    _check_writes(steps)
     bind_verify_keys(task_id, steps)
     try:
         return Plan(task_id=task_id, goal=instruction.strip(), version=version, steps=steps)
@@ -180,9 +183,15 @@ def _steps(payload: dict[str, Any], version: int, resolution: DateResolution,
             raise PlannerError("malformed model JSON")
         if not isinstance(retries, int) or retries < 0 or retries > MAX_RETRIES:
             raise PlannerError("retry limit exceeded")
-        arguments = dict(raw.get("arguments") or {})
-        if action == "read_deadline" and selector:
-            arguments.update(selector)  # the user's words choose the assignment, not the model
+        raw_arguments = raw.get("arguments") or {}
+        if not isinstance(raw_arguments, dict):
+            raise PlannerError("malformed model JSON")
+        arguments = dict(raw_arguments)
+        model_course = arguments.pop("course", None)
+        if action == "read_deadline":
+            _check_model_course(model_course, selector or {})
+            if selector:
+                arguments.update(selector)  # the user's words choose the assignment, not the model
         if action in _WRITE_ACTIONS:
             arguments.update(_schedule_arguments(resolution))
         steps.append(
@@ -219,6 +228,38 @@ def bind_verify_keys(task_id: str, steps: list[TaskStep]) -> None:
         if len(writes) != 1:
             raise PlannerError("verify step must check one write")
         step.arguments["idempotency_key"] = idempotency_key(task_id, writes[0])
+
+
+def _check_model_course(model_course: Any, selector: dict[str, str]) -> None:
+    """A course proposed by the model must be the one the user named. A model may not invent one."""
+    if model_course is None:
+        return
+    if not isinstance(model_course, str) or not model_course.strip():
+        raise PlannerError("malformed model JSON")
+    try:
+        proposed = assignment_selector(model_course).get("course")
+    except PlannerError:
+        proposed = None
+    if proposed is None or proposed != selector.get("course"):
+        raise PlannerError("unsafe plan", ("course not named in the instruction",))
+
+
+def _check_writes(steps: list[TaskStep]) -> None:
+    """Structure every calendar write must have, whoever proposed the plan.
+
+    A write reads its data first, is at least T1 (a plan cannot down-tier it below the approval policy),
+    and has a verify step that depends on it, so completion can only follow an independent read-back.
+    """
+    by_id = {step.id: step for step in steps}
+    for step in steps:
+        if step.action not in _WRITE_ACTIONS:
+            continue
+        if step.risk_tier == RiskTier.T0:
+            raise PlannerError("unsafe plan", ("write step cannot be T0",))
+        if not any(by_id.get(dep) is not None and by_id[dep].action in _READ_ACTIONS for dep in step.depends_on):
+            raise PlannerError("unsafe plan", ("write step must depend on a read",))
+        if not any(other.action == "verify_calendar_event" and step.id in other.depends_on for other in steps):
+            raise PlannerError("unsafe plan", ("write step has no verify step",))
 
 
 def _schedule_arguments(resolution: DateResolution) -> dict[str, Any]:

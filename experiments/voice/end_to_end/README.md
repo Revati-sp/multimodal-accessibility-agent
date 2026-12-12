@@ -1,4 +1,4 @@
-# E1: audio-native open-weight model (Yukta)
+# E1: audio-native open-weight model
 
 `E1` = **Qwen2.5-Omni-3B**, run locally (Apple M5 Pro 24 GB, MPS, bf16), audio in, text out
 (talker disabled), greedy decoding. Whole-utterance: buffers in `feed`, answers once in `finish`.
@@ -34,5 +34,5 @@ PYTHONPATH=. python -m experiments.voice.eval.check_system E1 --manifest experim
 ```
 
 Known gaps: no streaming/partial detections (E1 answers after the clip ends); MPS speed and memory
-not yet measured; Disha's tests `test_real_systems_not_built_yet_are_unavailable_with_reason` and
+not yet measured; the harness tests `test_real_systems_not_built_yet_are_unavailable_with_reason` and
 `test_missing_system_is_not_ready` assume E1 does not exist, so they fail where torch is installed.

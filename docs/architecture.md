@@ -5,20 +5,20 @@
 First product is an accessible desktop web client handling a **controlled student portal → test Google Calendar** workflow. A user asks for an assignment reminder; the system reads a deadline, plans dependent steps, executes an authorized write, independently verifies the saved result, and can pause, correct or reconcile uncertain outcomes.
 
 ```text
-Voice/text client [Revati]
+Voice/text client [Accessible Client]
    | POST task, control commands / task event stream
-Gateway + model-provider facade [Yukta]
+Gateway + model-provider facade [Gateway and Platform]
    | validated TaskCreate / provider call
-Speech & intent + planner [Ramya]
+Speech & intent + planner [Planning and Orchestration]
    | Plan (DAG) / plan versions
-Durable task orchestrator + journal [Ramya]
+Durable task orchestrator + journal [Planning and Orchestration]
    | approved ExecutionRequest
-Execution router: API / Playwright DOM / optional GUI [Disha]
+Execution router: API / Playwright DOM / optional GUI [Execution and Verification]
    | ExecutionResult (not proof of completion)
-Verifier: read back external state [Disha]
+Verifier: read back external state [Execution and Verification]
    | VerificationResult
-Recovery reconciliation [Disha] --> state update [Ramya]
-   | only verified completion to UI [Revati]
+Recovery reconciliation [Execution and Verification] --> state update [Planning and Orchestration]
+   | only verified completion to UI [Accessible Client]
 ```
 
 **Manager/specialist design:** central orchestrator owns task lifetime and chooses which bounded specialist/tool to call. The planner is an LLM-backed specialist, not a permission authority. DOM execution is primarily deterministic Playwright, with optional model assistance only behind constrained actions. Verification and safety are deterministic where possible. The model router selects inference provider separately from the execution router choosing API/DOM/GUI.

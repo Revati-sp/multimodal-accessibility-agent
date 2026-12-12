@@ -1,13 +1,13 @@
 # Model-selection experiment (phase 7)
 
-Owner: Yukta. Plan and threats to validity: `docs/model-routing-evaluation.md`.
-**No winner is declared before the full run.** The corpus is a draft pending Ramya's review.
+Component: Gateway and Platform Layer. Plan and threats to validity: `docs/model-routing-evaluation.md`.
+**No winner is declared before the full run.** The corpus is a draft pending review by the Planning and Orchestration Layer.
 
 ## Corpus v1 (synthetic only; never add real user data)
 
 | File | Items | Gold |
 |---|---|---|
-| `corpus/intent_v1.jsonl` | 50 utterances, with/without an active task | one of Ramya's intent kinds: CREATE_TASK, PAUSE, RESUME, STOP, STATUS, APPROVE, REJECT, CORRECT, CONVERSATION |
+| `corpus/intent_v1.jsonl` | 50 utterances, with/without an active task | one of the intent kinds: CREATE_TASK, PAUSE, RESUME, STOP, STATUS, APPROVE, REJECT, CORRECT, CONVERSATION |
 | `corpus/plan_v1.jsonl` | 25 requests (12 create, 6 update, 4 deadline look-up, 3 calendar look-up) | ordered action list from the frozen allowlist |
 
 The intent items deliberately mix literal control phrases ("pause") with paraphrases ("wait a second",

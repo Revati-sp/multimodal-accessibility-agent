@@ -16,7 +16,8 @@ class MemoryTaskStore:
         self.awaiting = {}
         self.approval_requests = set()
         self.attempts = {}
-    def create(self, instruction, *, user_id=None, clock=None, timezone=None):
+    def create(self, instruction, *, user_id=None, clock=None, timezone=None, model=None):
+        """``model``: planner ModelClient (e.g. the router-backed LLM planner); None = deterministic mock."""
         if user_id is not None and (not isinstance(user_id, str) or not user_id.strip()):
             raise ValueError("invalid transition")
         tid=str(uuid4())
@@ -25,8 +26,9 @@ class MemoryTaskStore:
             context["clock"]=clock
         if timezone is not None:
             context["timezone"]=timezone
-        plan=generate(instruction, context)
-        view=TaskView(task_id=tid,instruction=instruction,status=TaskStatus.CREATED,plan=plan,journal=[{"kind":"task.created","message":"Mock plan created; no external action executed"}])
+        plan=generate(instruction, context, model=model)
+        message="Mock plan created; no external action executed" if model is None else "Model-proposed plan validated; no external action executed"
+        view=TaskView(task_id=tid,instruction=instruction,status=TaskStatus.CREATED,plan=plan,journal=[{"kind":"task.created","message":message}])
         self.records[tid]=view
         if user_id is not None:
             self.owners[tid]=user_id.strip()

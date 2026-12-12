@@ -1,13 +1,13 @@
-# Yukta — Platform, Gateway, Deployment, Model Router
+# Gateway and Platform Layer — Platform, Gateway, Deployment, Model Router
 
-You own: `services/gateway/`, `services/model_router/`, `infra/`, Docker root files with coordinated review, and platform-oriented tests. **Do not implement other owners' business logic.**
+This layer covers `services/gateway/`, `services/model_router/`, `infra/`, Docker root files with coordinated review, and platform-oriented tests. **Do not implement other layers' business logic.**
 
 ## Goal
 Build the stable communication and deployment layer for AccessPilot: FastAPI public gateway, PostgreSQL persistence infrastructure, Redis Streams event transport, provider-neutral inference, development-safe auth, service metrics and Docker Compose orchestration. Start with the existing mock gateway and upgrade incrementally. **The current Compose starts Postgres/Redis but nothing uses them yet**; fixing that with tests is part of your work.
 
 ## Exact deliverables
 
-1. Add DB connection pooling, Alembic migration tooling and table access abstractions with a documented owner boundary. Ramya owns task domain tables/models; you own DB infra and migration execution, not task state semantics.
+1. Add DB connection pooling, Alembic migration tooling and table access abstractions with a documented boundary. The Planning and Orchestration Layer defines task-domain tables/models; this layer provides DB infrastructure and migration execution, not task state semantics.
 2. Add Redis Streams `publish(event: TaskEvent)` and idempotent `consume(...)` adapters. Ensure event ID dedup and at-least-once delivery semantics; consumers must acknowledge only after successful processing.
 3. Implement FastAPI proxy/delegation for TaskCreate, TaskView, interrupts, approval decisions and journal; do not put planning/execution inside gateway. Include authenticated user scope and correlation IDs.
 4. Implement WebSocket `/ws/session` with authenticated subscriptions scoped to the right task/user, reconnection behavior and event-schema validation. Never leak other users' events.
@@ -18,7 +18,7 @@ Build the stable communication and deployment layer for AccessPilot: FastAPI pub
 
 ## Integration contracts
 
-Consume and return Pydantic v1.0.0 frozen schemas, not ad hoc dicts. Gateway HTTP endpoints are listed in `docs/api-contracts.md`. `TaskEvent` in `shared/schemas.py` is the only event envelope. Auth decisions cannot come from arbitrary frontend `user_id` fields. Integrate with Ramya's durable task service and Disha's execution service only through their reviewed interfaces.
+Consume and return Pydantic v1.0.0 frozen schemas, not ad hoc dicts. Gateway HTTP endpoints are listed in `docs/api-contracts.md`. `TaskEvent` in `shared/schemas.py` is the only event envelope. Auth decisions cannot come from arbitrary frontend `user_id` fields. Integrate with the Planning and Orchestration Layer's durable task service and the Execution and Verification Layer's execution service only through their reviewed interfaces.
 
 ## Tests and acceptance
 
@@ -38,8 +38,8 @@ Compare two current cloud structured-output models on **the same** task corpus, 
 
 1. Inspect existing repository; read root `CLAUDE.md`, `docs/architecture.md`, `docs/api-contracts.md`, `docs/event-contracts.md`, `docs/state-and-safety.md`, `shared/schemas.py`, and your team instructions.
 2. Produce a concise inventory, a file-level implementation plan, API assumptions, and proposed tests BEFORE modifying files.
-3. Never modify `shared/` contracts or another teammate's ownership folder directly. Make a change proposal if the frozen schema is insufficient.
+3. Never modify `shared/` contracts or another layer's folders directly. Make a change proposal if the frozen schema is insufficient.
 4. Implement against mock other services first, then swap to the real service under the exact same contract.
 5. Never report a mock output as a live integration result. Keep external credentials out of Git and CI.
-6. Run `PYTHONPATH=. pytest -q` and any owner-specific tests, then report exact results, unimplemented items, files changed, and integration needs.
-7. Commit incremental changes on your own branch, open a PR, and request the relevant cross-team reviewer.
+6. Run `PYTHONPATH=. pytest -q` and the layer's own tests, then report exact results, unimplemented items, files changed, and integration needs.
+7. Commit incremental changes on a feature branch, open a PR, and request review from every layer the change touches.

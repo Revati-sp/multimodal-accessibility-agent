@@ -1,4 +1,4 @@
-"""Redis Streams transport for frozen ``TaskEvent`` v1.0.0 (owner: Yukta).
+"""Redis Streams transport for frozen ``TaskEvent`` v1.0.0 (Gateway and Platform Layer).
 
 Layout
   * ``ap:events``           global stream; consumer groups read it (orchestrator, projections).
@@ -18,7 +18,7 @@ Delivery semantics
     by task) if the handler relies on order; otherwise use the plan_version check.
 
 Nothing here logs payloads; only event_id, task_id, kind and error class names.
-``RedisStreamSink`` satisfies ``EventSink`` in services/execution/events.py (Disha) by shape.
+``RedisStreamSink`` satisfies ``EventSink`` in services/execution/events.py by shape.
 """
 from __future__ import annotations
 

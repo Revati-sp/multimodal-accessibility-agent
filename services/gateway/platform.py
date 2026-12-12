@@ -1,11 +1,11 @@
-"""Gateway-side platform wiring: database pool, Redis client, event publisher (owner: Yukta).
+"""Gateway-side platform wiring: database pool, Redis client, event publisher (Gateway and Platform Layer).
 
 Nothing is connected unless configured, so mock mode and the unit tests need no services:
   DATABASE_URL  -> Database pool (services/gateway/db.py), opened without blocking startup
   REDIS_URL     -> Redis client + RedisStreamSink (services/gateway/events.py)
   EVENT_OUTBOX  -> 'postgres' to use the durable outbox (needs DATABASE_URL), default 'memory'
-  ACCESSPILOT_TESTBED_URL -> Disha's ExecutionService, built ONCE here via build_service_from_env(sink=
-                   event_sink), with Ramya's durable journal + approval ledger when DATABASE_URL is set.
+  ACCESSPILOT_TESTBED_URL -> the ExecutionService, built ONCE here via build_service_from_env(sink=
+                   event_sink), with the orchestrator's durable journal + approval ledger when DATABASE_URL is set.
                    Building it executes nothing by itself.
   AUTO_DISPATCH  -> '1' lets the gateway call the orchestrator's store.dispatch() after create, a valid
                    approval, RESUME and CORRECT (services/gateway/dispatch.py). Default '0'. Has no effect

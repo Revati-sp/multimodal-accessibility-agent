@@ -33,7 +33,7 @@ services:
       DATABASE_URL: *database_url
       REDIS_URL: redis://redis:6379/0
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      ACCESSPILOT_TESTBED_URL: http://testbed:8800   # MOCK portal + calendar only (Disha's testbed)
+      ACCESSPILOT_TESTBED_URL: http://testbed:8800   # MOCK portal + calendar only (testbed)
       ACCESSPILOT_ALLOW_T1_WRITES: ${ACCESSPILOT_ALLOW_T1_WRITES:-1}
     depends_on:
       postgres: {condition: service_healthy}
@@ -48,7 +48,7 @@ services:
       start_period: 5s
 
   testbed:
-    # Disha's MOCK student portal + calendar with seeded fault injection. Not a real calendar.
+    # MOCK student portal + calendar with seeded fault injection. Not a real calendar.
     build:
       context: ..
       dockerfile: Dockerfile

@@ -1,10 +1,10 @@
-"""PostgreSQL connection pool and health check (platform infrastructure, owner: Yukta).
+"""PostgreSQL connection pool and health check (platform infrastructure, Gateway and Platform Layer).
 
-Ownership boundary:
-  * Yukta owns: the pool, settings, migration tooling/execution and the ``platform`` schema
+Responsibility boundary:
+  * Gateway and Platform Layer: the pool, settings, migration tooling/execution and the ``platform`` schema
     (event dedupe + event outbox tables, see infra/migrations/).
-  * Ramya owns: task-domain tables and their meaning (task, plan, step, journal, approvals).
-    Her code receives connections from this pool; it does not create its own.
+  * Planning and Orchestration Layer: task-domain tables and their meaning (task, plan, step, journal, approvals).
+    Its code receives connections from this pool; it does not create its own.
 
 Nothing here logs the database URL or password. Use ``redact_url`` for any diagnostics.
 """

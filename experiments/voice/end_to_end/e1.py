@@ -1,6 +1,6 @@
 """E1: Qwen2.5-Omni-3B (audio-native, open weights, local) behind the shared VoiceSystem interface.
 
-Owner: Yukta. The heavy libraries are imported at module level on purpose: if torch or a
+Component: Evaluation and Research Layer. The heavy libraries are imported at module level on purpose: if torch or a
 transformers build with Qwen2.5-Omni is missing, ``load_system('E1')`` reports
 "E1: module not found (...)" / "import failed (...)" and the runner records E1 as NOT_RUN with
 that reason (``systems.py``). All prompt/parsing logic lives in ``e1_core.py`` and is unit-tested

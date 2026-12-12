@@ -1,6 +1,6 @@
 """Gateway: auth, ownership scoping and delegation to the task store. No planning or execution here.
 
-Task store: Ramya's PostgresTaskStore when DATABASE_URL is set (TASK_STORE=memory forces the
+Task store: the orchestrator's PostgresTaskStore when DATABASE_URL is set (TASK_STORE=memory forces the
 in-memory store), otherwise MemoryTaskStore. No live calendar action is wired in.
 
 Dispatch: with AUTO_DISPATCH=1 and an ExecutionService (MOCK testbed), a successful create, approval,
@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 from services.gateway.observability import RequestContextMiddleware, configure_logging
 from services.gateway.platform import Platform, is_ready
 from services.gateway.dispatch import dispatch_enabled, dispatch_task
+from services.orchestrator.llm_planner import planner_model_from_router
 from services.gateway.auth import AuthSettings, Principal, current_user, signer_from_env
 from shared.schemas import TaskCreate,TaskView,InterruptRequest,ApprovalRequest
 from services.orchestrator.core import MemoryTaskStore
@@ -26,7 +27,7 @@ from services.model_router.router import choose_provider
 configure_logging()
 
 def task_store_from_env():
-    """Ramya's durable store when a database is configured; the in-memory store otherwise."""
+    """The orchestrator's durable store when a database is configured; the in-memory store otherwise."""
     url=os.getenv('DATABASE_URL','').strip()
     if url and os.getenv('TASK_STORE','postgres').strip().lower()!='memory':
         from services.orchestrator.durable import PostgresTaskStore
@@ -103,7 +104,11 @@ def _load(store,task_id:str,user:Principal):
 @app.post('/api/v1/tasks',response_model=TaskView,status_code=201)
 def create(payload:TaskCreate,request:Request,background:BackgroundTasks,user:Principal=Depends(current_user)):
     if payload.mode!='mock':raise HTTPException(501,'Live mode not yet implemented; configure adapters before use')
-    try:view=_store(request).create(payload.instruction,user_id=user.user_id,timezone=payload.timezone)
+    # MODEL_MODE=live: the router-backed LLM proposes the plan; planner.generate still validates all of it.
+    # Planner/model failure raises before anything is stored, so nothing can be dispatched.
+    try:
+        model=planner_model_from_router(request.app.state.platform.model_router)
+        view=_store(request).create(payload.instruction,user_id=user.user_id,timezone=payload.timezone,model=model)
     except ValueError as ex:raise HTTPException(422,str(ex)) from ex
     _queue_dispatch(request,background,view.task_id,user,'create')
     return view
@@ -114,7 +119,7 @@ def journal(task_id:str,request:Request,user:Principal=Depends(current_user)):
     return {'task_id':task_id,'journal':_load(_store(request),task_id,user).journal}
 @app.get('/api/v1/tasks/{task_id}/summary')
 def summary(task_id:str,request:Request,user:Principal=Depends(current_user)):
-    return summarize(_load(_store(request),task_id,user))   # text built only from the record (Ramya)
+    return summarize(_load(_store(request),task_id,user))   # text built only from the record (orchestrator)
 @app.post('/api/v1/tasks/{task_id}/interrupt',response_model=TaskView)
 def interrupt(task_id:str,payload:InterruptRequest,request:Request,background:BackgroundTasks,user:Principal=Depends(current_user)):
     store=_store(request)

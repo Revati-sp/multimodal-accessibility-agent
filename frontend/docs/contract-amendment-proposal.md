@@ -1,8 +1,8 @@
 # Proposed contract amendments (frontend) — NOT APPLIED
 
-**Status:** proposal for team review by all four owners. `shared/schemas.py`, `docs/api-contracts.md` and `docs/event-contracts.md` were **not modified**. The frontend works with schema `1.0.0` as frozen. Each gap below currently falls back to “not reported”.
+**Status:** proposal for Shared Contracts review by every layer. `shared/schemas.py`, `docs/api-contracts.md` and `docs/event-contracts.md` were **not modified**. The frontend works with schema `1.0.0` as frozen. Each gap below currently falls back to “not reported”.
 
-**Proposed by:** Revati (frontend) · **Affects:** Yukta (gateway), Ramya (orchestrator), Disha (execution/verification)
+**Proposed by:** Accessible Client Layer · **Affects:** Gateway and Platform Layer, Planning and Orchestration Layer, Execution and Verification Layer
 
 ## A1. Typed `TaskEvent.payload` per kind (non-breaking, additive)
 
@@ -27,7 +27,7 @@ Today `payload` is `dict[str, Any]`, and only the `step.uncertain` example is do
 
 `TaskView.journal` is `list[dict]`. The proposed minimum per entry is `created_at`, `kind`, `plan_version`, optional `step_id`, `message` (human-readable, no secrets), and optional `route`/`outcome`/`evidence`/`verification`/`reason`. Today the gateway's entries have no timestamp, and the UI shows “Time not recorded”.
 
-## A4. `/ws/session` subscription protocol — implemented by Yukta, needs documenting
+## A4. `/ws/session` subscription protocol — implemented in the gateway, needs documenting
 
 `feat/yukta-platform` implements `{"type":"auth","token"}` followed by `{"type":"subscribe","task_id","after_event_id"?}`, replays history on subscribe, sends only TaskEvent frames, and uses close codes 4400/4401/4404/4429/4503. The frontend now speaks this protocol. Proposal: add this to `docs/event-contracts.md` or `docs/api-contracts.md` in a reviewed PR, so it becomes part of the frozen contract instead of living only in code.
 
@@ -43,6 +43,6 @@ Allow the frontend origin, or serve the built frontend from the gateway origin. 
 
 The frontend detects takeover from `risk_tier: "T3"` on the current step of a paused task (frozen fields only). Proposal: when the orchestrator pauses for direct human control, include `reason: "human_takeover_required"` and `step_id` in the `task.updated` payload. The frontend already reads and announces that reason when present.
 
-## Safety observation (no contract change; for Ramya)
+## Safety observation (no contract change; for the Planning and Orchestration Layer)
 
 `services/orchestrator/core.py` handles `CORRECT` by resetting every step that is not `VERIFIED` to `PENDING`, **including `UNCERTAIN` steps**. If a write is uncertain, a correction followed by resume could run it again. That conflicts with `docs/state-and-safety.md` (“reconcile existing side effects before re-execution”). The frontend demo backend keeps `UNCERTAIN` steps as they are. We suggest the orchestrator do the same, or refuse correction until reconciliation.

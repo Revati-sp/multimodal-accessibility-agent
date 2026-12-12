@@ -1,6 +1,6 @@
 """Make 8 synthetic (macOS `say`) clips + a manifest, to check that E1 runs end to end tonight.
 
-Owner: Yukta. These are TTS smoke clips for a system check ONLY: not the team pilot, not results.
+Component: Evaluation and Research Layer. These are TTS smoke clips for a system check ONLY: not the team pilot, not results.
 Audio is written to ``smoke/`` (git-ignored: *.wav); the manifest ``smoke/tts_smoke.jsonl`` is
 small and may be committed. Command timings are 'estimated' (whole clip), as the manifest allows.
 
