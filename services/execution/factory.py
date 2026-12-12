@@ -17,7 +17,8 @@ Environment (``build_service_from_env``):
   ACCESSPILOT_ALLOW_IN_MEMORY=1    dev only: allow in-memory journal/ledger when DATABASE_URL is unset
   ACCESSPILOT_ALLOW_T1_WRITES      '1' (default) auto-allows reversible T1 test writes; '0' needs a grant
   ACCESSPILOT_LIVE_GOOGLE=1        also route 'google_calendar' steps to the Google TEST calendar
-                                   (see docs/google-calendar-setup.md; needs a token from the auth step)
+                                   (see docs/google-calendar-setup.md; needs a token from the auth step).
+                                   Google writes ALWAYS need a bound approval, whatever ALLOW_T1_WRITES says.
 """
 from __future__ import annotations
 
@@ -114,6 +115,8 @@ def build_service_from_env(*, sink: EventSink | None = None, env: dict[str, str]
         config = gc.GoogleCalendarConfig.from_env()
         gservice = gc.build_service(config, gc.load_credentials(config, interactive=False))
         gc.assert_test_calendar(gservice, config)
+        # A real external calendar: never auto-allow writes, even reversible T1 ones.
         service.routers['google_calendar'] = google_router(gservice, config, journal=journal,
-                                                           approvals=approvals, policy=policy)
+                                                           approvals=approvals,
+                                                           policy=ExecutionPolicy(allow_t1_writes=False))
     return service

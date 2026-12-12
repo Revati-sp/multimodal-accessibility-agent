@@ -40,12 +40,13 @@ class PostgresTaskStore:
         self._dirty: set[str] = set()
         self._ensure_schema()
 
-    def create(self, instruction, *, user_id, clock=None, timezone=None, model=None):
+    def create(self, instruction, *, user_id, clock=None, timezone=None, model=None, calendar_application=None):
         if not isinstance(user_id, str) or not user_id.strip():
             raise ValueError("invalid transition")
         return self._run(
             None,
-            lambda mem: mem.create(instruction, user_id=user_id, clock=clock, timezone=timezone, model=model),
+            lambda mem: mem.create(instruction, user_id=user_id, clock=clock, timezone=timezone, model=model,
+                                   calendar_application=calendar_application),
             insert=True,
         )
 

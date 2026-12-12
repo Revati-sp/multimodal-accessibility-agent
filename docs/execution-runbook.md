@@ -66,6 +66,11 @@ Web-form routes never get a same-route resend. This did not change any Stage 5 t
   rather than silently recreating.
 - Offline tests: `tests/execution/test_google_calendar.py` (21, fake API in
   `tests/execution/fake_google_calendar.py`). Live: `tests/live/` (opt-in, skipped by default).
+- Gateway flow: with `ACCESSPILOT_LIVE_GOOGLE=1` the factory adds the `google_calendar` router
+  (shared write journal and approval ledger) with `allow_t1_writes=False`, so every Google write
+  needs a bound approval. The gateway then plans every calendar step on `google_calendar`;
+  the deadline is still read from the mock student portal. Offline proof:
+  `tests/platform/test_gateway_google_calendar.py`; live: `tests/live/test_gateway_google_live.py`.
 
 ## Scenario results (offline tests, `tests/execution/test_router.py`)
 

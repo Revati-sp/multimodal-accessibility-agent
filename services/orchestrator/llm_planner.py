@@ -60,7 +60,7 @@ PLANNER_SYSTEM = (
     'You propose steps for an accessible student task assistant. You do not run anything; a separate '
     'system checks, approves and executes your plan. Use ONLY these actions: ' + ', '.join(ACTIONS) + '. '
     'read_deadline reads an assignment due date from application student_portal. Calendar actions use '
-    'application mock_calendar. A create/update must depend on the read that supplies its data and must be '
+    'the calendar application named in the request (mock_calendar if none is named). A create/update must depend on the read that supplies its data and must be '
     'followed by exactly one verify_calendar_event that depends on it. Reads and verifies are risk_tier T0; '
     'creates/updates are T1. Use the fewest steps (at most ' + str(MAX_STEPS) + '); never write when the user '
     'only asks to look something up. If the user names a course code (for example "CS 601"), put it in '

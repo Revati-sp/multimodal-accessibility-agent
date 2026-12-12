@@ -88,6 +88,13 @@ def dev_token(payload:DevTokenRequest,request:Request):
 
 def _store(request:Request):return request.app.state.task_store
 
+def calendar_application(platform)->str|None:
+    """Which calendar the configured execution service writes to: the Google TEST calendar when its router
+    exists (ACCESSPILOT_LIVE_GOOGLE=1), else the mock calendar. None (no execution service): plan unchanged."""
+    service=getattr(platform,'execution_service',None)
+    if service is None:return None
+    return 'google_calendar' if 'google_calendar' in getattr(service,'routers',{}) else 'mock_calendar'
+
 def _queue_dispatch(request:Request,background:BackgroundTasks,task_id:str,user:Principal,trigger:str)->None:
     """After an accepted change, let the orchestrator dispatch eligible steps (if enabled). The owner's id
     is passed, so approvals bound to another user never match. No-op without an execution service."""
@@ -108,7 +115,8 @@ def create(payload:TaskCreate,request:Request,background:BackgroundTasks,user:Pr
     # Planner/model failure raises before anything is stored, so nothing can be dispatched.
     try:
         model=planner_model_from_router(request.app.state.platform.model_router)
-        view=_store(request).create(payload.instruction,user_id=user.user_id,timezone=payload.timezone,model=model)
+        view=_store(request).create(payload.instruction,user_id=user.user_id,timezone=payload.timezone,model=model,
+                                    calendar_application=calendar_application(request.app.state.platform))
     except ValueError as ex:raise HTTPException(422,str(ex)) from ex
     _queue_dispatch(request,background,view.task_id,user,'create')
     return view
