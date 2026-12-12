@@ -187,3 +187,27 @@ def test_live_provider_is_not_called(monkeypatch):
     monkeypatch.setenv("MODEL_MODE", "cloud")
     with pytest.raises(PlannerError, match="live model is not wired"):
         generate("Create a calendar reminder for my assignment", _CONTEXT)
+
+
+# ---- assignment selection from the instruction (deterministic, no model) --------------------------------
+@pytest.mark.parametrize(
+    ("instruction", "selector"),
+    [
+        ("Read my CS 601 assignment deadline and add it to my calendar.", {"course": "CS 601"}),
+        ("add my cs601 deadline at 530", {"course": "CS 601"}),
+        ("HCI-520 reading response", {"course": "HCI 520"}),
+        ("CS 601 deadline, the CS 601 one", {"course": "CS 601"}),
+        ("Create a calendar reminder for my assignment", {}),
+        ("Remind me 30 minutes before Thursday at 4 pm", {}),
+    ],
+)
+def test_course_named_in_the_instruction_selects_the_assignment(instruction, selector):
+    plan = generate(instruction, _CONTEXT)
+    assert plan.steps[0].action == "read_deadline"
+    assert plan.steps[0].arguments == selector
+    assert all("course" not in step.arguments for step in plan.steps[1:])
+
+
+def test_two_different_courses_are_refused_not_guessed():
+    with pytest.raises(PlannerError, match="ambiguous assignment"):
+        generate("Add my CS 601 and STAT 510 deadlines", _CONTEXT)

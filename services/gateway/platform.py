@@ -6,7 +6,10 @@ Nothing is connected unless configured, so mock mode and the unit tests need no 
   EVENT_OUTBOX  -> 'postgres' to use the durable outbox (needs DATABASE_URL), default 'memory'
   ACCESSPILOT_TESTBED_URL -> Disha's ExecutionService, built ONCE here via build_service_from_env(sink=
                    event_sink), with Ramya's durable journal + approval ledger when DATABASE_URL is set.
-                   Building it executes nothing: no code path calls dispatch() yet (team decision pending).
+                   Building it executes nothing by itself.
+  AUTO_DISPATCH  -> '1' lets the gateway call the orchestrator's store.dispatch() after create, a valid
+                   approval, RESUME and CORRECT (services/gateway/dispatch.py). Default '0'. Has no effect
+                   without an ExecutionService. MOCK testbed only; no live calendar is wired here.
 
 The gateway does NOT publish task events itself; the orchestrator and execution service do,
 through ``platform.event_sink``. The gateway only re-sends queued events (``flush_loop``).
@@ -30,6 +33,7 @@ class Platform:
     model_router: Any = None        # services.model_router.router.ModelRouter (None = not built)
     execution_service: Any = None   # services.execution.service.ExecutionService (None = not configured)
     testbed_url: str | None = None
+    auto_dispatch: bool = False     # AUTO_DISPATCH=1; dispatch also needs execution_service
     _flush_task: asyncio.Task | None = field(default=None, repr=False)
 
     # ---- construction -----------------------------------------------------------------
@@ -61,6 +65,12 @@ class Platform:
             # Fail loudly at startup if misconfigured (e.g. no DATABASE_URL for the durable journal).
             platform.execution_service = build_service_from_env(sink=platform.event_sink)
             platform.testbed_url = testbed_url
+        flag = os.getenv('AUTO_DISPATCH', '0').strip()
+        if flag not in ('0', '1'):
+            raise RuntimeError("AUTO_DISPATCH must be '0' or '1'")
+        platform.auto_dispatch = flag == '1'
+        if platform.auto_dispatch and platform.execution_service is None:
+            log.warning('AUTO_DISPATCH=1 but no execution service (ACCESSPILOT_TESTBED_URL unset): nothing is dispatched')
         return platform
 
     # ---- health -------------------------------------------------------------------------
@@ -98,9 +108,10 @@ class Platform:
             with socket.create_connection((parts.hostname or '', port), timeout=1.0):
                 pass
         except OSError as exc:
-            return {'status': 'unavailable', 'testbed': 'unreachable', 'event_sink': sink, 'error': type(exc).__name__}
+            return {'status': 'unavailable', 'testbed': 'unreachable', 'event_sink': sink, 'error': type(exc).__name__,
+                    'auto_dispatch': self.auto_dispatch}
         return {'status': 'ok', 'testbed': 'reachable', 'event_sink': sink,
-                'routers': sorted(self.execution_service.routers)}
+                'routers': sorted(self.execution_service.routers), 'auto_dispatch': self.auto_dispatch}
 
     def _queued(self) -> int | None:
         try:

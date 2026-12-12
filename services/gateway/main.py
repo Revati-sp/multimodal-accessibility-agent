@@ -2,16 +2,21 @@
 
 Task store: Ramya's PostgresTaskStore when DATABASE_URL is set (TASK_STORE=memory forces the
 in-memory store), otherwise MemoryTaskStore. No live calendar action is wired in.
+
+Dispatch: with AUTO_DISPATCH=1 and an ExecutionService (MOCK testbed), a successful create, approval,
+RESUME or CORRECT queues one background ``store.dispatch`` for the task owner (services/gateway/dispatch.py).
+The response is the task as accepted, before that dispatch; poll GET or /ws/session for progress.
 """
 import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from pydantic import BaseModel
 from fastapi.responses import JSONResponse
 from services.gateway.observability import RequestContextMiddleware, configure_logging
 from services.gateway.platform import Platform, is_ready
+from services.gateway.dispatch import dispatch_enabled, dispatch_task
 from services.gateway.auth import AuthSettings, Principal, current_user, signer_from_env
 from shared.schemas import TaskCreate,TaskView,InterruptRequest,ApprovalRequest
 from services.orchestrator.core import MemoryTaskStore
@@ -82,6 +87,13 @@ def dev_token(payload:DevTokenRequest,request:Request):
 
 def _store(request:Request):return request.app.state.task_store
 
+def _queue_dispatch(request:Request,background:BackgroundTasks,task_id:str,user:Principal,trigger:str)->None:
+    """After an accepted change, let the orchestrator dispatch eligible steps (if enabled). The owner's id
+    is passed, so approvals bound to another user never match. No-op without an execution service."""
+    platform=request.app.state.platform
+    if not dispatch_enabled(platform):return
+    background.add_task(dispatch_task,request.app.state.task_store,platform.execution_service,task_id,user.user_id,trigger=trigger)
+
 def _load(store,task_id:str,user:Principal):
     """Return the task only if it exists AND belongs to this user; otherwise 404 (no existence leak)."""
     obj=store.get(task_id)
@@ -89,10 +101,12 @@ def _load(store,task_id:str,user:Principal):
     return obj
 
 @app.post('/api/v1/tasks',response_model=TaskView,status_code=201)
-def create(payload:TaskCreate,request:Request,user:Principal=Depends(current_user)):
+def create(payload:TaskCreate,request:Request,background:BackgroundTasks,user:Principal=Depends(current_user)):
     if payload.mode!='mock':raise HTTPException(501,'Live mode not yet implemented; configure adapters before use')
-    try:return _store(request).create(payload.instruction,user_id=user.user_id,timezone=payload.timezone)
+    try:view=_store(request).create(payload.instruction,user_id=user.user_id,timezone=payload.timezone)
     except ValueError as ex:raise HTTPException(422,str(ex)) from ex
+    _queue_dispatch(request,background,view.task_id,user,'create')
+    return view
 @app.get('/api/v1/tasks/{task_id}',response_model=TaskView)
 def get(task_id:str,request:Request,user:Principal=Depends(current_user)):return _load(_store(request),task_id,user)
 @app.get('/api/v1/tasks/{task_id}/journal')
@@ -102,22 +116,29 @@ def journal(task_id:str,request:Request,user:Principal=Depends(current_user)):
 def summary(task_id:str,request:Request,user:Principal=Depends(current_user)):
     return summarize(_load(_store(request),task_id,user))   # text built only from the record (Ramya)
 @app.post('/api/v1/tasks/{task_id}/interrupt',response_model=TaskView)
-def interrupt(task_id:str,payload:InterruptRequest,request:Request,user:Principal=Depends(current_user)):
+def interrupt(task_id:str,payload:InterruptRequest,request:Request,background:BackgroundTasks,user:Principal=Depends(current_user)):
     store=_store(request)
     _load(store,task_id,user)
-    try:return store.interrupt(task_id,payload.kind,payload.instruction)
+    try:view=store.interrupt(task_id,payload.kind,payload.instruction)
     except ValueError as ex:raise HTTPException(409,str(ex)) from ex
+    # RESUME continues eligible steps. CORRECT leaves the task PAUSED (orchestrator rule), so its dispatch
+    # starts nothing until RESUME; verified steps the correction did not touch are not re-run.
+    if payload.kind in ('RESUME','CORRECT'):_queue_dispatch(request,background,task_id,user,payload.kind.lower())
+    return view
 @app.post('/api/v1/tasks/{task_id}/confirmations/{step_id}',response_model=TaskView)
-def confirm(task_id:str,step_id:str,payload:ApprovalRequest,request:Request,user:Principal=Depends(current_user)):
+def confirm(task_id:str,step_id:str,payload:ApprovalRequest,request:Request,background:BackgroundTasks,user:Principal=Depends(current_user)):
     """Record an approval/rejection bound to user, task, step, plan version and an expiry.
-    It does NOT execute the step; the orchestrator dispatches later and re-checks the grant."""
+    The route itself executes nothing. With auto-dispatch on, an approval queues a dispatch, in which
+    the orchestrator and execution service re-check the grant (user, step, version, args, expiry)."""
     store=_store(request)
     obj=_load(store,task_id,user)
     if obj.plan.version!=payload.plan_version:raise HTTPException(409,'stale plan version')
     if step_id not in [s.id for s in obj.plan.steps]:raise HTTPException(404,'unknown step')
     expires_at=datetime.now(timezone.utc)+timedelta(seconds=APPROVAL_TTL_S)
-    try:return store.decide(task_id,step_id,approved=payload.approved,user_id=user.user_id,
-                            plan_version=payload.plan_version,expires_at=expires_at)
+    try:view=store.decide(task_id,step_id,approved=payload.approved,user_id=user.user_id,
+                          plan_version=payload.plan_version,expires_at=expires_at)
     except ValueError as ex:raise HTTPException(409,str(ex)) from ex
+    if payload.approved:_queue_dispatch(request,background,task_id,user,'approval')
+    return view
 @app.get('/api/v1/model-routing-preview')
 def routing(role:str='planner',sensitive:bool=False):return choose_provider(role,sensitive=sensitive).__dict__

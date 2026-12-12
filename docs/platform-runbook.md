@@ -67,7 +67,7 @@ addition flagged for contract review. In live mode, `components.model` checks th
 reachable **and** the model is installed. Hosted providers are only checked for configuration
 (probing them would spend quota on every health check).
 
-### Execution service (built at startup, not dispatched yet)
+### Execution service (built at startup; dispatched only with `AUTO_DISPATCH=1`)
 
 When `ACCESSPILOT_TESTBED_URL` is set (Compose sets `http://testbed:8800`), the gateway builds Disha's
 `ExecutionService` **once** at startup with `build_service_from_env(sink=platform.event_sink)`: Ramya's
@@ -75,8 +75,42 @@ durable write journal + approval ledger (needs `DATABASE_URL`; otherwise startup
 `ACCESSPILOT_ALLOW_IN_MEMORY=1` for dev) and the Redis sink. `/health/ready` gains
 `components.execution` (testbed reachable by TCP only; an HTTP probe would disturb its fault scenarios).
 
-**Nothing calls `dispatch()` yet**, so no step runs. Who triggers dispatch, and when, is a pending team
-decision (proposal: background dispatch after create / RESUME / approval behind `AUTO_DISPATCH=1`).
+**Auto-dispatch (MOCK testbed only, opt-in).** With `AUTO_DISPATCH=1` *and* an execution service, the
+gateway queues one background `store.dispatch(task_id, service=..., user_id=<owner>)` after a successful
+create, approval (not rejection), `RESUME` and `CORRECT` (`services/gateway/dispatch.py`). Default `0`:
+nothing is dispatched, exactly as before. Without `ACCESSPILOT_TESTBED_URL` the flag does nothing (warning
+logged). The HTTP response is the task as accepted, before that dispatch; poll `GET /api/v1/tasks/{id}` or
+use `/ws/session` for progress.
+
+All rules stay in the orchestrator and execution service: dependencies, plan version, approval bound to
+user/step/version/arguments/expiry, pause/stop, risk tiers (T1 auto-allow follows the execution policy,
+`ACCESSPILOT_ALLOW_T1_WRITES`; when off, T1 asks for approval like T2), the write journal's idempotency key, and COMPLETED only after the
+`verify_calendar_event` step is independently verified. A correction leaves the task `PAUSED`
+(orchestrator rule): `RESUME` runs the corrected plan, without re-running steps it left verified.
+Dispatches of one task are serialized in the process. In in-memory dev mode the gateway copies a recorded
+approval into the execution service's in-memory grant ledger (Postgres does this via `record_grant`).
+`components.execution.auto_dispatch` in `/health/ready` shows the flag.
+
+**Assignment selection.** The (mock, deterministic) planner copies one course code named in the
+instruction (`CS 601`, `cs601`, `HCI-520`) into `read_deadline.arguments.course`. The portal read must then
+match exactly one assignment, otherwise the read FAILS and nothing is written; two different course codes
+are refused at planning (HTTP 422). Nothing is guessed. Titles are not extracted yet.
+
+**Approval step.** With `ACCESSPILOT_ALLOW_T1_WRITES=0` the calendar write (T1) waits in
+`AWAITING_APPROVAL` for a bound approval; with `1` (default) it runs without one.
+
+Demo (MOCK only; testbed seed 1 has exactly one CS 601 assignment):
+
+```bash
+uvicorn testbed.app:create_app --factory --host 127.0.0.1 --port 8100
+APP_ENV=dev AUTO_DISPATCH=1 ACCESSPILOT_ALLOW_IN_MEMORY=1 ACCESSPILOT_ALLOW_T1_WRITES=0 \
+  ACCESSPILOT_TESTBED_URL=http://127.0.0.1:8100 uvicorn services.gateway.main:app --port 8000
+curl -X POST 127.0.0.1:8100/__testbed/reset -H 'Content-Type: application/json' -d '{"seed":1}'
+# then: POST /api/v1/tasks {"instruction":"Read my CS 601 assignment deadline and add it to my calendar."}
+#       -> AWAITING_APPROVAL; POST .../confirmations/create-event {"approved":true,"plan_version":1} -> COMPLETED
+```
+
+This is a MOCK end-to-end path, not a live agent; no Google Calendar or LLM planner is used.
 
 ## 4. Authentication (development only)
 

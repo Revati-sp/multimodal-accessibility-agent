@@ -541,7 +541,10 @@ def _refusal(store, task, step, *, user_id: str, now: datetime, allow_reversible
     if step.risk_tier == RiskTier.T2 and not _approval_matches(record, task, step, user_id, now):
         return "approval"
     if step.risk_tier == RiskTier.T1 and not allow_reversible_writes:
-        return "policy"
+        # Reversible writes are not auto-allowed: ask for the same bound approval as T2 instead of
+        # stalling. The execution service still demands its own grant for T1 in this mode.
+        if not _approval_matches(record, task, step, user_id, now):
+            return "approval"
     return None
 
 
