@@ -60,7 +60,7 @@ flowchart TB
     GATEWAY["Gateway<br/>authentication · task API"]
     INFRA["PostgreSQL · Redis<br/>optional"]
 
-    subgraph AGENT["AccessPilot Agent"]
+    subgraph AGENT["AccessPilot Agent<br/>Gemma planner · deterministic validation · approval"]
         PLANNER["Planner (LLM)<br/>Gemma 4 E4B, proposes a plan"]
         VALIDATOR["Deterministic validator"]
         GATE["Safety gate<br/>user approval for writes"]
