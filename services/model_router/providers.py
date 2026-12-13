@@ -174,6 +174,8 @@ class OllamaProvider:
             body['format'] = call.json_schema
         if self.think is not None:
             body['think'] = self.think
+        # Refresh the load window on every call so an idle local model is not evicted mid-demo.
+        body['keep_alive'] = '30m'
         data = _post(self._client, f'{self.base_url}/api/chat', body, {}, call.timeout_s)
         try:
             text = data['message']['content']

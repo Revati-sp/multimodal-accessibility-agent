@@ -169,6 +169,8 @@ export interface ReadinessResponse {
   mode: string;
   storage: string;
   model: string;
+  /** True when the gateway's execution routers include the real Google Calendar adapter. */
+  writesToGoogleCalendar: boolean;
 }
 
 /**
@@ -272,6 +274,14 @@ export function parseSummaryResponse(raw: unknown): SummaryResponse {
   };
 }
 
+function googleCalendarRouter(raw: JsonObject): boolean {
+  const components = raw.components;
+  if (!isObject(components)) return false;
+  const execution = components.execution;
+  if (!isObject(execution) || !Array.isArray(execution.routers)) return false;
+  return execution.routers.includes('google_calendar');
+}
+
 export function parseReadiness(raw: unknown): ReadinessResponse {
   const o = obj(raw, 'readiness');
   return {
@@ -279,6 +289,7 @@ export function parseReadiness(raw: unknown): ReadinessResponse {
     mode: str(o.mode, 'mode'),
     storage: str(o.storage, 'storage'),
     model: str(o.model, 'model'),
+    writesToGoogleCalendar: googleCalendarRouter(o),
   };
 }
 

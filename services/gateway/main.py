@@ -23,6 +23,9 @@ from shared.schemas import TaskCreate,TaskView,InterruptRequest,ApprovalRequest
 from services.orchestrator.core import MemoryTaskStore
 from services.orchestrator.summary import summarize
 from services.model_router.router import choose_provider
+from services.speech_intent.whisper_transcribe import (
+    AudioRejected, RecognizerUnavailable, recognizer_for, transcribe_body, MAX_UPLOAD_BYTES,
+)
 
 configure_logging()
 
@@ -108,6 +111,20 @@ def _load(store,task_id:str,user:Principal):
     if obj is None or owner_of(store,task_id)!=user.user_id:raise HTTPException(404,'unknown task')
     return obj
 
+@app.post('/api/v1/speech/transcribe')
+async def transcribe_speech(request:Request,user:Principal=Depends(current_user)):
+    """Transcribe one clip with local Whisper. Does not create a task, plan, dispatch, or call Google."""
+    del user
+    declared=request.headers.get('content-length')
+    if declared:
+        try:n=int(declared)
+        except ValueError as ex:raise HTTPException(422,'invalid content length') from ex
+        if n>MAX_UPLOAD_BYTES:raise HTTPException(422,'audio is larger than 60 seconds')
+    try:
+        result=transcribe_body(await request.body(),request.headers.get('content-type',''),recognizer_for(request.app))
+    except AudioRejected as ex:raise HTTPException(422,str(ex)) from ex
+    except RecognizerUnavailable as ex:raise HTTPException(503,str(ex)) from ex
+    return result.model_dump()
 @app.post('/api/v1/tasks',response_model=TaskView,status_code=201)
 def create(payload:TaskCreate,request:Request,background:BackgroundTasks,user:Principal=Depends(current_user)):
     if payload.mode!='mock':raise HTTPException(501,'Live mode not yet implemented; configure adapters before use')

@@ -1,7 +1,7 @@
 import { renderHook, screen, act } from '@testing-library/react';
 import { render } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { App, parseHash } from '../src/App';
+import { App, gatewayBannerDetail, parseHash } from '../src/App';
 import { taskFixtures } from '../src/fixtures/mockTasks';
 import { useSpeechOutput } from '../src/hooks/useSpeechOutput';
 import { createHttpTransport } from '../src/transport/httpTransport';
@@ -24,6 +24,29 @@ describe('App shell', () => {
     render(<App transport={transport} browserSpeechAdapter={noSpeech} speech={fakeSpeech()} />);
     expect(await screen.findByText(/It is a mock backend: no real external actions run/)).toBeInTheDocument();
     expect(screen.queryByText(/Demo mode/)).not.toBeInTheDocument();
+  });
+
+  it('in gateway mode warns that approval writes to Google Calendar when that router is connected', async () => {
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            status: 'ok',
+            mode: 'mock',
+            storage: 'in-memory',
+            model: 'live',
+            components: { execution: { routers: ['google_calendar', 'student_portal'] } },
+          }),
+        ),
+    );
+    const transport = createHttpTransport({ baseUrl: '', enableWebSocket: false, fetchImpl: fetchImpl as unknown as typeof fetch });
+    render(<App transport={transport} browserSpeechAdapter={noSpeech} speech={fakeSpeech()} />);
+    expect(await screen.findByText(/writes to the real Google Calendar test calendar/)).toBeInTheDocument();
+    expect(screen.getByTestId('mode-banner')).toHaveTextContent('The planner is a live local model.');
+    expect(screen.queryByText(/no real external actions run/)).not.toBeInTheDocument();
+    expect(gatewayBannerDetail({ status: 'ok', mode: 'mock', storage: 'in-memory', model: 'mock', writesToGoogleCalendar: false })).toContain(
+      'no real external actions run',
+    );
   });
 
   it('has a skip link, a main landmark and a labelled navigation', () => {

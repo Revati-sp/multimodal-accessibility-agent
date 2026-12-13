@@ -4,8 +4,10 @@ Scope: `services/execution/`, `services/verifier/`, `services/recovery/`, `testb
 tests/docs. Branch `feat/disha-execution`. Newest entry first. Each entry says what is **done**,
 what is **mock vs real**, and what **other layers need to do** to plug in.
 
-Everything below runs against the mock testbed or offline fakes. **Nothing here is a live
-end-to-end agent**, and nothing has been run against real Google Calendar yet.
+The log below is the 2026-11-30 handoff. Since then, the opt-in live Google Calendar tests
+have been run (2 passed in 9.47s, 0 events left after cleanup) and the recorded demonstration
+wrote one approved event to the AccessPilot Test calendar. See the repository README.
+The November log itself describes mock and offline work only.
 
 Test command: `PYTHONPATH=. pytest -q -rs`. Last run (2026-11-30, merged `main` + these changes):
 344 passed, 30 skipped without a database; 372 passed, 2 skipped (live Google, live Ollama) with
@@ -60,7 +62,7 @@ Test command: `PYTHONPATH=. pytest -q -rs`. Last run (2026-11-30, merged `main` 
 | 3 | Mock API adapters, router API→DOM→GUI with reconcile-before-switch, compensation | Against mock testbed |
 | 4 | Playwright browser route for the mock calendar and portal, browser reader | Real Chromium, mock pages |
 | 5 | B1–B5 × S1–S8 evaluation, 400 trials, results in `testbed/results/` | Mock testbed only ([testbed-results.md](testbed-results.md)) |
-| 6 | Google Calendar v3 adapter for a dedicated test calendar | Tested only against an offline fake |
+| 6 | Google Calendar v3 adapter for a dedicated test calendar | Offline fake in the default suite. Opt-in live tests later passed; see the README |
 
 Details: [execution-runbook.md](execution-runbook.md).
 
@@ -94,7 +96,6 @@ Details: [execution-runbook.md](execution-runbook.md).
 
 ## Still open on this side
 
-- Run the live Google Calendar test once the test account exists.
 - Harden the evaluation: random (not fixed) faults, an unfamiliar calendar UI.
 - Second read for eventually consistent calendars before trusting ABSENT.
 - Run the PostgreSQL tests in CI (they need a database service; today they run locally only).

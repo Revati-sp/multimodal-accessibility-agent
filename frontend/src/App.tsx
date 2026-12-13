@@ -6,7 +6,9 @@ import { NewTaskPage } from './pages/NewTaskPage';
 import { TaskHistoryPage, type SessionTask } from './pages/TaskHistoryPage';
 import { TaskProgressPage } from './pages/TaskProgressPage';
 import { HumanTakeoverPage } from './pages/HumanTakeoverPage';
+import { createDevTokenProvider, readConfig } from './config';
 import { createBrowserSpeechAdapter, createSimulatedSpeechAdapter, type SpeechInputAdapter } from './speech/speechInput';
+import { createWhisperSpeechAdapter } from './speech/whisperSpeech';
 import type { Transport } from './transport/types';
 import type { SpeechOutput } from './hooks/useSpeechOutput';
 
@@ -38,6 +40,17 @@ function useHashRoute(): [Route, boolean] {
   return [route, navigated];
 }
 
+/** What the gateway banner must tell the user before they approve an action. */
+export function gatewayBannerDetail(readiness: ReadinessResponse): string {
+  const reported = `Gateway reports mode “${readiness.mode}”, storage “${readiness.storage}”.`;
+  if (readiness.writesToGoogleCalendar) {
+    const planner = readiness.model === 'live' ? ' The planner is a live local model.' : '';
+    return `${reported}${planner} Approving a calendar step writes to the real Google Calendar test calendar. The assignment deadline is still read from the mock student portal.`;
+  }
+  if (readiness.mode === 'mock') return `${reported} It is a mock backend: no real external actions run.`;
+  return reported;
+}
+
 function ModeBanner({ transport }: { transport: Transport }) {
   const [readiness, setReadiness] = useState<ReadinessResponse | null>();
   useEffect(() => {
@@ -64,10 +77,7 @@ function ModeBanner({ transport }: { transport: Transport }) {
       <strong>Connected to the AccessPilot gateway.</strong>{' '}
       {readiness === undefined && 'Checking gateway status…'}
       {readiness === null && 'The gateway is not reachable right now.'}
-      {readiness &&
-        `Gateway reports mode “${readiness.mode}”, storage “${readiness.storage}”.${
-          readiness.mode === 'mock' ? ' It is a mock backend: no real external actions run.' : ''
-        }`}
+      {readiness && gatewayBannerDetail(readiness)}
     </p>
   );
 }
@@ -76,15 +86,27 @@ export interface AppProps {
   transport: Transport;
   pollIntervalMs?: number;
   browserSpeechAdapter?: SpeechInputAdapter;
+  /** Overrides the gateway Whisper adapter. Omit to use the local gateway when transport.mode is http. */
+  whisperSpeechAdapter?: SpeechInputAdapter;
   simulatedSpeechAdapter?: SpeechInputAdapter;
   speech?: SpeechOutput;
 }
 
-export function App({ transport, pollIntervalMs = 3000, browserSpeechAdapter, simulatedSpeechAdapter, speech }: AppProps) {
+export function App({ transport, pollIntervalMs = 3000, browserSpeechAdapter, whisperSpeechAdapter, simulatedSpeechAdapter, speech }: AppProps) {
   // On first load focus stays at the document start so the skip link is the first Tab stop.
   const [route, navigated] = useHashRoute();
   const [sessionTasks, setSessionTasks] = useState<SessionTask[]>([]);
   const browserAdapter = useMemo(() => browserSpeechAdapter ?? createBrowserSpeechAdapter(), [browserSpeechAdapter]);
+  const whisperAdapter = useMemo(() => {
+    if (whisperSpeechAdapter) return whisperSpeechAdapter;
+    if (transport.mode !== 'http') return undefined;
+    const config = readConfig();
+    return createWhisperSpeechAdapter({
+      baseUrl: config.apiBaseUrl,
+      timeoutMs: 120_000,
+      ...(config.devAuthUser ? { getToken: createDevTokenProvider(config.apiBaseUrl, config.devAuthUser) } : {}),
+    });
+  }, [transport.mode, whisperSpeechAdapter]);
   const simulatedAdapter = useMemo(
     () => (transport.mode === 'mock' ? (simulatedSpeechAdapter ?? createSimulatedSpeechAdapter()) : undefined),
     [transport.mode, simulatedSpeechAdapter],
@@ -136,7 +158,7 @@ export function App({ transport, pollIntervalMs = 3000, browserSpeechAdapter, si
       </header>
       <main id="main" tabIndex={-1} className="wrap">
         {route.name === 'new' && (
-          <NewTaskPage key="new" transport={transport} onCreated={onCreated} browserAdapter={browserAdapter} simulatedAdapter={simulatedAdapter} focusHeading={navigated} />
+          <NewTaskPage key="new" transport={transport} onCreated={onCreated} browserAdapter={browserAdapter} whisperAdapter={whisperAdapter} simulatedAdapter={simulatedAdapter} focusHeading={navigated} />
         )}
         {route.name === 'task' && <TaskProgressPage key={route.id} transport={transport} taskId={route.id} pollIntervalMs={pollIntervalMs} focusHeading={navigated} browserAdapter={browserAdapter} />}
         {route.name === 'takeover' && <HumanTakeoverPage key={`takeover-${route.id}`} transport={transport} taskId={route.id} focusHeading={navigated} />}

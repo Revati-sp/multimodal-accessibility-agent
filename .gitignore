@@ -16,3 +16,6 @@ dist/
 client_secret*.json
 *google-token*.json
 token.json
+# Microphone captures and transcription logs stay on the machine
+*.wav
+transcription-log*.jsonl

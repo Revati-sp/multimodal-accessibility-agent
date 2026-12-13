@@ -125,16 +125,15 @@ export function TaskProgressPage({ transport, taskId, pollIntervalMs, focusHeadi
   const approvalId = task ? approvalStepId(task, events) : undefined;
   const current = task ? currentStep(task, approvalId) : undefined;
 
-  // A sent decision stays "waiting" until the backend's task state moves on.
+  // Keep the approval note aligned with the latest backend status. It used to freeze on the
+  // first transition (often "Working") and still say that after the task was completed.
   useEffect(() => {
-    if (!task || !decision || decision.confirmedText) return;
+    if (!task || !decision) return;
     const moved = task.status !== 'AWAITING_APPROVAL' || task.plan.version !== decision.planVersion || approvalId !== decision.stepId;
-    if (moved) {
-      setDecision({
-        ...decision,
-        confirmedText: `Backend confirmed the next state: ${TASK_STATUS_TEXT[task.status].label}.`,
-      });
-    }
+    if (!moved) return;
+    const next = `Backend confirmed the next state: ${TASK_STATUS_TEXT[task.status].label}.`;
+    if (decision.confirmedText === next) return;
+    setDecision({ ...decision, confirmedText: next });
   }, [task, decision, approvalId]);
 
   const whatHappened = useCallback(async () => {

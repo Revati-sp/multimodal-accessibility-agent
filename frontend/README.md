@@ -2,7 +2,7 @@
 
 Accessible React + TypeScript client for AccessPilot. It mirrors the **frozen v1 contracts, schema `1.0.0`** (`shared/schemas.py`, `docs/api-contracts.md`, `docs/event-contracts.md`). The backend is the authority for task state, approval, execution, verification and completion. The client never marks anything done by itself.
 
-> **Status:** The frontend is implemented and tested against a deterministic in-browser **demo (mock) backend**, and smoke-tested against the current **mock gateway**. No real student portal, Google Calendar, ASR service, event stream or approval ledger is connected yet. See [Known limitations](#known-limitations).
+> **Status:** Demo mode still uses a simulated backend in the browser. Gateway mode talks to the real gateway. With `VITE_TRANSPORT_MODE=http`, the microphone can send audio to local Faster-Whisper. The person reviews the text and presses Start task. Approval is sent to the gateway. If that gateway has the Google Calendar router, the banner says an approved calendar step writes to the real test calendar, and the assignment deadline is still read from the mock student portal. See [Known limitations](#known-limitations).
 
 ## Requirements
 
@@ -50,28 +50,44 @@ Copy `.env.example` to `.env.local` (git-ignored). Every `VITE_*` value is compi
 - **Sign-in required:** the portal step is risk tier T3, so the task pauses for human takeover. You sign in yourself (simulated), then resume.
 - **Network error:** task creation fails, so nothing is created.
 
-The demo backend's interrupt rules and error codes mirror the gateway. Unlike the gateway, it records approvals so the full flow can be shown. The calendar is labelled “Mock calendar (simulated, not Google Calendar)”.
+The demo backend's interrupt rules and error codes mirror the gateway. It plays the whole flow, including approval, inside the browser. The calendar is labelled “Mock calendar (simulated, not Google Calendar)”. That mode does not call Google.
 
 **Gateway mode** (`VITE_TRANSPORT_MODE=http`):
 
 ```bash
-# terminal 1, repository root
-source .venv/bin/activate && PYTHONPATH=. uvicorn services.gateway.main:app --port 8000
-# terminal 2, frontend/
-VITE_TRANSPORT_MODE=http npm run dev
+# terminal 1, repository root — mock portal
+PYTHONPATH=. uvicorn testbed.app:app --port 8100
+# terminal 2, repository root — gateway. Add ACCESSPILOT_LIVE_GOOGLE=1 only for the real test calendar.
+APP_ENV=dev AUTO_DISPATCH=1 ACCESSPILOT_ALLOW_IN_MEMORY=1 ACCESSPILOT_ALLOW_T1_WRITES=0 \
+ACCESSPILOT_TESTBED_URL=http://127.0.0.1:8100 \
+MODEL_MODE=live LOCAL_MODEL=gemma4:e4b OLLAMA_THINK=false PLANNER_PRIVACY=private PLANNER_TIMEOUT_S=90 \
+PYTHONPATH=. uvicorn services.gateway.main:app --port 8101
+# terminal 3, frontend/
+VITE_TRANSPORT_MODE=http VITE_PROXY_TARGET=http://127.0.0.1:8101 npm run dev
 ```
 
-The banner reports what `/health/ready` says. Today that is `mode "mock", storage "in-memory"`, shown as “It is a mock backend: no real external actions run.”
+The default proxy target is still `http://127.0.0.1:8000`. Point `VITE_PROXY_TARGET` at the gateway you actually started.
+
+In gateway mode the New Task page offers **Start Whisper recording**. Audio is sent to `POST /api/v1/speech/transcribe` only after Stop and review. The transcript is placed in the instruction box. Start task is a separate action. **Browser speech recognition (fallback)** stays available and is labeled as a fallback. Demo mode does not show the Whisper button. It keeps the simulated and browser-speech paths.
+
+The banner reads `/health/ready`. The health payload's top-level `mode` is the string `mock` even when the planner is live. The client also looks at `components.execution.routers`:
+
+- If `google_calendar` is present, the banner says the planner is a live local model when `model` is `live`, that approving a calendar step writes to the real Google Calendar test calendar, and that the deadline is still read from the mock student portal.
+- If that router is absent and `mode` is `mock`, the banner still says no real external actions run.
+
+Approving a step posts to the gateway. The client does not write to Google itself. With `AUTO_DISPATCH=1`, the gateway dispatches after a valid approval. The page then shows the status the backend reports, including “Completed and verified” only when the backend status is `COMPLETED`.
 
 ## Current backend limitations (as of schema 1.0.0)
 
 | Capability | Gateway today | Frontend behaviour |
 |---|---|---|
-| Create / get / journal / summary | Implemented (mock planner; PostgreSQL when `DATABASE_URL` is set, in memory otherwise) | Used directly |
-| Pause / resume / stop / correct / status | Implemented (mock) | Used directly; shows backend confirmation or 409/422 |
-| Step execution and verification | Not wired to the gateway (tasks stay `CREATED`) | Progress only moves in demo mode |
-| Approval `POST /confirmations/{step_id}` | Records the decision (bound to user, task, step, plan version, expiry) and returns the TaskView; does not execute | 501 is shown honestly. On success the page re-reads the task and waits for the backend's next state |
-| `WS /ws/session` | Implemented (needs Redis). With a real Redis it currently closes with 4503 after 0.5 s idle (read-timeout bug, reported to the Gateway and Platform Layer); no events are published yet | Auth + subscribe protocol; 4401/4404/4400/4429/4503 handled; falls back to polling |
+| Create / get / journal / summary | Implemented. `MODEL_MODE=live` uses the local Gemma planner. Otherwise the deterministic mock planner. PostgreSQL when `DATABASE_URL` is set, in memory otherwise | Used directly |
+| Local transcription | `POST /api/v1/speech/transcribe` (Faster-Whisper). Does not create a task or call Google | Gateway mode: Start Whisper recording, then Stop and review. The text stays editable |
+| Pause / resume / stop / correct / status | Implemented | Used directly; shows backend confirmation or 409/422 |
+| Step execution and verification | Wired when `AUTO_DISPATCH=1` and `ACCESSPILOT_TESTBED_URL` is set. Completion follows independent verification | Gateway mode shows the backend status. Demo mode still simulates progress |
+| Approval `POST /confirmations/{step_id}` | Records a decision bound to user, task, step, plan version and expiry. With auto-dispatch, an approval queues execution. A Google write still requires that grant | The dialog sends the decision. 501 is shown honestly. On success the page re-reads the task |
+| Real Google Calendar | Opt-in (`ACCESSPILOT_LIVE_GOOGLE=1`), dedicated test calendar only. The deadline read stays on the mock portal | The banner says so when the ready check lists the `google_calendar` router. The client never holds the OAuth token |
+| `WS /ws/session` | Implemented (needs Redis). The working demonstration does not use it | Off unless `VITE_ENABLE_WEBSOCKET=true`. Default is polling every 3 seconds. Close 4503 and repeated failures fall back to polling |
 | Auth | Dev tokens (`APP_ENV=dev`), `AUTH_MODE=optional` by default | Optional dev token via `VITE_DEV_AUTH_USER`; 401 shown as “Sign-in needed” |
 | Task listing | No endpoint | History shows only tasks from this browser tab |
 | CORS | None | Vite dev proxy; production must be served same-origin or CORS added |
@@ -97,7 +113,7 @@ The banner reports what `/health/ready` says. Today that is `mode "mock", storag
 
 ## Browser support
 
-Current Chromium, Firefox and Safari (ES2022 and native `<dialog>`). Voice input needs the Web Speech recognition API (Chrome, Edge, Safari). Elsewhere the client says voice is unsupported, and typing works. Automated browser tests run in Chromium only (desktop and Pixel 7 viewport).
+Current Chromium, Firefox and Safari (ES2022 and native `<dialog>`). Gateway-mode Whisper needs a microphone (`getUserMedia`) and the local gateway. The browser-speech fallback needs the Web Speech recognition API (Chrome, Edge, Safari) and, in some browsers, that vendor's online service. Typing always works. Automated browser tests run in Chromium only (desktop and Pixel 7 viewport).
 
 ## Project structure
 
@@ -106,13 +122,13 @@ src/api/            contracts.ts (schema 1.0.0 mirror + runtime validation), cli
 src/transport/      types.ts, httpTransport.ts (gateway), mockTransport.ts (demo backend)
 src/fixtures/       mockTasks.ts, mockEvents.ts (simulated data only)
 src/hooks/          useTask, useTaskEvents (dedup / schema check / polling), useMicrophone, useSpeechOutput
-src/speech/         speechInput.ts (browser and simulated adapters; ASR swap point)
+src/speech/         speechInput.ts (browser and simulated adapters), whisperSpeech.ts, wav.ts, voiceCommands.ts
 src/state/          taskDerivations.ts (pure helpers: step facts, current step, approval step)
 src/accessibility/  announcements.ts, focusManagement.ts
 src/components/     AccessibleStatus, ApprovalDialog, PlanView, TaskStep, TaskControls, CorrectionForm,
                     UncertainOutcomePanel, JournalView, MicrophoneControl, TranscriptEditor, SpeechSettings, ...
 src/pages/          NewTaskPage, TaskProgressPage, TaskHistoryPage, HumanTakeoverPage
-src/speech/         speechInput.ts (adapters), voiceCommands.ts (port of intent.py command phrases)
+src/speech/         also voiceCommands.ts (port of intent.py command phrases)
 tests/              Vitest + Testing Library
 e2e/                Playwright + @axe-core/playwright (demo mode only)
 docs/               accessibility-test-report.md, integration-handoff.md, contract-amendment-proposal.md, user-study-protocol.md
@@ -120,17 +136,19 @@ docs/               accessibility-test-report.md, integration-handoff.md, contra
 
 ## Known limitations
 
-- Every step-progress, verification, approval-success and uncertainty experience is **simulated** until the backend implements it.
+- Demo mode is still simulated. Gateway mode follows the backend, including approval, dispatch and verification.
+- The health check's top-level `mode` stays `mock` even when Google Calendar is connected. The banner uses the router list, not that string alone.
 - Manual screen-reader testing has **not** been performed yet (see `docs/accessibility-test-report.md`).
-- The WebSocket client (`openTaskSocket`) was tested on fakeredis (2026-11-29) and against a real gateway with real PostgreSQL and Redis (2026-12-04, 6 gateway-mode browser tests passed). No TaskEvents flow yet because the gateway does not dispatch steps, and it has not been run in the Compose deployment (see `docs/integration-handoff.md`).
+- The WebSocket client (`openTaskSocket`) was tested on fakeredis (2026-11-29) and against a real gateway with real PostgreSQL and Redis (2026-12-04, 6 gateway-mode browser tests passed). The recorded demonstration polls instead. WebSocket has not been run in the Compose deployment (see `docs/integration-handoff.md`).
 - Route, evidence and approval step come from event or journal payload keys that are **proposed**, not frozen (see `docs/contract-amendment-proposal.md`).
 - Approval expiry is shown only if a backend sends it; the frozen contract has no such field.
-- Browser speech recognition may send audio to the browser vendor's service. AccessPilot never records or stores audio.
+- Whisper recording sends microphone audio to the local gateway for transcription and does not store it. Nothing is planned until Start task. Browser speech recognition is a separate fallback and may send audio to the browser vendor's service.
+- A target-user study has not been conducted (`docs/user-study-protocol.md`).
 
 ## Integration expectations
 
 - **Gateway and Platform Layer:** CORS or same-origin serving; add a WebSocket library (`websockets` or `uvicorn[standard]`) to the gateway requirements so `/ws/session` works outside TestClient; optionally a task-listing endpoint.
-- **Planning and Orchestration Layer (orchestrator/ASR):** keep `src/speech/voiceCommands.ts` in step with `intent.py` (same phrase table); emit the events in `docs/integration-handoff.md` with the proposed payload keys, and journal entries with `created_at`/`plan_version`/`step_id`. Replace `createBrowserSpeechAdapter` with an ASR adapter implementing `SpeechInputAdapter`. Do not reset `UNCERTAIN` steps to `PENDING` on correction.
+- **Planning and Orchestration Layer:** keep `src/speech/voiceCommands.ts` in step with `intent.py` (same phrase table). Gateway-mode dictation uses `createWhisperSpeechAdapter` (`src/speech/whisperSpeech.ts`). Browser speech remains the fallback. Do not reset `UNCERTAIN` steps to `PENDING` on correction.
 - **Execution and Verification Layer:** report `route`, `outcome`, `evidence` and `verification` per step, and `reason` for uncertain results.
 
 Details: [`docs/integration-handoff.md`](docs/integration-handoff.md).

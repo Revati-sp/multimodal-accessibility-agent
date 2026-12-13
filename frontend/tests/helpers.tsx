@@ -43,7 +43,7 @@ export function fakeTransport(task: TaskView, overrides: Partial<Transport> = {}
     getSummary: vi.fn(async () => ({ task_id: task.task_id, status: task.status, plan_version: task.plan.version, summary: 'Test summary' })),
     interrupt: vi.fn(async () => task),
     submitApproval: vi.fn(async () => ({})),
-    getReadiness: vi.fn(async () => ({ status: 'ok', mode: 'mock', storage: 'in-memory', model: 'mock' })),
+    getReadiness: vi.fn(async () => ({ status: 'ok', mode: 'mock', storage: 'in-memory', model: 'mock', writesToGoogleCalendar: false })),
     openEventStream: vi.fn((_taskId: string, h: EventStreamHandlers) => {
       if (!withStream) return null;
       handlers.push(h);

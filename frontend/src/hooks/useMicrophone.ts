@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { SpeechInputAdapter, SpeechInputErrorCode, SpeechSession } from '../speech/speechInput';
+import type { SpeechInputAdapter, SpeechInputErrorCode, SpeechListenOptions, SpeechSession } from '../speech/speechInput';
 
 export type MicrophoneState =
   | 'idle'
@@ -18,7 +18,7 @@ export interface MicrophoneResult {
   transcript: string;
   source: SpeechInputAdapter['id'] | undefined;
   errorMessage: string | undefined;
-  start(adapter: SpeechInputAdapter): void;
+  start(adapter: SpeechInputAdapter, options?: SpeechListenOptions): void;
   stop(): void;
   cancel(): void;
   clear(): void;
@@ -45,7 +45,7 @@ export function useMicrophone(): MicrophoneResult {
 
   useEffect(() => () => session.current?.abort(), []);
 
-  const start = useCallback((adapter: SpeechInputAdapter) => {
+  const start = useCallback((adapter: SpeechInputAdapter, options?: SpeechListenOptions) => {
     if (!adapter.supported) {
       setState('unsupported');
       setErrorMessage('Voice input is not supported in this browser. Type your task instead.');
@@ -80,7 +80,7 @@ export function useMicrophone(): MicrophoneResult {
           setState('error');
         }
       },
-    });
+    }, options);
   }, []);
 
   const stop = useCallback(() => {

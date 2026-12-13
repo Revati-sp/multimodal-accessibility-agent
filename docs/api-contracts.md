@@ -4,6 +4,8 @@ All paths are relative to the gateway; all payloads are JSON and validated with 
 
 **Amendment A1** (this PR) records behaviour now on `main` that the frontend relies on. It does **not** change `shared/schemas.py` or `SCHEMA_VERSION` (still `1.0.0`). Changed rows are marked **A1**.
 
+**Amendment A2** adds `POST /api/v1/speech/transcribe`. It does not change `shared/schemas.py` or `SCHEMA_VERSION`. The body is audio, not a task schema. The route does not create a task, call the planner, dispatch a step, or access Google Calendar.
+
 ## Authentication and ownership (A1)
 
 - HTTP: `Authorization: Bearer <token>`. The gateway decides the user from the token only; any `user_id` in a request body is ignored.
@@ -25,6 +27,7 @@ All paths are relative to the gateway; all payloads are JSON and validated with 
 | GET | `/health/live` | none | `{status}` | process up |
 | GET | `/health/ready` | none | `{status,mode,storage,model,components}` **(A1: `components` added)** | 200 when every configured dependency is ok, else 503 `status: degraded`. `storage`: `postgres` or `in-memory`. `components`: `database`, `redis`, `model`, `event_outbox` as configured (an `execution` component follows with the dispatch-wiring PR) |
 | POST | `/dev/token` **(A1)** | `{user_id}` | `{access_token,token_type,expires_in}` | dev only (`APP_ENV=dev`), else 404 |
+| POST | `/api/v1/speech/transcribe` **(A2)** | audio body, not JSON | `{transcript,model,audio_ms,latency_ms}` | see below |
 | WS | `/ws/session` **(A1)** | client messages below | `TaskEvent` frames only | **implemented**; protocol in `docs/event-contracts.md` |
 
 Example request:
@@ -41,6 +44,21 @@ Example controls:
 ```
 
 **Responses:** `401` missing (when required) or invalid token; `404` unknown or not-owned task, unknown step; `409` illegal state transition/stale plan; `422` invalid schema; `501` unsupported live capability (`mode: live`). Do not return HTTP 200 for simulated successful external work. Every response carries `X-Request-ID` (the caller's if it is 8–64 safe characters, otherwise generated).
+
+### Speech transcription (A2)
+
+`POST /api/v1/speech/transcribe` accepts one recording and returns text. Authentication matches the other HTTP routes. The audio is not stored, not logged, and not written into a task.
+
+| | |
+|---|---|
+| `Content-Type` | `audio/wav`, `audio/x-wav`, or `audio/wave` for a WAV file; `application/octet-stream` or `audio/pcm` for raw PCM |
+| WAV / PCM layout | 16 kHz, mono, signed 16-bit little-endian. Other rates, channel counts, and encodings are rejected |
+| Length | at least 0.1 seconds and at most 60 seconds |
+| 200 | `{"transcript":"...","model":"faster-whisper-small","audio_ms":100.0,"latency_ms":1.2}` |
+| 422 | invalid, too short, or too long. `detail` is a short reason |
+| 503 | the local recognizer is not installed, could not load, or failed. No task was created |
+
+The recognizer is faster-whisper `small` on the whole clip, with its own VAD filter (the same setting as research system M1-F). The research M1 and M1-F classes are not this endpoint. `transcript` may be empty when the clip has no words. The client must show the text for editing. This route never calls `POST /api/v1/tasks`.
 
 ## Internal typed operations
 

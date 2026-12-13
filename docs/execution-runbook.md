@@ -1,9 +1,10 @@
 # Execution, verification and recovery runbook (Execution and Verification Layer)
 
 **Status:** mock testbed + real-browser (Playwright) route are implemented and tested offline.
-A Google Calendar **test-account** adapter exists and is tested against an offline fake of the API;
-**it has not yet been run against real Google** (live test is opt-in and pending account setup:
-[google-calendar-setup.md](google-calendar-setup.md)). No real GUI-model execution exists.
+A Google Calendar **test-account** adapter is tested against an offline fake in the default suite.
+The opt-in live tests have been run against the dedicated test calendar (2 passed in 9.47s, 0 events
+left after cleanup; see the repository README and [google-calendar-setup.md](google-calendar-setup.md)).
+No real GUI-model execution exists.
 
 Status log and handoffs to other layers: [execution-status.md](execution-status.md).
 

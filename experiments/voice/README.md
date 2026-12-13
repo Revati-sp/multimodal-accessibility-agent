@@ -1,13 +1,34 @@
 # Voice control layer experiments
 
-**Status (2026-12-04):** the evaluation pipeline is built and tested with fake systems: shared
-contract, label audit, audio reader and converter, real-time runner, scorer, result files, table
-generator, public smoke-test importer and a per-system readiness check. M1/M1-F (modular) are on
-`main`; E1 (audio-native) is on `feat/yukta-e1`, not yet merged. **No real model has been run through
-this runner and there are no results yet**, and the pilot clips are not recorded.
-Nothing here is a live end-to-end agent.
+**Status:** the evaluation pipeline is built (shared contract, label audit, audio reader, runner, scorer, result files). One scored run exists. It is a synthetic smoke test, not a model comparison and not the Faster-Whisper → Gemma → Google Calendar demonstration.
 
-## Friday run, step by step
+## Scored run: eight synthetic clips (2026-12-04)
+
+Result directory: [`results/20261204T190430Z-d16a9b/`](results/20261204T190430Z-d16a9b/). Do not edit `tables.md` by hand.
+
+```text
+python -m experiments.voice.eval.runner \
+  --manifest experiments/voice/end_to_end/smoke/tts_smoke.jsonl \
+  --systems ORACLE,M1,M1-F --repeats 1 --warmup 1
+```
+
+Eight macOS `say` clips (`tts-01`–`tts-08`, speaker `s00`, estimated timing). The manifest notes say “system check only.” The wav files are git-ignored and are not in this checkout. Hardware recorded in that run: Apple M5, 10 cores, 16 GB, no CUDA. Commit `3794017abb`, branch `feat/disha-voice-eval`, dirty tree.
+
+| System | Kind | Intent | Slot exact | WER | Final latency p50 | RTF mean |
+|---|---|---|---|---|---|---|
+| ORACLE | test double, not a model | 8/8 | 2/2 | 0.0% | 6 ms (n=2) | 0.001 |
+| M1 | local Faster-Whisper small, segment then intent rules | 4/8 | 0/2 | 14.3% (n=8) | 923 ms (n=2) | 0.726 |
+| M1-F | same weights, one transcript for the whole clip | 4/8 | 0/2 | 14.3% (n=8) | 926 ms (n=2) | 0.746 |
+
+M1 and M1-F each caught 2/2 STOP/PAUSE clips and missed the three `clean_request` clips and the one correction. Wilson intervals are wide. p95 is not reported because n is under 20. ORACLE reads the gold labels. It checks the scorer.
+
+**Qwen2.5-Omni (E1) has not been evaluated.** It is registered in `systems.py` and was not in this command. There is no E1 row in this result. A run that cannot load the weights must be recorded as `NOT_RUN`, not as a score.
+
+Also not scored: the 21-line pilot manifest (`manifests/pilot.jsonl`) has scripted labels and no wav files here. Public Speech Commands and SLURP smoke manifests are not in the tree. The research questions below are still unanswered.
+
+## Planned pilot (not this smoke test)
+
+These steps have not been scored. The pilot wav files are not in this checkout.
 
 ```bash
 # 1. labels agree with transcripts and clock (fix or confirm every CHECK line)
@@ -118,8 +139,7 @@ Detection(audio_end_ms, intent, slots={}, transcript=None, is_final=True, raw=No
   seed, decoding parameters, retry policy, device, and `local` or `hosted`.
 - Real systems never see gold labels. Only test doubles (`is_test_double = True`) are given the clip.
 
-To add a system: put the class in your folder and its line in `REGISTRY` (`systems.py`). Placeholders
-exist for `M1`, `M1-F` and `E1`. If a system cannot load, it is reported `NOT_RUN` with the reason.
+To add a system: put the class in your folder and its line in `REGISTRY` (`systems.py`). `M1`, `M1-F` and `E1` are registered. Only M1 and M1-F have a scored smoke run. If a system cannot load, it is reported `NOT_RUN` with the reason.
 
 ## 3. Fake systems (`eval/fake_systems.py`, test doubles only, never results)
 

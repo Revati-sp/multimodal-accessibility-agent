@@ -420,7 +420,7 @@ export function createMockTransport(options: MockTransportOptions = {}): MockTra
     },
 
     getReadiness() {
-      return respond(() => ({ status: 'ok', mode: 'demo', storage: 'browser memory', model: 'none' }));
+      return respond(() => ({ status: 'ok', mode: 'demo', storage: 'browser memory', model: 'none', writesToGoogleCalendar: false }));
     },
 
     openEventStream(_taskId, handlers): EventStream {

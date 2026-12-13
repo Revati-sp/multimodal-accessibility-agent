@@ -1,11 +1,12 @@
 import type { Ref } from 'react';
 import { INSTRUCTION_MAX_LENGTH } from '../api/contracts';
 
-export type InstructionSource = 'typed' | 'browser' | 'simulated';
+export type InstructionSource = 'typed' | 'browser' | 'simulated' | 'whisper';
 
 const SOURCE_TEXT: Record<Exclude<InstructionSource, 'typed'>, string> = {
   browser: 'This text came from browser speech recognition and may contain mistakes.',
   simulated: 'This text is a simulated transcript (demo mode) and contains deliberate mistakes.',
+  whisper: 'This text came from Whisper on the local gateway and may contain mistakes.',
 };
 
 interface TranscriptEditorProps {

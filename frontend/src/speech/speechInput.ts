@@ -21,11 +21,19 @@ export interface SpeechSession {
   abort(): void;
 }
 
+export interface SpeechListenOptions {
+  /**
+   * Keep the microphone open until `stop()`. Chrome ends a recognition session on a short pause
+   * even while the person is still speaking; this starts it again and keeps the words already heard.
+   */
+  untilStopped?: boolean;
+}
+
 export interface SpeechInputAdapter {
-  readonly id: 'browser' | 'simulated';
+  readonly id: 'browser' | 'simulated' | 'whisper';
   readonly label: string;
   readonly supported: boolean;
-  start(callbacks: SpeechInputCallbacks): SpeechSession;
+  start(callbacks: SpeechInputCallbacks, options?: SpeechListenOptions): SpeechSession;
 }
 
 // Minimal structural typing for the (still non-standard) Web Speech recognition API.
@@ -67,27 +75,59 @@ export function createBrowserSpeechAdapter(): SpeechInputAdapter {
     id: 'browser',
     label: 'Browser speech recognition',
     supported: Boolean(Ctor),
-    start(callbacks) {
+    start(callbacks, options) {
       if (!Ctor) {
         callbacks.onError('other');
         callbacks.onEnd();
         return { stop() {}, abort() {} };
       }
       const recognition = new Ctor();
+      const untilStopped = options?.untilStopped === true;
       recognition.lang = navigator.language || 'en-US';
-      recognition.continuous = false;
+      // One phrase for short commands. Task dictation stays open until the user stops it.
+      recognition.continuous = untilStopped;
       recognition.interimResults = true;
       let finalText = '';
+      let interim = '';
+      let userEnded = false;
+      let fatal = false;
+      let delivered = false;
+      let restartTimer: ReturnType<typeof setTimeout> | undefined;
+
+      const appendPhrase = (chunk: string) => {
+        const piece = chunk.replace(/\s+/g, ' ').trim();
+        if (!piece) return;
+        const base = finalText.trim();
+        if (!base || piece.startsWith(base)) finalText = piece;
+        else if (!base.endsWith(piece)) finalText = `${base} ${piece}`;
+      };
+      const spokenText = () => {
+        const base = finalText.trim();
+        const tail = interim.trim();
+        if (!tail || base.endsWith(tail)) return base;
+        return `${base} ${tail}`.trim();
+      };
+      const finish = () => {
+        if (delivered) return;
+        delivered = true;
+        if (restartTimer) clearTimeout(restartTimer);
+        const text = spokenText();
+        if (text) callbacks.onFinal(text);
+        callbacks.onEnd();
+      };
+
       recognition.onstart = () => callbacks.onStart();
       recognition.onresult = (event) => {
-        let interim = '';
-        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        interim = '';
+        for (let i = 0; i < event.results.length; i += 1) {
           const result = event.results[i];
           const text = result?.[0]?.transcript ?? '';
-          if (result?.isFinal) finalText += text;
-          else interim += text;
+          if (result?.isFinal) {
+            if (i >= event.resultIndex) appendPhrase(text);
+          } else interim += text;
         }
-        if (interim) callbacks.onInterim(finalText + interim);
+        const heard = spokenText();
+        if (heard) callbacks.onInterim(heard);
       };
       recognition.onerror = (event) => {
         const map: Record<string, SpeechInputErrorCode> = {
@@ -98,14 +138,54 @@ export function createBrowserSpeechAdapter(): SpeechInputAdapter {
           network: 'network',
           aborted: 'aborted',
         };
-        callbacks.onError(map[event.error] ?? 'other');
+        const code = map[event.error] ?? 'other';
+        // A pause is not a failure while the user is still dictating. onend starts listening again.
+        if (untilStopped && code === 'no-speech' && !userEnded) return;
+        fatal = true;
+        callbacks.onError(code);
       };
       recognition.onend = () => {
-        if (finalText.trim()) callbacks.onFinal(finalText.trim());
-        callbacks.onEnd();
+        if (delivered) return;
+        if (untilStopped && !userEnded && !fatal) {
+          // Chrome often ends before the latest words are marked final. Keep them.
+          appendPhrase(interim);
+          interim = '';
+          const heard = spokenText();
+          if (heard) callbacks.onInterim(heard);
+          restartTimer = setTimeout(() => {
+            restartTimer = undefined;
+            if (delivered || userEnded || fatal) return;
+            try {
+              recognition.start();
+            } catch {
+              finish();
+            }
+          }, 150);
+          return;
+        }
+        finish();
       };
       recognition.start();
-      return { stop: () => recognition.stop(), abort: () => recognition.abort() };
+      return {
+        stop() {
+          userEnded = true;
+          if (restartTimer) {
+            clearTimeout(restartTimer);
+            restartTimer = undefined;
+            finish();
+            return;
+          }
+          recognition.stop();
+        },
+        abort() {
+          userEnded = true;
+          if (restartTimer) {
+            clearTimeout(restartTimer);
+            restartTimer = undefined;
+          }
+          recognition.abort();
+        },
+      };
     },
   };
 }

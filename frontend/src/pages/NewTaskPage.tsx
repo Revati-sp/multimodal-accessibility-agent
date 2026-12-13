@@ -41,12 +41,14 @@ interface NewTaskPageProps {
   transport: Transport;
   onCreated(task: TaskView): void;
   browserAdapter: SpeechInputAdapter;
+  /** Local Whisper. Absent in demo mode, where there is no gateway to receive audio. */
+  whisperAdapter?: SpeechInputAdapter | undefined;
   simulatedAdapter?: SpeechInputAdapter | undefined;
   /** Move focus to the heading on mount (after in-app navigation, not on first page load). */
   focusHeading?: boolean;
 }
 
-export function NewTaskPage({ transport, onCreated, browserAdapter, simulatedAdapter, focusHeading = true }: NewTaskPageProps) {
+export function NewTaskPage({ transport, onCreated, browserAdapter, whisperAdapter, simulatedAdapter, focusHeading = true }: NewTaskPageProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   usePageFocus(headingRef, 'New task', focusHeading);
   const instructionRef = useRef<HTMLTextAreaElement>(null);
@@ -66,7 +68,7 @@ export function NewTaskPage({ transport, onCreated, browserAdapter, simulatedAda
   useEffect(() => {
     if (mic.state === 'ready' && mic.transcript) {
       setInstruction(mic.transcript);
-      setSource(mic.source === 'simulated' ? 'simulated' : 'browser');
+      setSource(mic.source === 'simulated' ? 'simulated' : mic.source === 'whisper' ? 'whisper' : 'browser');
       setInstructionError(undefined);
       instructionRef.current?.focus();
     }
@@ -117,7 +119,7 @@ export function NewTaskPage({ transport, onCreated, browserAdapter, simulatedAda
         it happens.
       </p>
 
-      <MicrophoneControl mic={mic} browserAdapter={browserAdapter} simulatedAdapter={simulatedAdapter} />
+      <MicrophoneControl mic={mic} browserAdapter={browserAdapter} whisperAdapter={whisperAdapter} simulatedAdapter={simulatedAdapter} />
 
       <form className="card" onSubmit={(e) => void submit(e)} noValidate aria-labelledby="task-form-heading">
         <h2 id="task-form-heading">Describe your task</h2>

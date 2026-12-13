@@ -73,6 +73,8 @@ export function createTransport(config: AppConfig): Transport {
     return createHttpTransport({
       baseUrl: config.apiBaseUrl,
       enableWebSocket: config.enableWebSocket,
+      // A cold Gemma plan can take about a minute. The gateway planner limit for this demo is 90s.
+      timeoutMs: 120_000,
       ...(config.devAuthUser ? { getToken: createDevTokenProvider(config.apiBaseUrl, config.devAuthUser) } : {}),
     });
   }

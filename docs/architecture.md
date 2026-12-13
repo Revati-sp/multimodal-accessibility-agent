@@ -1,5 +1,7 @@
 # AccessPilot v1 architecture — approved proposal to freeze
 
+The implemented path is the diagram in the repository README: Faster-Whisper, Gemma 4, an approval gate, the mock student portal, and either the mock calendar or the opt-in Google Calendar test calendar, with an independent read-back. This file is the original layer proposal.
+
 ## Product boundary
 
 First product is an accessible desktop web client handling a **controlled student portal → test Google Calendar** workflow. A user asks for an assignment reminder; the system reads a deadline, plans dependent steps, executes an authorized write, independently verifies the saved result, and can pause, correct or reconcile uncertain outcomes.

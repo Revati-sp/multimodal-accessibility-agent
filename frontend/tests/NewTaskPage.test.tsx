@@ -5,7 +5,7 @@ import type { TaskView } from '../src/api/contracts';
 import { ApiError } from '../src/api/errors';
 import { taskFixtures } from '../src/fixtures/mockTasks';
 import { NewTaskPage } from '../src/pages/NewTaskPage';
-import { SIMULATED_TRANSCRIPT, createSimulatedSpeechAdapter, type SpeechInputAdapter } from '../src/speech/speechInput';
+import { SIMULATED_TRANSCRIPT, createSimulatedSpeechAdapter, type SpeechInputAdapter, type SpeechInputCallbacks } from '../src/speech/speechInput';
 import { fakeTransport, renderWithAnnouncer } from './helpers';
 
 const unsupported: SpeechInputAdapter = {
@@ -145,5 +145,61 @@ describe('New Task screen', () => {
       expect.objectContaining({ instruction: 'Read my assignment deadline and create a reminder in my test calendar.' }),
       expect.anything(),
     );
+  });
+
+  it('puts a Whisper transcript in the editor and does not start the task', async () => {
+    let callbacks: SpeechInputCallbacks | undefined;
+    const whisper: SpeechInputAdapter = {
+      id: 'whisper',
+      label: 'Whisper on the local gateway',
+      supported: true,
+      start(cb) {
+        callbacks = cb;
+        cb.onStart();
+        return {
+          stop() {
+            cb.onFinal('Read my CS 601 assignment deadline and add it to my calendar.');
+            cb.onEnd();
+          },
+          abort() {
+            cb.onError('aborted');
+            cb.onEnd();
+          },
+        };
+      },
+    };
+    const transport = fakeTransport(taskFixtures.created);
+    const onCreated = vi.fn();
+    const user = userEvent.setup();
+    renderWithAnnouncer(
+      <NewTaskPage transport={transport} onCreated={onCreated} browserAdapter={unsupported} whisperAdapter={whisper} />,
+    );
+    expect(screen.getByText(/sends that audio to the AccessPilot gateway/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Browser speech recognition \(fallback\)/ })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: /Start Whisper recording/ }));
+    await user.click(screen.getByRole('button', { name: 'Stop and review' }));
+    const field = screen.getByLabelText('Task instruction');
+    await waitFor(() => expect(field).toHaveValue('Read my CS 601 assignment deadline and add it to my calendar.'));
+    expect(screen.getByText(/Whisper on the local gateway and may contain mistakes/)).toBeInTheDocument();
+    expect(transport.createTask).not.toHaveBeenCalled();
+    expect(onCreated).not.toHaveBeenCalled();
+    expect(callbacks).toBeDefined();
+  });
+
+  it('keeps browser speech as a separate control from Whisper', async () => {
+    const browserStart = vi.fn((cb: SpeechInputCallbacks) => {
+      cb.onStart();
+      return { stop() {}, abort() {} };
+    });
+    const whisperStart = vi.fn();
+    const browser: SpeechInputAdapter = { id: 'browser', label: 'Browser speech recognition', supported: true, start: browserStart };
+    const whisper: SpeechInputAdapter = { id: 'whisper', label: 'Whisper', supported: true, start: whisperStart };
+    const user = userEvent.setup();
+    renderWithAnnouncer(
+      <NewTaskPage transport={fakeTransport(taskFixtures.created)} onCreated={vi.fn()} browserAdapter={browser} whisperAdapter={whisper} />,
+    );
+    await user.click(screen.getByRole('button', { name: /Browser speech recognition \(fallback\)/ }));
+    expect(browserStart).toHaveBeenCalledOnce();
+    expect(whisperStart).not.toHaveBeenCalled();
   });
 });

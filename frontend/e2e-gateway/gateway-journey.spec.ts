@@ -25,11 +25,16 @@ async function createTask(page: Page, instruction: string): Promise<string> {
   return page.url().split('/').pop() as string;
 }
 
-test('banner names the real gateway and says nothing external runs', async ({ page }) => {
+test('banner names the real gateway and matches whether calendar writes are real', async ({ page }) => {
   await page.goto('/');
   const banner = page.getByTestId('mode-banner');
   await expect(banner).toContainText('Connected to the AccessPilot gateway');
-  await expect(banner).toContainText('no real external actions run');
+  const text = await banner.innerText();
+  if (text.includes('real Google Calendar')) {
+    expect(text).not.toContain('no real external actions run');
+  } else {
+    expect(text).toContain('no real external actions run');
+  }
   if (process.env.GATEWAY_E2E_STORAGE) await expect(banner).toContainText(`storage “${process.env.GATEWAY_E2E_STORAGE}”`);
 });
 

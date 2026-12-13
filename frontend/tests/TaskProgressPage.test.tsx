@@ -127,6 +127,26 @@ describe('Task Progress screen', () => {
     expect(await screen.findByTestId('approval-status')).toHaveTextContent('Waiting for the backend to confirm');
   });
 
+  it('replaces the approval note when the task moves from working to completed', async () => {
+    let current: TaskView = awaiting;
+    const transport = fakeTransport(awaiting, {
+      getTask: vi.fn(async () => structuredClone(current)),
+      submitApproval: vi.fn(async () => {
+        current = taskFixtures.executing;
+        return {};
+      }),
+    });
+    const { user } = await renderPage(transport);
+    await user.click(screen.getByRole('button', { name: 'Review action' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Approve' }));
+    expect(await screen.findByTestId('approval-status')).toHaveTextContent('Backend confirmed the next state: Working.');
+    current = taskFixtures.completed;
+    await user.click(screen.getByRole('button', { name: 'Check status' }));
+    expect(await screen.findByTestId('approval-status')).toHaveTextContent('Backend confirmed the next state: Completed and verified.');
+    expect(screen.queryByText('Backend confirmed the next state: Working.')).not.toBeInTheDocument();
+    expect(screen.getByText(/the backend confirmed every step with an independent check/)).toBeInTheDocument();
+  });
+
   it('sends a rejection bound to the same step and version', async () => {
     const transport = fakeTransport(awaiting);
     const { user } = await renderPage(transport);

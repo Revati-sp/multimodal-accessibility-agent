@@ -1,0 +1,47 @@
+{
+  "run_at_utc": "20261213T201814Z",
+  "git_commit": "a1cbda4",
+  "python": "3.13.1",
+  "machine": "arm64",
+  "model": "gemma4:e4b",
+  "model_mode": "live",
+  "planner_privacy": "private",
+  "planner_timeout_s": 120,
+  "portal_seed": 1,
+  "portal_scenario": "S1",
+  "calendar": "mock_calendar",
+  "live_google": false,
+  "approvals_sent": 0,
+  "warmup": {
+    "http_status": 200,
+    "latency_ms": 909.9,
+    "ok": true
+  },
+  "isolation": {
+    "gateway": "http://127.0.0.1:8211",
+    "testbed": "http://127.0.0.1:8210",
+    "demo_ports_untouched": [
+      8100,
+      8101
+    ],
+    "accesspilot_live_google": null,
+    "ready_mode": "mock",
+    "ready_model": "live",
+    "routers": [
+      "mock_calendar",
+      "student_portal"
+    ],
+    "google_calendar_router": false,
+    "model_status": "ok",
+    "provider_models": [
+      "gemma4:e4b"
+    ],
+    "auto_dispatch": true,
+    "allow_t1_writes": "0",
+    "approval_endpoint_called": false,
+    "env_file_loaded": false,
+    "live_google_enabled_in_runner": false,
+    "child_has_live_google": false
+  },
+  "command": "PYTHONPATH=. .venv/bin/python experiments/realistic_tasks/run_failure_trials.py"
+}
