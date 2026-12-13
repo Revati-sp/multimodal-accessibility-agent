@@ -48,24 +48,98 @@ A user speaks or types a goal, for example *"Read my CS 601 assignment deadline 
 ## Architecture
 
 ```mermaid
-flowchart TD
-    K["Keyboard"] --> B["Accessible client: review the text, then Start task"]
-    M["Microphone"] --> W["Faster-Whisper on the local gateway"]
-    W --> B
-    S["Browser speech recognition, separate fallback"] --> B
-    B --> C["Gateway"]
-    C --> D["Gemma 4 E4B planner, then deterministic plan checks"]
-    D --> E["Approval gate"]
-    E --> F["Execution router"]
-    F --> G["Mock student portal: assignment deadline"]
-    F --> H["Mock calendar, used unless live Google is enabled"]
-    F --> I["Real Google Calendar test calendar, opt-in"]
-    H --> J["Independent read-back"]
-    I --> J
-    J --> L["COMPLETED only when the read-back matches"]
+flowchart TB
+    classDef client fill:#E8F1FF,stroke:#2563EB,stroke-width:1.5px,color:#111827
+    classDef gateway fill:#EDE9FE,stroke:#7C3AED,stroke-width:1.5px,color:#111827
+    classDef planning fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#111827
+    classDef safety fill:#FFF7ED,stroke:#EA580C,stroke-width:1.5px,color:#111827
+    classDef execution fill:#FDF2F8,stroke:#DB2777,stroke-width:1.5px,color:#111827
+    classDef external fill:#F3F4F6,stroke:#4B5563,stroke-width:1.5px,color:#111827
+    classDef state fill:#FEFCE8,stroke:#CA8A04,stroke-width:1.5px,color:#111827
+
+    subgraph CLIENT["Accessible Client Layer"]
+        VOICE["Voice input<br/>Microphone"]
+        KEYBOARD["Keyboard input"]
+        FALLBACK["Browser speech recognition<br/>separate fallback"]
+        TRANSCRIPT["Transcript review/edit<br/>then Start task"]
+        KEYBOARD --> TRANSCRIPT
+    end
+
+    subgraph PLATFORM["Gateway and Platform Layer"]
+        SPEECH["Local Faster-Whisper<br/>POST /api/v1/speech/transcribe"]
+        GATEWAY["FastAPI Gateway<br/>Authentication · task isolation"]
+        ROUTER["Model Router<br/>local/cloud policy"]
+    end
+
+    subgraph ORCHESTRATION["Planning and Orchestration Layer"]
+        PLANNER["Gemma 4 E4B<br/>structured plan proposal"]
+        VALIDATOR["Deterministic plan validation<br/>allowlist · DAG · risk · verification"]
+        TASK["Task Manager<br/>state · plan versions · dispatch"]
+        APPROVAL["Safety Gate<br/>approval · pause · stop · correction"]
+    end
+
+    subgraph EXECUTION["Execution and Verification Layer"]
+        EXECUTOR["Execution Router<br/>API → DOM → GUI"]
+        JOURNAL["Write Journal<br/>idempotency · reconciliation"]
+        VERIFIER["Independent Verifier<br/>read-back from external state"]
+    end
+
+    subgraph EXTERNAL["Controlled External Systems"]
+        PORTAL["Student Portal<br/>controlled mock testbed"]
+        MOCKCAL["Mock Calendar"]
+        GOOGLECAL["Google Calendar<br/>dedicated AccessPilot Test calendar"]
+    end
+
+    subgraph STORE["Durable State and Events"]
+        DATABASE["PostgreSQL<br/>optional durable task state"]
+        REDIS["Redis Streams<br/>optional task events"]
+        COMPLETE["COMPLETED<br/>only after verified read-back"]
+    end
+
+    VOICE -->|"audio, after Stop"| SPEECH
+    SPEECH -->|"text to edit"| TRANSCRIPT
+    VOICE -.->|"optional"| FALLBACK
+    FALLBACK -.->|"text to edit"| TRANSCRIPT
+    TRANSCRIPT -->|"Start task: POST /api/v1/tasks"| GATEWAY
+    GATEWAY --> TASK
+    TASK -->|"instruction"| ROUTER
+    ROUTER -->|"MODEL_MODE=live"| PLANNER
+    PLANNER -->|"proposed plan"| VALIDATOR
+    VALIDATOR -->|"validated plan"| TASK
+    TASK --> APPROVAL
+    APPROVAL -->|"approved step"| EXECUTOR
+    TASK -.-> DATABASE
+    GATEWAY -.-> REDIS
+    EXECUTOR --> JOURNAL
+    EXECUTOR -->|"read"| PORTAL
+    PORTAL -->|"deadline"| EXECUTOR
+    EXECUTOR -->|"write"| MOCKCAL
+    EXECUTOR -.->|"write, opt-in"| GOOGLECAL
+    EXECUTOR -->|"ids to look up, not proof"| VERIFIER
+    MOCKCAL -->|"independent read"| VERIFIER
+    GOOGLECAL -.->|"independent read"| VERIFIER
+    VERIFIER -->|"verified evidence"| TASK
+    TASK --> COMPLETE
+
+    class VOICE,KEYBOARD,FALLBACK,TRANSCRIPT client
+    class GATEWAY,SPEECH,ROUTER gateway
+    class PLANNER,VALIDATOR,TASK planning
+    class APPROVAL safety
+    class EXECUTOR,JOURNAL,VERIFIER execution
+    class PORTAL,MOCKCAL,GOOGLECAL external
+    class DATABASE,REDIS,COMPLETE state
 ```
 
-Whisper returns text for the person to edit. It does not start the task. The client polls the gateway for status. The deadline always comes from the mock portal. The calendar write goes to the mock calendar, or to the real AccessPilot Test calendar when `ACCESSPILOT_LIVE_GOOGLE=1`. Either write is held until the user approves it, then checked by a read path that is not the write call.
+AccessPilot separates planning, authorization, execution, and verification. The LLM proposes a structured plan but never executes an external action directly. The deterministic validator checks the plan before it is saved. Calendar writes pass through the safety gate and require user approval. The execution router performs the approved action, while an independent verifier reads the external system through a separate path. The task is marked `COMPLETED` only after the verifier confirms the intended final state. The current demonstration reads assignment data from the controlled mock student portal and writes to the dedicated Google Calendar test calendar.
+
+**Diagram notes**
+
+- Solid arrows represent synchronous control or data flow.
+- Dashed arrows represent optional or asynchronous infrastructure.
+- The Google Calendar path is enabled only with `ACCESSPILOT_LIVE_GOOGLE=1`.
+- The mock calendar remains the default offline execution target.
+- PostgreSQL and Redis are optional depending on deployment mode.
+- Speech is transcribed before the task exists: the person edits the text and then starts the task. With `MODEL_MODE=mock`, a deterministic planner replaces Gemma 4 and the same validation applies.
 
 | Path | Component |
 |---|---|
