@@ -5,6 +5,11 @@ A voice-first multimodal accessibility agent that carries out multi-step digital
 CMPE 295A/B, San José State University · Advisor: Kaikai Liu, Ph.D.
 Team: Revati Dharmadhikari · Ramya Gopalaswamy · Disha Vijaysinh Jadav · Yukta Pramod Padgaonkar
 
+# Business Solution
+
+https://github.com/user-attachments/assets/bc0dc000-ae71-4863-826c-eb9cb4755649
+
+
 ## Project overview
 
 A user speaks or types a goal, for example *"Read my CS 601 assignment deadline and add it to my calendar."* AccessPilot turns it into a structured plan, asks for approval before any change to the user's data, executes each step through the most reliable route (API, then web page, then visual interface), and then reads the external system back through a separate path. The task is reported as done only when that read-back confirms the change; otherwise the user hears "not confirmed". The user can pause, stop, ask "what happened?" or correct a detail at any time, by voice or keyboard.
