@@ -30,6 +30,8 @@ _ACTIONS = {
 _APPLICATIONS = {"student_portal", "google_calendar", "mock_calendar"}
 _WRITE_ACTIONS = {"create_calendar_event", "update_calendar_event"}
 _READ_ACTIONS = {"read_deadline", "read_calendar_event"}
+_CALENDAR_ACTIONS = {"create_calendar_event", "update_calendar_event", "read_calendar_event", "verify_calendar_event"}
+CALENDAR_APPLICATIONS = ("mock_calendar", "google_calendar")
 _PLAN_SCHEMA = {"type": "object", "required": ["steps"]}
 
 # A course code such as "CS 601", "cs601" or "HCI-520": 2-4 letters, then 3 digits. Short words that
@@ -96,14 +98,18 @@ def generate(instruction: str, context: dict[str, Any], *, model: ModelClient | 
     if not resolution.ok:
         raise PlannerError("cannot build a plan", resolution.errors)
     selector = assignment_selector(instruction)  # ambiguous course: refuse before any model is asked
+    calendar = context.get("calendar_application")
+    if calendar is not None and calendar not in CALENDAR_APPLICATIONS:
+        raise PlannerError("unknown calendar application")
+    target = f"Calendar application: {calendar}\n" if calendar else ""
     client = model if model is not None else _mock_client()
     raw = client.complete(
         role="planner",
-        prompt=f"Plan this instruction as JSON.\n{instruction.strip()}",
+        prompt=f"Plan this instruction as JSON.\n{target}{instruction.strip()}",
         json_schema=_PLAN_SCHEMA,
     )
     payload = _parse_payload(raw)
-    steps = _steps(payload, version, resolution, selector)
+    steps = _steps(payload, version, resolution, selector, calendar)
     _check_writes(steps)
     bind_verify_keys(task_id, steps)
     try:
@@ -153,7 +159,7 @@ def assignment_selector(instruction: str) -> dict[str, str]:
 
 
 def _steps(payload: dict[str, Any], version: int, resolution: DateResolution,
-           selector: dict[str, str] | None = None) -> list[TaskStep]:
+           selector: dict[str, str] | None = None, calendar: str | None = None) -> list[TaskStep]:
     raw_steps = payload["steps"]
     if not raw_steps:
         raise PlannerError("empty plan")
@@ -169,6 +175,9 @@ def _steps(payload: dict[str, Any], version: int, resolution: DateResolution,
         application = raw.get("application")
         if action == "read_deadline" and resolution.source_application is not None:
             application = resolution.source_application
+        if action in _CALENDAR_ACTIONS and calendar is not None:
+            # Deployment configuration, not the plan, decides which calendar is touched.
+            application = calendar
         if application not in _APPLICATIONS:
             raise PlannerError("unknown application")
         risk = raw.get("risk_tier", "T0")

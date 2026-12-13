@@ -16,8 +16,9 @@ class MemoryTaskStore:
         self.awaiting = {}
         self.approval_requests = set()
         self.attempts = {}
-    def create(self, instruction, *, user_id=None, clock=None, timezone=None, model=None):
-        """``model``: planner ModelClient (e.g. the router-backed LLM planner); None = deterministic mock."""
+    def create(self, instruction, *, user_id=None, clock=None, timezone=None, model=None, calendar_application=None):
+        """``model``: planner ModelClient (e.g. the router-backed LLM planner); None = deterministic mock.
+        ``calendar_application``: 'mock_calendar' or 'google_calendar' for every calendar step; None = as planned."""
         if user_id is not None and (not isinstance(user_id, str) or not user_id.strip()):
             raise ValueError("invalid transition")
         tid=str(uuid4())
@@ -26,6 +27,8 @@ class MemoryTaskStore:
             context["clock"]=clock
         if timezone is not None:
             context["timezone"]=timezone
+        if calendar_application is not None:
+            context["calendar_application"]=calendar_application
         plan=generate(instruction, context, model=model)
         message="Mock plan created; no external action executed" if model is None else "Model-proposed plan validated; no external action executed"
         view=TaskView(task_id=tid,instruction=instruction,status=TaskStatus.CREATED,plan=plan,journal=[{"kind":"task.created","message":message}])

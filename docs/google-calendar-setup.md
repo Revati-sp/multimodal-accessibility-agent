@@ -68,6 +68,40 @@ It creates one clearly labelled event on 2026-12-31, verifies it by an independe
 without resending, changes and restores the time, deletes it, and confirms it is gone. Without the
 opt-in or a token, the test is **skipped and prints why**.
 
+## 5. Gateway demo: LLM planner → approval → Google test calendar (opt-in)
+
+The deadline comes from the **mock student portal** (the controlled source, so the testbed is still
+required); the event goes to the **real Google test calendar** (the external integration).
+With `ACCESSPILOT_LIVE_GOOGLE=1` the gateway plans every calendar step on `google_calendar`
+(read on `student_portal`), and every Google write waits for approval, whatever
+`ACCESSPILOT_ALLOW_T1_WRITES` says. Without it, everything stays on `mock_calendar` as before.
+
+```bash
+# terminal 1: model and testbed
+ollama serve
+PYTHONPATH=. .venv/bin/uvicorn testbed.app:app --port 8100
+curl -X POST http://127.0.0.1:8100/__testbed/reset -H 'Content-Type: application/json' -d '{"seed":1}'
+```
+
+```bash
+# terminal 2: gateway (variables from section 3 must also be exported)
+MODEL_MODE=live LOCAL_MODEL=gemma4:e4b OLLAMA_THINK=false PLANNER_PRIVACY=private \
+AUTO_DISPATCH=1 ACCESSPILOT_ALLOW_IN_MEMORY=1 ACCESSPILOT_LIVE_GOOGLE=1 \
+ACCESSPILOT_TESTBED_URL=http://127.0.0.1:8100 APP_ENV=dev \
+PYTHONPATH=. .venv/bin/uvicorn services.gateway.main:app --port 8101
+```
+
+Startup fails (on purpose) if the token is missing or the calendar name lacks "AccessPilot Test".
+Then create the task `Read my CS 601 assignment deadline and add it to my calendar.`, approve the
+`create_calendar_event` step, and poll the task until `COMPLETED`. Warm the model once first
+(about 13 s load), otherwise the first plan may hit the 20 s planner timeout.
+
+Live gateway test (creates one event, reads it back, re-dispatches without a duplicate, deletes it):
+
+```bash
+ACCESSPILOT_LIVE_GOOGLE=1 PYTHONPATH=. .venv/bin/pytest -q -rs tests/live/test_gateway_google_live.py
+```
+
 ## Scopes requested
 
 - `calendar.events`: create/read/update/delete events (writes are limited to the configured calendar by code).
