@@ -1,0 +1,4 @@
+# Raw and analyzed study data stay OUT of Git (pseudonymous, but still participant data).
+*
+!.gitignore
+!README.md

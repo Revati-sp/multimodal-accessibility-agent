@@ -43,7 +43,7 @@ A user speaks or types a goal, for example *"Read my CS 601 assignment deadline 
 
 **Not done:**
 
-- A target-user study has not been conducted. The protocol is written and unrun ([`frontend/docs/user-study-protocol.md`](frontend/docs/user-study-protocol.md)).
+- A target-user study has not been conducted. A pilot-ready study package (protocol, task script UT1–UT7, moderator guide, results schema, analysis and study-mode recording tools) is prepared and unrun; ethics/instructor approval is pending. See [Target-user study](#target-user-study).
 
 ## Architecture
 
@@ -220,7 +220,25 @@ Ambiguous tasks currently **fail safely**. They do not ask an interactive clarif
 
 ### Not conducted
 
-A **target-user study has not been conducted.** No participant data exists. The written protocol is [`frontend/docs/user-study-protocol.md`](frontend/docs/user-study-protocol.md).
+A **target-user study has not been conducted.** No participant data exists. The real-workflow study package is described in [Target-user study](#target-user-study); the demo-mode accessibility protocol for the client is [`frontend/docs/user-study-protocol.md`](frontend/docs/user-study-protocol.md).
+
+## Target-user study
+
+A pilot-ready study package evaluates the real workflow (voice instruction through local Faster-Whisper → transcript review → Gemma 4 plan → approval → execution → independent verification → COMPLETED or safe failure) with 5–8 assistive-technology users, in a test environment only (mock student portal and calendar; no participant accounts, credentials or personal data). Seven tasks cover a successful task, correction, pause/resume, stop, an ambiguous request, a timeout after save (no duplicate) and a "What happened?" question. **No sessions have been conducted and no results exist.**
+
+Analysis, once real data exists: `PYTHONPATH=. python -m experiments.user_study.analyze experiments/user_study/data/results.csv --out experiments/user_study/data/summary` (reports completion, safe failure, false completion, duplicates, time, correction, approval, transcript correction and ease rating, overall and per task; with no data it says so).
+
+| Item | Status |
+|---|---|
+| Protocol | Prepared ([`docs/user-study/protocol.md`](docs/user-study/protocol.md)) |
+| Task script (UT1–UT7) | Prepared ([participant sheet](docs/user-study/participant-task-sheet.md), [moderator guide](docs/user-study/moderator-guide.md)) |
+| Data schema | Implemented ([`results-schema.md`](docs/user-study/results-schema.md), validator in `experiments/user_study/schema.py`) |
+| Analysis script | Implemented (`experiments/user_study/analyze.py`) |
+| Study-mode session recording | Implemented (`experiments/user_study/session_record.py`, only with `ACCESSPILOT_STUDY_MODE=1`) |
+| Ethics / instructor approval | **Pending** |
+| Participants | Not yet recruited |
+| Sessions | Not yet conducted |
+| Results | Not yet available |
 
 ## Demo video
 
@@ -245,6 +263,7 @@ The recording is in that Google Drive folder. It is not stored in this repositor
 - **Design:** [`architecture`](docs/architecture.md) · [`state-and-safety`](docs/state-and-safety.md)
 - **Runbooks:** [`platform`](docs/platform-runbook.md) · [`orchestrator`](docs/orchestrator-runbook.md) · [`execution`](docs/execution-runbook.md) · [`google-calendar-setup`](docs/google-calendar-setup.md)
 - **Results:** [`testbed-results`](docs/testbed-results.md) · [`model-routing-evaluation`](docs/model-routing-evaluation.md) · [`model-selection-log`](docs/model-selection-log.md) · [`realistic-task trials`](experiments/realistic_tasks/results/20261213T201814Z/summary.md)
+- **User study:** [`protocol`](docs/user-study/protocol.md) · [`participant task sheet`](docs/user-study/participant-task-sheet.md) · [`moderator guide`](docs/user-study/moderator-guide.md) · [`results schema`](docs/user-study/results-schema.md)
 - **Process:** [`integration-checklist`](docs/integration-checklist.md) · [`test-plan`](docs/test-plan.md) · [`feature-backlog`](docs/feature-backlog.md) · [`meetings/`](meetings/README.md)
 
 Contributors: read [`CLAUDE.md`](CLAUDE.md) and the `team/<layer>/CLAUDE.md` brief for the layer being changed. `shared/schemas.py` and the API and event contracts are frozen; a change needs review by every layer. Never commit credentials, recordings or real user data.
