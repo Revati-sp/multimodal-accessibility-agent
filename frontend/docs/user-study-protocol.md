@@ -2,6 +2,8 @@
 
 **Component:** Evaluation and Research Layer · **Status:** designed, **not yet run**. No participant data exists. Before running it, get approval from the course or university ethics process (IRB or equivalent) and adjust this protocol to what is approved.
 
+> The real-workflow target-user study (live gateway, LLM planner, verification) is in [`docs/user-study/protocol.md`](../../docs/user-study/protocol.md). This document covers the demo-mode accessibility evaluation of the client.
+
 ## 1. Purpose
 
 Measure whether blind, low-vision and other assistive-technology users can complete AccessPilot tasks independently and understand what happened, especially when an outcome is uncertain. The brief asks for five measures: independent task completion, intervention count, recovery comprehension, pause acknowledgement and first spoken response.
